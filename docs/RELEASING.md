@@ -16,16 +16,12 @@ To try the build without publishing, start the workflow "Release" by hand. The p
 
 **Update key.** The publisher runs `sh scripts/create-update-key.sh` and commits `scripts/update-key.pub`. Keep a copy of the private key in a safe place: without it, installed programs accept no more updates.
 
-**Mac certificate.** Without it macOS blocks the program until the user allows it in the system settings. It must belong to the publisher. The workflow signs as soon as these secrets exist on GitHub:
+**Mac certificate.** Without it macOS blocks the program until the user allows it in the system settings. It must belong to the publisher. `scripts/add-mac-certificate.sh` puts these secrets on GitHub, and from then on the workflow signs:
 
 | Secret | Content |
 | --- | --- |
-| `MAC_CERTIFICATE` | "Developer ID Application" certificate with its key, `.p12` as base64 |
-| `MAC_CERTIFICATE_PASSWORD` | password of the `.p12` file |
-| `NOTARY_KEY` | App Store Connect API key, content of the `.p8` file |
-| `NOTARY_KEY_ID`, `NOTARY_ISSUER` | its key ID and issuer ID |
-
-The signing steps have not run yet, because there is no certificate.
+| `MAC_CERTIFICATE`, `MAC_CERTIFICATE_PASSWORD` | "Developer ID Application" certificate with its key, valid until January 2028 |
+| `NOTARY_KEY`, `NOTARY_KEY_ID`, `NOTARY_ISSUER` | App Store Connect API key with the role "Developer", only for the notarization |
 
 **Windows.** The program is not signed, so SmartScreen warns at first.
 

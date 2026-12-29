@@ -27,7 +27,7 @@ GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -tags production -o "
 
 if command -v makensis >/dev/null; then
 	# The options need a dash: Git Bash would turn a slash into a path.
-	makensis -V2 -DVERSION="$VERSION" -DPROGRAM="../dist/$exe" -DTARGET="../dist/OpenCourseAuthor-$VERSION-windows-setup.exe" scripts/windows.nsi
+	makensis -V2 -DVERSION="$VERSION" -DPROGRAM="$exe" -DTARGET="OpenCourseAuthor-$VERSION-windows-setup.exe" scripts/windows.nsi
 else
 	echo "makensis is missing: no installer."
 fi

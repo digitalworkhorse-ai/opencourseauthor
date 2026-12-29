@@ -7,7 +7,7 @@ Unicode true
 !define WEBVIEW "Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
 
 Name "OpenCourseAuthor"
-OutFile "${TARGET}"
+OutFile "..\dist\${TARGET}"
 InstallDir "$LOCALAPPDATA\Programs\OpenCourseAuthor"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
@@ -44,7 +44,7 @@ retry:
 	MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "$(Running)" /SD IDCANCEL IDRETRY retry
 	Abort
 free:
-	File "/oname=OpenCourseAuthor.exe" "${PROGRAM}"
+	File "/oname=OpenCourseAuthor.exe" "..\dist\${PROGRAM}"
 	File "/oname=LICENSE.txt" "..\LICENSE"
 	File "/oname=H5P-LICENSE.txt" "..\third_party\h5p\core\LICENSE.txt"
 	File "/oname=THIRD-PARTY.md" "..\docs\THIRD-PARTY.md"
