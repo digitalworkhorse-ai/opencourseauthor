@@ -4,6 +4,7 @@ package h5p
 
 import (
 	"archive/zip"
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -34,8 +35,8 @@ type Package struct {
 
 	path    string
 	archive *zip.ReadCloser
-	content []byte
-	dirty   bool
+	docs    map[string][]byte // h5p.json and content/content.json
+	dirty   map[string]bool
 }
 
 // Open opens and checks a .h5p file. Call Close when done.
@@ -44,7 +45,7 @@ func Open(path string) (*Package, error) {
 	if err != nil {
 		return nil, fmt.Errorf("open %s: %w", filepath.Base(path), err)
 	}
-	p := &Package{path: path, archive: archive}
+	p := &Package{path: path, archive: archive, docs: map[string][]byte{}, dirty: map[string]bool{}}
 	if err := p.load(); err != nil {
 		archive.Close()
 		return nil, fmt.Errorf("open %s: %w", filepath.Base(path), err)
@@ -73,9 +74,30 @@ func (p *Package) load() error {
 	if p.Manifest.MainLibrary == "" {
 		return fmt.Errorf("%s: mainLibrary is missing", manifestName)
 	}
-	p.content, err = p.readJSON(contentName)
+	p.docs[manifestName] = raw
+	p.docs[contentName], err = p.readJSON(contentName)
 	return err
 }
+
+// File returns a file from the package, or nil. Edited JSON files are only
+// available through Content and Manifest.
+func (p *Package) File(name string) *zip.File {
+	if p.archive == nil {
+		return nil
+	}
+	for _, f := range p.archive.File {
+		if f.Name == name {
+			return f
+		}
+	}
+	return nil
+}
+
+// Path is the file the package was opened from or last saved to.
+func (p *Package) Path() string { return p.path }
+
+// Dirty reports whether there are unsaved changes.
+func (p *Package) Dirty() bool { return len(p.dirty) > 0 }
 
 func (p *Package) readJSON(name string) ([]byte, error) {
 	for _, f := range p.archive.File {
@@ -103,29 +125,107 @@ func (p *Package) readJSON(name string) ([]byte, error) {
 }
 
 // Content returns a copy of content/content.json.
-func (p *Package) Content() []byte { return append([]byte(nil), p.content...) }
+func (p *Package) Content() []byte { return bytes.Clone(p.docs[contentName]) }
 
-// SetText replaces one text value in the content. Path elements are object
-// keys (string) or list positions (int). All other bytes stay as they are.
+// Edit replaces the value at Path in the content.
+type Edit struct {
+	Path  []any           `json:"path"` // object keys (string) or list positions (int)
+	Value json.RawMessage `json:"value"`
+}
+
+// Apply runs all edits or none. Everything outside the edited values keeps its
+// exact bytes. A missing last key is added to its object.
+func (p *Package) Apply(edits ...Edit) error { return p.apply(contentName, edits) }
+
+func (p *Package) apply(name string, edits []Edit) error {
+	doc := p.docs[name]
+	for _, e := range edits {
+		if len(e.Path) == 0 || !json.Valid(e.Value) {
+			return errors.New("invalid edit")
+		}
+		next, err := replace(doc, e.Path, e.Value)
+		if err != nil {
+			return err
+		}
+		doc = next
+	}
+	p.set(name, doc)
+	return nil
+}
+
+func (p *Package) set(name string, doc []byte) {
+	if !bytes.Equal(p.docs[name], doc) {
+		p.docs[name] = doc
+		p.dirty[name] = true
+	}
+}
+
+// SetContent replaces the whole content, as the H5P editor does.
+func (p *Package) SetContent(raw json.RawMessage) error {
+	var object map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &object); err != nil || object == nil {
+		return errors.New("content must be a JSON object")
+	}
+	same, err := equalJSON(p.docs[contentName], raw)
+	if err != nil {
+		return err
+	}
+	if !same {
+		p.set(contentName, bytes.Clone(raw))
+	}
+	return nil
+}
+
+var metadataFields = []string{
+	"title", "a11yTitle", "license", "licenseVersion", "licenseExtras", "yearFrom", "yearTo",
+	"source", "authors", "authorComments", "changes", "defaultLanguage",
+}
+
+// SetMetadata updates the known metadata fields in h5p.json and leaves all
+// other fields alone.
+func (p *Package) SetMetadata(raw json.RawMessage) error {
+	var values map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &values); err != nil {
+		return fmt.Errorf("metadata: %w", err)
+	}
+	var edits []Edit
+	for _, name := range metadataFields {
+		value, given := values[name]
+		if !given {
+			continue
+		}
+		start, end, err := locate(p.docs[manifestName], []any{name})
+		if err != nil {
+			// The H5P editor sends empty values for fields nobody filled in.
+			if v := string(value); v == "null" || v == `""` || v == "[]" {
+				continue
+			}
+		} else if same, _ := equalJSON(p.docs[manifestName][start:end], value); same {
+			continue
+		}
+		edits = append(edits, Edit{Path: []any{name}, Value: value})
+	}
+	if err := p.apply(manifestName, edits); err != nil {
+		return err
+	}
+	return json.Unmarshal(p.docs[manifestName], &p.Manifest)
+}
+
+// SetText replaces one text value in the content.
 func (p *Package) SetText(value string, path ...any) error {
-	start, end, err := locate(p.content, path)
+	start, end, err := locate(p.docs[contentName], path)
 	if err != nil {
 		return err
 	}
 	var old string
-	if json.Unmarshal(p.content[start:end], &old) != nil {
+	if json.Unmarshal(p.docs[contentName][start:end], &old) != nil {
 		return fmt.Errorf("%v is not a text", path)
 	}
 	encoded, err := json.Marshal(value)
 	if err != nil {
 		return err
 	}
-	next := make([]byte, 0, len(p.content)+len(encoded))
-	next = append(next, p.content[:start]...)
-	next = append(next, encoded...)
-	p.content = append(next, p.content[end:]...)
-	p.dirty = true
-	return nil
+	return p.Apply(Edit{Path: path, Value: encoded})
 }
 
 // Save writes the package to path. The new file is written next to the target,
@@ -183,7 +283,7 @@ func (p *Package) Save(path string) (err error) {
 	if err != nil {
 		return err
 	}
-	p.archive, p.path, p.dirty = archive, path, false
+	p.archive, p.path, p.dirty = archive, path, map[string]bool{}
 	return nil
 }
 
@@ -193,7 +293,7 @@ func (p *Package) write(w io.Writer) error {
 		return err
 	}
 	for _, f := range p.archive.File {
-		if f.Name != contentName || !p.dirty {
+		if !p.dirty[f.Name] {
 			// Copies the stored bytes without unpacking them.
 			if err := out.Copy(f); err != nil {
 				return fmt.Errorf("%s: %w", f.Name, err)
@@ -204,7 +304,7 @@ func (p *Package) write(w io.Writer) error {
 		if err != nil {
 			return err
 		}
-		if _, err := dst.Write(p.content); err != nil {
+		if _, err := dst.Write(p.docs[f.Name]); err != nil {
 			return err
 		}
 	}
@@ -218,8 +318,13 @@ func (p *Package) verify(path string) error {
 		return err
 	}
 	defer written.Close()
-	if string(written.content) != string(p.content) || len(written.archive.File) != len(p.archive.File) {
-		return errors.New("content differs")
+	if len(written.archive.File) != len(p.archive.File) {
+		return errors.New("files are missing")
+	}
+	for name, doc := range p.docs {
+		if !bytes.Equal(written.docs[name], doc) {
+			return fmt.Errorf("%s differs", name)
+		}
 	}
 	for _, f := range written.archive.File {
 		r, err := f.Open()

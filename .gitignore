@@ -1,7 +1,8 @@
-/target
 node_modules/
 dist/
 .DS_Store
 .env
 .env.*
 !.env.example
+/third_party/h5p/core/
+/third_party/h5p/editor/

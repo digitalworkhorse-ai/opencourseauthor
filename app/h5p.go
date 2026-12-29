@@ -1,0 +1,282 @@
+package app
+
+import (
+	_ "embed"
+	"encoding/json"
+	"errors"
+	"html/template"
+	"net/http"
+	"path"
+	"strings"
+
+	"github.com/digitalworkhorse-ai/opencourseauthor/h5p"
+)
+
+// Taken from the PHP files of the H5P core, see scripts/h5p-semantics.php.
+//
+//go:embed h5p_semantics.json
+var semanticsRaw []byte
+
+var semantics struct {
+	Metadata  json.RawMessage `json:"metadataSemantics"`
+	Copyright json.RawMessage `json:"copyrightSemantics"`
+	L10n      json.RawMessage `json:"l10n"`
+}
+
+func init() {
+	if err := json.Unmarshal(semanticsRaw, &semantics); err != nil {
+		panic(err)
+	}
+}
+
+func prefix(base string, names string) []string {
+	var out []string
+	for _, name := range strings.Fields(names) {
+		out = append(out, base+name)
+	}
+	return out
+}
+
+// Same order as in h5p.classes.php and h5peditor.class.php.
+var (
+	coreStyles = prefix("/h5p/core/styles/", `h5p-fonts.css h5p.css h5p-confirmation-dialog.css
+		h5p-core-button.css h5p-theme.css h5p-theme-variables.css h5p-tooltip.css h5p-table.css`)
+	coreScripts = prefix("/h5p/core/js/", `jquery.js h5p.js h5p-event-dispatcher.js h5p-x-api-event.js
+		h5p-x-api.js h5p-content-type.js h5p-confirmation-dialog.js h5p-action-bar.js request-queue.js h5p-tooltip.js`)
+	editorStyles = prefix("/h5p/editor/", `libs/cropper.css styles/css/h5p-hub-client.css
+		styles/css/fonts.css styles/css/application.css styles/css/libs/zebra_datepicker.min.css`)
+	editorScripts = append(prefix("/h5p/editor/scripts/h5peditor", `.js -semantic-structure.js
+		-library-selector.js -fullscreen-bar.js -form.js -text.js -html.js -number.js -textarea.js
+		-file-uploader.js -file.js -image.js -image-popup.js -av.js -group.js -boolean.js -list.js
+		-list-editor.js -library.js -library-list-cache.js -select.js -selector-hub.js -selector-legacy.js
+		-dimensions.js -coordinates.js -none.js -metadata.js -metadata-author-widget.js
+		-metadata-changelog-widget.js -pre-save.js`), "/h5p/editor/ckeditor/ckeditor.js")
+)
+
+var pages = template.Must(template.New("").Parse(`
+{{define "head"}}<!doctype html><html lang="{{.Lang}}"><head><meta charset="utf-8"><title>H5P</title>
+{{range .Styles}}<link rel="stylesheet" href="{{.}}">{{end}}
+<script>window.H5PIntegration = {{.Integration}};</script>
+{{range .Scripts}}<script src="{{.}}"></script>{{end}}</head>{{end}}
+{{define "play"}}{{template "head" .}}<body style="margin:0"><div class="h5p-content" data-content-id="1"></div></body></html>{{end}}
+{{define "edit"}}{{template "head" .}}<body style="margin:0"><div id="editor"></div>
+<script>window.initial = {{.Initial}};</script><script src="/h5p-editor.js"></script></body></html>{{end}}
+`))
+
+func (s *Server) mainLibrary() *h5p.Library {
+	deps, err := s.pkg.Dependencies()
+	if err != nil {
+		return nil
+	}
+	for _, d := range deps {
+		if d.MachineName == s.pkg.Manifest.MainLibrary {
+			return s.libs[d.String()]
+		}
+	}
+	return nil
+}
+
+func urls(libs []*h5p.Library) (scripts, styles []string) {
+	scripts, styles = []string{}, []string{}
+	for _, lib := range libs {
+		js, css := lib.Assets()
+		for _, f := range js {
+			scripts = append(scripts, "/h5p/libraries/"+f)
+		}
+		for _, f := range css {
+			styles = append(styles, "/h5p/libraries/"+f)
+		}
+	}
+	return scripts, styles
+}
+
+func (s *Server) integration() map[string]any {
+	folders := map[string]string{}
+	for _, lib := range s.libs {
+		folders[strings.Replace(lib.String(), " ", "-", 1)] = lib.Folder
+	}
+	return map[string]any{
+		"url":                "/h5p",
+		"urlLibraries":       "/h5p/libraries",
+		"libraryDirectories": folders,
+		"postUserStatistics": false,
+		"saveFreq":           false,
+		"l10n":               map[string]any{"H5P": semantics.L10n},
+		"loadedJs":           []string{},
+		"loadedCss":          []string{},
+		"contents":           map[string]any{},
+	}
+}
+
+func language(r *http.Request) string {
+	if r.URL.Query().Get("lang") == "de" {
+		return "de"
+	}
+	return "en"
+}
+
+func (s *Server) play(w http.ResponseWriter, r *http.Request) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	if s.pkg == nil {
+		http.Error(w, errNoPackage.Error(), http.StatusConflict)
+		return
+	}
+	main := s.mainLibrary()
+	deps, err := s.pkg.Dependencies()
+	if err != nil || main == nil {
+		http.Error(w, "the main content type is missing in this file", http.StatusUnprocessableEntity)
+		return
+	}
+	scripts, styles := urls(s.libs.Order(deps))
+	integration := s.integration()
+	integration["core"] = map[string]any{"scripts": coreScripts, "styles": coreStyles}
+	integration["loadedJs"], integration["loadedCss"] = scripts, styles
+	integration["contents"] = map[string]any{"cid-1": map[string]any{
+		"library":         main.String(),
+		"jsonContent":     string(s.pkg.Content()),
+		"contentUrl":      "/h5p/content/1",
+		"url":             "urn:opencourseauthor:preview",
+		"metadata":        map[string]string{"title": s.pkg.Manifest.Title},
+		"displayOptions":  map[string]bool{"frame": false, "export": false, "embed": false, "copyright": false, "icon": false},
+		"contentUserData": []any{map[string]any{"state": false}},
+		"scripts":         []string{}, "styles": []string{},
+	}}
+	pages.ExecuteTemplate(w, "play", map[string]any{
+		"Lang": language(r), "Integration": integration,
+		"Styles": append(append([]string{}, coreStyles...), styles...), "Scripts": append(append([]string{}, coreScripts...), scripts...),
+	})
+}
+
+func (s *Server) edit(w http.ResponseWriter, r *http.Request) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.pkg == nil {
+		http.Error(w, errNoPackage.Error(), http.StatusConflict)
+		return
+	}
+	main := s.mainLibrary()
+	if main == nil {
+		http.Error(w, "the main content type is missing in this file", http.StatusUnprocessableEntity)
+		return
+	}
+	s.editing = true
+	lang := language(r)
+	translation := "/h5p/editor/language/" + lang + ".js"
+	integration := s.integration()
+	integration["hubIsEnabled"] = false
+	integration["editor"] = map[string]any{
+		"filesPath": "/h5p/content/1", "fileIcon": map[string]any{"path": "/h5p/editor/images/binary-file.png", "width": 50, "height": 50},
+		"ajaxPath": "/ajax/", "libraryUrl": "/h5p/editor/", "language": lang, "nodeVersionId": 1,
+		"copyrightSemantics": semantics.Copyright, "metadataSemantics": semantics.Metadata,
+		"apiVersion": map[string]int{"majorVersion": 1, "minorVersion": 29},
+		"assets": map[string]any{
+			"css": append(append([]string{}, coreStyles...), editorStyles...),
+			"js":  append(append(append([]string{}, coreScripts...), editorScripts...), translation),
+		},
+	}
+	params, err := json.Marshal(map[string]any{"params": json.RawMessage(s.pkg.Content()), "metadata": s.pkg.Metadata()})
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	pages.ExecuteTemplate(w, "edit", map[string]any{
+		"Lang": lang, "Integration": integration, "Styles": coreStyles,
+		"Scripts": append(append([]string{}, coreScripts...), "/h5p/editor/scripts/h5peditor-editor.js", "/h5p/editor/scripts/h5peditor-init.js", translation),
+		"Initial": map[string]string{"library": main.String(), "params": string(params)},
+	})
+}
+
+// ajax answers the requests of the H5P editor.
+func (s *Server) ajax(w http.ResponseWriter, r *http.Request) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	if s.pkg == nil {
+		fail(w, http.StatusConflict, errNoPackage)
+		return
+	}
+	q := r.URL.Query()
+	switch {
+	case r.PathValue("action") == "libraries" && q.Get("machineName") != "":
+		name := q.Get("machineName") + " " + q.Get("majorVersion") + "." + q.Get("minorVersion")
+		lib := s.libs[name]
+		if lib == nil {
+			fail(w, http.StatusNotFound, errors.New(name+" is not part of this file"))
+			return
+		}
+		reply(w, s.libraryData(lib, q.Get("language"), q.Get("default-language")))
+	case r.PathValue("action") == "libraries":
+		wanted := map[string]bool{}
+		if r.Method == http.MethodPost {
+			r.ParseMultipartForm(1 << 20)
+			for _, name := range r.Form["libraries[]"] {
+				wanted[name] = true
+			}
+		}
+		main := s.mainLibrary()
+		list := []any{}
+		for _, name := range s.libs.Names() {
+			lib := s.libs[name]
+			if len(wanted) > 0 && !wanted[name] || len(wanted) == 0 && lib != main {
+				continue
+			}
+			list = append(list, map[string]any{
+				"uberName": name, "name": lib.MachineName, "title": lib.Title, "runnable": 1, "restricted": false,
+				"majorVersion": lib.MajorVersion, "minorVersion": lib.MinorVersion,
+				"metadataSettings": lib.MetadataSettings,
+			})
+		}
+		reply(w, list)
+	case r.PathValue("action") == "translations":
+		r.ParseMultipartForm(1 << 20)
+		found := map[string]string{}
+		for _, name := range r.Form["libraries[]"] {
+			if lib := s.libs[name]; lib != nil {
+				if text, ok := s.pkg.ReadText(path.Join(lib.Folder, "language", path.Base(q.Get("language"))+".json")); ok {
+					found[name] = text
+				}
+			}
+		}
+		reply(w, map[string]any{"success": true, "data": found})
+	default:
+		fail(w, http.StatusNotImplemented, errors.New("this is not supported yet: "+r.PathValue("action")))
+	}
+}
+
+func (s *Server) libraryData(lib *h5p.Library, lang, defaultLang string) map[string]any {
+	translation := func(lib *h5p.Library, lang string) any {
+		if lang == "" {
+			return nil
+		}
+		if text, ok := s.pkg.ReadText(path.Join(lib.Folder, "language", path.Base(lang)+".json")); ok {
+			return text
+		}
+		return nil
+	}
+	fields, ok := s.pkg.ReadText(path.Join(lib.Folder, "semantics.json"))
+	if !ok {
+		fields = "[]"
+	}
+	needed := s.libs.EditorOrder(lib)
+	scripts, styles := urls(needed)
+	if presave := path.Join(lib.Folder, "presave.js"); s.pkg.File(presave) != nil {
+		scripts = append(scripts, "/h5p/libraries/"+presave)
+	}
+	translations := map[string]json.RawMessage{}
+	for _, dep := range needed {
+		text := translation(dep, lang)
+		if text == nil {
+			text = translation(dep, "en")
+		}
+		if text != nil {
+			translations[dep.MachineName] = json.RawMessage(text.(string))
+		}
+	}
+	return map[string]any{
+		"name": lib.MachineName, "title": lib.Title,
+		"version":   map[string]any{"major": lib.MajorVersion, "minor": lib.MinorVersion},
+		"semantics": json.RawMessage(fields), "upgradesScript": nil,
+		"language": translation(lib, lang), "defaultLanguage": translation(lib, defaultLang),
+		"languages": s.pkg.Languages(lib), "javascript": scripts, "css": styles, "translations": translations,
+	}
+}

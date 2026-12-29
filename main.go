@@ -1,0 +1,40 @@
+// OpenCourseAuthor is a desktop authoring tool for interactive learning content.
+package main
+
+import (
+	"flag"
+	"fmt"
+	"log"
+	"net"
+	"net/http"
+
+	"github.com/digitalworkhorse-ai/opencourseauthor/app"
+	h5passets "github.com/digitalworkhorse-ai/opencourseauthor/third_party/h5p"
+)
+
+// Set by the release build, see scripts/build-mac.sh.
+var (
+	version   = "dev"
+	updateURL = "" // address of the signed update manifest
+	updateKey = "" // public key for updates, base64 without PEM lines
+)
+
+func main() {
+	serve := flag.String("serve", "", "for development: serve on this local port instead of opening a window")
+	flag.Parse()
+
+	server := app.New(h5passets.Files)
+	if flag.NArg() > 0 {
+		if err := server.Open(flag.Arg(0)); err != nil {
+			log.Fatal(err)
+		}
+	}
+	if *serve != "" {
+		address := net.JoinHostPort("127.0.0.1", *serve)
+		fmt.Println("http://" + address)
+		log.Fatal(http.ListenAndServe(address, app.LocalOnly(address, server)))
+	}
+	if err := window(server); err != nil {
+		log.Fatal(err)
+	}
+}

@@ -2,7 +2,17 @@
 
 A free desktop authoring tool for interactive learning content.
 
-> **Status: planning.** There is no code and no download yet. This page describes what we want to build, not what already works.
+> **Status: prototype.** There is no download yet. Please do not use it for real work without a copy of your file.
+
+## What works today
+
+- Open an `.h5p` file and see it as learners do
+- Change a Multiple Choice question in a simple editor with few fields
+- Switch to the original H5P editor and back without losing changes
+- Save safely: everything you did not change stays as it was
+- Updates that install themselves (tested on macOS, active from the first release)
+
+Not yet: new files, adding images, corporate design, export, simple editors for other content types. See [known limits](docs/ARCHITECTURE.md#known-limits).
 
 ## Why
 
@@ -19,6 +29,7 @@ H5P content runs in many learning platforms, but creating it can be hard work. T
 
 - The `.h5p` file stays the original. Our editor only changes what it understands and keeps everything else as it is.
 - Your files stay on your computer. No account needed.
+- One download and nothing else to install.
 
 ### Known limits
 
@@ -26,11 +37,25 @@ When a `.h5p` file is uploaded to Moodle, Moodle decides how it looks. A design 
 
 ## Technology
 
-Planned: Go, with [Wails](https://wails.io) for the desktop window. H5P content types, player and editor are JavaScript and stay that way.
+Go, with [Wails](https://wails.io) for the desktop window. H5P content types, player and editor are JavaScript and stay that way.
+
+## Build it yourself
+
+You need Go 1.26 and Git. On a Mac you also need the Xcode command line tools.
+
+```sh
+sh scripts/fetch-h5p.sh          # H5P core and editor, once
+go run . file.h5p                # window
+go run . -serve 8733 file.h5p    # in the browser, for development
+go test ./app ./h5p              # tests
+scripts/build-mac.sh             # Mac program and disk image in dist/
+```
+
+More: [architecture and rules](docs/ARCHITECTURE.md), [releasing](docs/RELEASING.md).
 
 ## Licence
 
-[AGPL-3.0](LICENSE). Third-party components keep their own licences.
+[AGPL-3.0](LICENSE). Third-party components keep their own licences. The H5P core and editor by H5P Group are GPL-3.0 and are part of the built program.
 
 ## Who is behind this
 

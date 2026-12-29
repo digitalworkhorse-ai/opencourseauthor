@@ -1,0 +1,14 @@
+#!/bin/sh
+# Downloads the H5P core and editor (GPL-3.0) at fixed versions.
+set -eu
+cd "$(dirname "$0")/.."
+fetch() {
+	dir=third_party/h5p/$1
+	[ "$(git -C "$dir" rev-parse HEAD 2>/dev/null)" = "$3" ] && return
+	[ -d "$dir/.git" ] || git init -q "$dir"
+	git -C "$dir" fetch -q --depth 1 "https://github.com/h5p/$2" "$3"
+	git -C "$dir" checkout -q --detach "$3"
+	echo "$1: $3"
+}
+fetch core h5p-php-library 8cafe4ddb3c586014152b672908027a61197a6fc
+fetch editor h5p-editor-php-library ae7fdd2f9d230ee4a47859a08f1de8641a26bdaa

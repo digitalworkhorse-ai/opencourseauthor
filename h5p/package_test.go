@@ -199,3 +199,70 @@ func TestOpenRejectsBrokenFiles(t *testing.T) {
 		})
 	}
 }
+
+func TestApplyIsAllOrNothing(t *testing.T) {
+	p := open(t, fixture(t))
+	good := Edit{Path: []any{"questions"}, Value: []byte(`[]`)}
+	if err := p.Apply(good, Edit{Path: []any{"nope", "deep"}, Value: []byte(`1`)}); err == nil || p.Dirty() {
+		t.Fatal("a failing edit must undo all edits")
+	}
+	if err := p.Apply(Edit{Path: []any{"new"}, Value: []byte(`{}`)}, Edit{Path: []any{"new", "a"}, Value: []byte(`true`)}); err != nil {
+		t.Fatal(err)
+	}
+	if want := `{"new":{"a":true},` + testContent[1:]; string(p.Content()) != want {
+		t.Errorf("got %s", p.Content())
+	}
+}
+
+func TestFullContentAndMetadata(t *testing.T) {
+	path := fixture(t)
+	p := open(t, path)
+	// The H5P editor sends the same data with other spacing: no change.
+	same := []byte(strings.Join(strings.Fields(testContent), " "))
+	if err := p.SetContent(same); err != nil || p.Dirty() {
+		t.Fatalf("err %v, dirty %v", err, p.Dirty())
+	}
+	if err := p.SetContent([]byte(`[]`)); err == nil {
+		t.Error("a list is no content")
+	}
+	if err := p.SetMetadata([]byte(`{"title":"Neu","authors":[],"source":null,"mainLibrary":"Evil"}`)); err != nil {
+		t.Fatal(err)
+	}
+	if err := p.Save(path); err != nil {
+		t.Fatal(err)
+	}
+	if got, want := contents(t, path)["h5p.json"], `{"title":"Neu","mainLibrary":"H5P.QuestionSet","extra":true}`; got != want {
+		t.Errorf("got %s", got)
+	}
+	if p.Dirty() || p.Manifest.Title != "Neu" {
+		t.Error("state after save is wrong")
+	}
+}
+
+func TestLibraryOrder(t *testing.T) {
+	p := open(t, fixture(t,
+		file{"h5p.json", `{"mainLibrary":"A","preloadedDependencies":[{"machineName":"A","majorVersion":"1","minorVersion":"0"}]}`},
+		file{contentName, `{}`},
+		file{"A-1.0.3/library.json", `{"machineName":"A","majorVersion":1,"minorVersion":0,"preloadedJs":[{"path":"a.js"}],"preloadedDependencies":[{"machineName":"B","majorVersion":1,"minorVersion":2}],"editorDependencies":[{"machineName":"E","majorVersion":1,"minorVersion":0}]}`},
+		file{"B-1.2/library.json", `{"machineName":"B","majorVersion":1,"minorVersion":2,"preloadedDependencies":[{"machineName":"A","majorVersion":1,"minorVersion":0}]}`},
+		file{"E-1.0/library.json", `{"machineName":"E","majorVersion":1,"minorVersion":0}`},
+	))
+	libs, err := p.Libraries()
+	if err != nil {
+		t.Fatal(err)
+	}
+	deps, err := p.Dependencies()
+	if err != nil {
+		t.Fatal(err)
+	}
+	order := libs.Order(deps)
+	if len(order) != 2 || order[0].MachineName != "B" || order[1].MachineName != "A" {
+		t.Errorf("wrong order: %v", order)
+	}
+	if js, _ := order[1].Assets(); js[0] != "A-1.0.3/a.js" {
+		t.Errorf("wrong asset path: %v", js)
+	}
+	if e := libs.EditorOrder(libs["A 1.0"]); len(e) != 1 || e[0].MachineName != "E" {
+		t.Errorf("wrong editor libraries: %v", e)
+	}
+}

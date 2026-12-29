@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>OpenCourseAuthor</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <button id="open"></button>
+  <strong id="file"></strong>
+  <span id="status" role="status"></span>
+  <div id="modes" role="group" hidden>
+    <button id="simple" aria-pressed="true"></button>
+    <button id="full" aria-pressed="false"></button>
+  </div>
+  <button id="save" disabled></button>
+</header>
+<p id="error" role="alert" hidden></p>
+<main>
+  <section id="work"></section>
+  <section id="preview" hidden><iframe id="player"></iframe></section>
+</main>
+<!-- Lets the menu of the program call the page. Wails serves it. -->
+<script type="module" src="/wails/runtime.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
