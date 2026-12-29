@@ -49,6 +49,8 @@ There is one player, the preview. `app/frame/player.js` tells our page where the
 
 `app/design.go` holds the designs and sets the variables of the H5P core for colours, corners and fonts. It also adds the header, the background and the footer around the exercise. The designs are in `design.json` next to the settings, not in the exercise. Main colours that are too light for white text become darker, and the exercise itself always stays on white. Some content types have colours of their own; `app/frame/design.css` overrides them.
 
+`app/share.go` saves one design as an `.ocdesign` file and reads it again: JSON with a version, logo and fonts included. Such files come from other people, so everything in them is checked. Raise `designVersion` only when older programs would misread the file.
+
 ## Offline
 
 Everything the program needs is inside it. Do not load anything from the internet, neither scripts nor fonts. Allowed exceptions, each only after the user asked for it: video links, AI drafts. The search for updates may fail silently.

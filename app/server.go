@@ -46,6 +46,9 @@ type Server struct {
 	// ("logo") or a font file ("font"). Both return "" when cancelled.
 	AskPage  func(name string) (string, error)
 	AskAsset func(kind string) (string, error)
+	// AskDesign lets the user pick where to save a design, or which one to read
+	// when name is empty. It returns "" when cancelled.
+	AskDesign func(name string) (string, error)
 	// MayDiscard asks before unsaved changes are lost.
 	MayDiscard func() bool
 	// LanguageChanged is called when the language of the program is known or
@@ -114,6 +117,8 @@ func New(vendor fs.FS, types []byte) (*Server, error) {
 	s.mux.HandleFunc("GET /api/design", s.getDesigns)
 	s.mux.HandleFunc("POST /api/design", s.changeDesigns)
 	s.mux.HandleFunc("POST /api/design/pick", s.pickAsset)
+	s.mux.HandleFunc("POST /api/design/import", s.importDesign)
+	s.mux.HandleFunc("POST /api/design/export", s.exportDesign)
 	s.mux.HandleFunc("POST /api/page", s.exportPage)
 	s.frames.init(s, vendor)
 	return s, nil

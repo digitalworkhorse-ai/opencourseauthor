@@ -134,7 +134,11 @@ function designPage() {
     group(d.yours, el('div', { className: 'looks' },
       card(d.without, {}, !design.id, () => askDesign('/api/design', { action: 'use', id: '' })),
       ...look.list.map((one) => card(one.name || d.title, one, one.id === design.id, () => askDesign('/api/design', { action: 'use', id: one.id })))),
-    ...(design.id ? [line('name', d.name), el('div', { className: 'links' }, button({ className: 'all', textContent: d.remove }, confirmRemoval))] : [])));
+    ...(design.id ? [line('name', d.name)] : []),
+    el('div', { className: 'links' },
+      ...(design.id ? [button({ className: 'all', textContent: d.share, title: d.shareAbout }, shareDesign)] : []),
+      button({ className: 'all', textContent: d.read, title: d.readAbout }, () => { tell(''); askDesign('/api/design/import', {}); }),
+      ...(design.id ? [button({ className: 'all', textContent: d.remove }, confirmRemoval)] : []))));
   if (design.id) {
     const fromLogo = button({ textContent: d.fromLogo }, () => run(async () => {
       const [color, second = ''] = await colorsOf(files.picture);
@@ -161,6 +165,12 @@ function designPage() {
   return page;
 }
 
+const shareDesign = () => run(async () => {
+  document.activeElement?.blur(); // takes over the field in use
+  const { file } = await call('/api/design/export', {});
+  tell(file && t.design.shared.replace('{file}', file));
+});
+
 function confirmRemoval() {
   const d = t.design;
   const dialog = el('dialog', {}, el('h2', { textContent: d.remove }), el('p', { textContent: d.removeText.replace('{name}', look.design.name || d.title) }),
@@ -173,11 +183,12 @@ function confirmRemoval() {
   dialog.showModal();
 }
 
+const tell = (text) => { $('notice').textContent = text; $('notice').hidden = !text; };
+
 // Also called by the menu of the program.
 const savePage = () => {
   if (!state.open || choosing) return;
   document.activeElement?.blur(); // takes over the field in use
-  const tell = (text) => { $('notice').textContent = text; $('notice').hidden = !text; };
   run(async () => {
     if (mode === 'full') await collect(false);
     tell(t.savingPage);

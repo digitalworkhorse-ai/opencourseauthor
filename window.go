@@ -89,6 +89,13 @@ func window(server *app.Server) error {
 	server.AskAsset = func(kind string) (string, error) {
 		return desktop.Dialog.OpenFile().AddFilter(server.Texts().Dialogs[kind], app.AssetEndings(kind)).AttachToWindow(win).PromptForSingleSelection()
 	}
+	server.AskDesign = func(name string) (string, error) {
+		label := server.Texts().Dialogs["design"]
+		if name == "" {
+			return desktop.Dialog.OpenFile().AddFilter(label, "*"+app.DesignEnding).AttachToWindow(win).PromptForSingleSelection()
+		}
+		return desktop.Dialog.SaveFile().SetFilename(name).AddFilter(label, "*"+app.DesignEnding).AttachToWindow(win).PromptForSingleSelection()
+	}
 	server.MayDiscard = discard
 	server.AskTarget = func(name string) (string, error) {
 		return desktop.Dialog.SaveFile().SetFilename(name).AddFilter("H5P", "*.h5p").AttachToWindow(win).PromptForSingleSelection()

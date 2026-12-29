@@ -261,7 +261,12 @@
         "slate": "Ardesia",
         "board": "Lavagna"
       },
-      "top": "Logo e intestazione"
+      "top": "Logo e intestazione",
+      "share": "Salva per altri…",
+      "shareAbout": "Un file con colori, caratteri e logo",
+      "read": "Importa design…",
+      "readAbout": "Apri un design che ti hanno inviato",
+      "shared": "{file} è stato salvato. Gli altri possono aggiungerlo qui con “Importa design”."
     },
     "saveMore": "Altri modi per salvare",
     "saveFile": "Salva come file H5P",
@@ -456,7 +461,11 @@
     "updateFailed": "Non è stato possibile installare l’aggiornamento. Puoi continuare con questa versione.",
     "pageTooLarge": "L’esercizio è troppo grande per una sola pagina web. Prova con video o immagini più piccoli.",
     "logo": "Logo",
-    "font": "Caratteri"
+    "font": "Caratteri",
+    "design": "Design",
+    "badDesign": "Questo file non contiene un design oppure è danneggiato.",
+    "newerDesign": "Questo design proviene da una versione più recente. Aggiorna prima il programma.",
+    "heading": "Caratteri"
   },
   "ai": {
     "draft": "Bozza con l’IA",

@@ -261,7 +261,12 @@
         "slate": "Schiefer",
         "board": "Tafel"
       },
-      "top": "Logo und Kopfzeile"
+      "top": "Logo und Kopfzeile",
+      "share": "Für andere speichern …",
+      "shareAbout": "Eine Datei mit Farben, Schriften und Logo",
+      "read": "Design einlesen …",
+      "readAbout": "Ein Design öffnen, das dir jemand geschickt hat",
+      "shared": "{file} ist gespeichert. Andere lesen die Datei hier mit „Design einlesen“ ein."
     },
     "saveMore": "Weitere Arten zu speichern",
     "saveFile": "Als H5P-Datei speichern",
@@ -456,7 +461,11 @@
     "updateFailed": "Das Update ließ sich nicht installieren. Du kannst mit dieser Version weiterarbeiten.",
     "pageTooLarge": "Die Übung ist zu groß für eine einzelne Webseite. Kleinere Videos oder Bilder helfen.",
     "logo": "Logo",
-    "font": "Schriften"
+    "font": "Schriften",
+    "design": "Design",
+    "badDesign": "Diese Datei enthält kein Design oder ist beschädigt.",
+    "newerDesign": "Dieses Design stammt aus einer neueren Version. Aktualisiere zuerst das Programm.",
+    "heading": "Schriften"
   },
   "ai": {
     "draft": "Entwurf mit KI",

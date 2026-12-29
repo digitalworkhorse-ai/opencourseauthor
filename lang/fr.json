@@ -261,7 +261,12 @@
         "slate": "Ardoise",
         "board": "Tableau"
       },
-      "top": "Logo et en-tête"
+      "top": "Logo et en-tête",
+      "share": "Enregistrer pour les autres…",
+      "shareAbout": "Un fichier avec les couleurs, les polices et le logo",
+      "read": "Importer un design…",
+      "readAbout": "Ouvrir un design que quelqu’un t’a envoyé",
+      "shared": "{file} est enregistré. Les autres peuvent l’ajouter ici avec « Importer un design »."
     },
     "saveMore": "Autres façons d’enregistrer",
     "saveFile": "Enregistrer comme fichier H5P",
@@ -456,7 +461,11 @@
     "updateFailed": "La mise à jour n’a pas pu être installée. Tu peux continuer avec cette version.",
     "pageTooLarge": "L’exercice est trop volumineux pour une seule page web. Des vidéos ou des images plus petites peuvent aider.",
     "logo": "Logo",
-    "font": "Polices"
+    "font": "Polices",
+    "design": "Design",
+    "badDesign": "Ce fichier ne contient pas de design ou est endommagé.",
+    "newerDesign": "Ce design vient d’une version plus récente. Mets d’abord le programme à jour.",
+    "heading": "Polices"
   },
   "ai": {
     "draft": "Brouillon avec l’IA",

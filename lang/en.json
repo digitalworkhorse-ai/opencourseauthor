@@ -261,7 +261,12 @@
         "slate": "Slate",
         "board": "Blackboard"
       },
-      "top": "Logo and header"
+      "top": "Logo and header",
+      "share": "Save for others …",
+      "shareAbout": "One file with colours, fonts and logo",
+      "read": "Read design …",
+      "readAbout": "Open a design that somebody sent you",
+      "shared": "{file} is saved. Others can add it here with “Read design”."
     },
     "saveMore": "More ways to save",
     "saveFile": "Save as H5P file",
@@ -456,7 +461,11 @@
     "updateFailed": "The update could not be installed. You can keep working with this version.",
     "pageTooLarge": "The exercise is too large for a single web page. Smaller videos or pictures help.",
     "logo": "Logo",
-    "font": "Fonts"
+    "font": "Fonts",
+    "design": "Design",
+    "badDesign": "This file does not contain a design or is damaged.",
+    "newerDesign": "This design comes from a newer version. Update the program first.",
+    "heading": "Fonts"
   },
   "ai": {
     "draft": "Draft with AI",

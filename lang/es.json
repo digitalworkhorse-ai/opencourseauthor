@@ -261,7 +261,12 @@
         "slate": "Pizarra gris",
         "board": "Pizarra verde"
       },
-      "top": "Logotipo y encabezado"
+      "top": "Logotipo y encabezado",
+      "share": "Guardar para otras personas…",
+      "shareAbout": "Un archivo con colores, fuentes y logotipo",
+      "read": "Importar diseño…",
+      "readAbout": "Abrir un diseño que alguien te ha enviado",
+      "shared": "{file} se ha guardado. Otras personas pueden añadirlo aquí con «Importar diseño»."
     },
     "saveMore": "Más formas de guardar",
     "saveFile": "Guardar como archivo H5P",
@@ -456,7 +461,11 @@
     "updateFailed": "No se ha podido instalar la actualización. Puedes seguir con esta versión.",
     "pageTooLarge": "El ejercicio es demasiado grande para una sola página web. Usa vídeos o imágenes más pequeños.",
     "logo": "Logotipo",
-    "font": "Fuentes"
+    "font": "Fuentes",
+    "design": "Diseño",
+    "badDesign": "Este archivo no contiene ningún diseño o está dañado.",
+    "newerDesign": "Este diseño es de una versión más reciente. Actualiza primero el programa.",
+    "heading": "Fuentes"
   },
   "ai": {
     "draft": "Borrador con IA",
