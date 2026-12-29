@@ -16,6 +16,7 @@ import (
 	"net/http"
 	"path"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -26,9 +27,8 @@ import (
 //go:embed ui
 var uiFiles embed.FS
 
-// Files up to this size are unpacked in memory, so that players can jump
-// around in audio and video.
-const maxBuffered = 64 << 20
+// maxBody limits the size of a change that the page sends.
+const maxBody = 64 << 20
 
 // Server holds the opened package. The zero value is not usable, see New.
 type Server struct {
@@ -41,6 +41,12 @@ type Server struct {
 	AskTarget func(name string) (string, error)
 	// MayDiscard asks before unsaved changes are lost.
 	MayDiscard func() bool
+	// LanguageChanged is called when the language of the program is known or
+	// has changed, see Texts.
+	LanguageChanged func()
+	// SettingsFile keeps the settings, see UseSettings. Without it they are lost
+	// at the end.
+	SettingsFile string
 
 	mu      sync.RWMutex
 	pkg     *h5p.Package
@@ -49,6 +55,17 @@ type Server struct {
 	editing bool          // the H5P editor is open and may hold changes
 	mux     *http.ServeMux
 	frames  frames
+
+	unpacked unpacked
+	settings settings
+	system   []string // languages of the computer
+	language string   // of the program
+}
+
+// UseSettings loads the settings and keeps them in file from now on.
+func (s *Server) UseSettings(file string) {
+	s.SettingsFile = file
+	s.loadSettings()
 }
 
 // New creates a server. vendor contains the folders "core" and "editor", types
@@ -58,7 +75,7 @@ func New(vendor fs.FS, types []byte) (*Server, error) {
 	if err != nil {
 		return nil, fmt.Errorf("content types: %w", err)
 	}
-	s := &Server{mux: http.NewServeMux()}
+	s := &Server{mux: http.NewServeMux(), language: "en"}
 	if s.types, err = h5p.ReadLibraries(archive.File); err != nil {
 		return nil, fmt.Errorf("content types: %w", err)
 	}
@@ -69,7 +86,10 @@ func New(vendor fs.FS, types []byte) (*Server, error) {
 		w.Header().Set("Content-Type", "text/javascript")
 	})
 	s.mux.HandleFunc("GET /api/state", s.state)
+	s.mux.HandleFunc("GET /api/texts", s.texts)
+	s.mux.HandleFunc("POST /api/language", s.setLanguage)
 	s.mux.HandleFunc("GET /api/types", s.listTypes)
+	s.mux.HandleFunc("POST /api/translate", s.translate)
 	s.mux.HandleFunc("POST /api/new", s.create)
 	s.mux.HandleFunc("POST /api/open", s.open)
 	s.mux.HandleFunc("POST /api/edits", s.edits)
@@ -113,8 +133,19 @@ func (s *Server) use(pkg *h5p.Package) error {
 	if s.pkg != nil {
 		s.pkg.Close()
 	}
+	s.unpacked.clear()
 	s.pkg, s.libs, s.editing = pkg, libs, false
 	return nil
+}
+
+// Close releases the open file and removes temporary files.
+func (s *Server) Close() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.unpacked.clear()
+	if s.pkg != nil {
+		s.pkg.Close()
+	}
 }
 
 // Unsaved reports whether closing now could lose changes.
@@ -145,9 +176,9 @@ func (s *Server) writeState(w http.ResponseWriter) {
 		reply(w, map[string]any{"open": false, "frames": s.frames.base})
 		return
 	}
-	main := ""
+	main, language, languages := "", "", []string{}
 	if lib := s.mainLibrary(); lib != nil {
-		main = lib.String()
+		main, language, languages = lib.String(), s.pkg.Language(lib, s.libs), lib.Languages()
 	}
 	reply(w, map[string]any{
 		"open":    true,
@@ -157,6 +188,8 @@ func (s *Server) writeState(w http.ResponseWriter) {
 		"library": main,
 		"content": json.RawMessage(s.pkg.Content()),
 		"dirty":   s.pkg.Dirty(),
+		// of the buttons and messages in the exercise
+		"language": language, "languages": languages,
 	})
 }
 
@@ -179,7 +212,14 @@ func fileName(pkg *h5p.Package) string {
 
 // listTypes returns the names of the content types that can be created.
 func (s *Server) listTypes(w http.ResponseWriter, r *http.Request) {
-	reply(w, s.types.Newest().Names())
+	all := map[string]bool{}
+	names := s.types.Newest().Names()
+	for _, name := range names {
+		for _, language := range s.types[name].Languages() {
+			all[language] = true
+		}
+	}
+	reply(w, map[string]any{"types": names, "languages": slices.Sorted(maps.Keys(all))})
 }
 
 func (s *Server) create(w http.ResponseWriter, r *http.Request) {
@@ -233,7 +273,7 @@ func (s *Server) open(w http.ResponseWriter, r *http.Request) {
 // change decodes the request, runs f on the package and returns the new state.
 func change[T any](s *Server, w http.ResponseWriter, r *http.Request, f func(T) error) {
 	var body T
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxBuffered)).Decode(&body); err != nil {
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxBody)).Decode(&body); err != nil {
 		fail(w, http.StatusBadRequest, err)
 		return
 	}
@@ -327,72 +367,52 @@ func (s *Server) save(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) libraryFile(w http.ResponseWriter, r *http.Request) {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
 	folder, name := r.PathValue("folder"), r.PathValue("name")
-	for _, lib := range s.libs {
-		if lib.Folder == folder && lib.File(name) != nil {
-			serveZipFile(w, r, lib.File(name))
-			return
+	s.serve(w, r, name, func() (io.ReadSeeker, error) {
+		for _, lib := range s.libs {
+			if f := lib.File(name); lib.Folder == folder && f != nil {
+				return s.unpacked.open(f)
+			}
 		}
-	}
-	http.NotFound(w, r)
+		return nil, fs.ErrNotExist
+	})
 }
 
 func (s *Server) contentFile(w http.ResponseWriter, r *http.Request) {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
-	if s.pkg == nil {
-		http.NotFound(w, r)
-		return
-	}
 	name := path.Join("content", r.PathValue("name"))
-	if data, ok := s.pkg.Media(name); ok {
-		w.Header().Set("Content-Type", mime.TypeByExtension(path.Ext(name)))
-		http.ServeContent(w, r, "", time.Time{}, bytes.NewReader(data))
-		return
-	}
-	f := s.pkg.File(name)
-	if f == nil || f.FileInfo().IsDir() {
-		http.NotFound(w, r)
-		return
-	}
-	serveZipFile(w, r, f)
+	s.serve(w, r, name, func() (io.ReadSeeker, error) {
+		if s.pkg == nil {
+			return nil, fs.ErrNotExist
+		}
+		if data, ok := s.pkg.Media(name); ok {
+			return bytes.NewReader(data), nil
+		}
+		f := s.pkg.File(name)
+		if f == nil || f.FileInfo().IsDir() {
+			return nil, fs.ErrNotExist
+		}
+		return s.unpacked.open(f)
+	})
 }
 
-func serveZipFile(w http.ResponseWriter, r *http.Request, f *zip.File) {
-	kind := mime.TypeByExtension(path.Ext(f.Name))
+// serve holds the lock only while find runs. Browsers take their time with
+// videos, and changes must not wait for that.
+func (s *Server) serve(w http.ResponseWriter, r *http.Request, name string, find func() (io.ReadSeeker, error)) {
+	s.mu.RLock()
+	file, err := find()
+	s.mu.RUnlock()
+	if errors.Is(err, fs.ErrNotExist) {
+		http.NotFound(w, r)
+		return
+	}
+	if err != nil {
+		fail(w, http.StatusInternalServerError, err)
+		return
+	}
+	kind := mime.TypeByExtension(path.Ext(name))
 	if kind == "" {
 		kind = "application/octet-stream"
 	}
 	w.Header().Set("Content-Type", kind)
-	if f.Method == zip.Store {
-		raw, err := f.OpenRaw()
-		if err != nil {
-			fail(w, http.StatusInternalServerError, err)
-			return
-		}
-		if seeker, ok := raw.(io.ReadSeeker); ok {
-			http.ServeContent(w, r, "", time.Time{}, seeker)
-			return
-		}
-	}
-	src, err := f.Open()
-	if err != nil {
-		fail(w, http.StatusInternalServerError, err)
-		return
-	}
-	defer src.Close()
-	if f.UncompressedSize64 > maxBuffered {
-		if _, err = io.Copy(w, src); err != nil {
-			log.Print(err)
-		}
-		return
-	}
-	data, err := io.ReadAll(io.LimitReader(src, maxBuffered+1))
-	if err != nil {
-		fail(w, http.StatusInternalServerError, err)
-		return
-	}
-	http.ServeContent(w, r, "", time.Time{}, bytes.NewReader(data))
+	http.ServeContent(w, r, "", time.Time{}, file)
 }

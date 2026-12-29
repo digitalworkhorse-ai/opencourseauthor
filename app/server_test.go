@@ -263,7 +263,7 @@ func TestNewFileWithPicture(t *testing.T) {
 	target := filepath.Join(t.TempDir(), "chosen")
 	var suggested string
 	s.AskTarget = func(name string) (string, error) { suggested = name; return target, nil }
-	if w := request(s, "GET", "/api/types", ""); strings.TrimSpace(w.Body.String()) != `["H5P.Extra 1.0","H5P.Set 1.0"]` {
+	if w := request(s, "GET", "/api/types", ""); strings.TrimSpace(w.Body.String()) != `{"languages":["de","en"],"types":["H5P.Extra 1.0","H5P.Set 1.0"]}` {
 		t.Errorf("types: %s", w.Body)
 	}
 	if w := request(s, "POST", "/api/new", `{"library":"H5P.Base 1.0"}`); w.Code != http.StatusNotFound {
@@ -376,5 +376,37 @@ func TestContentCannotCallTheProgram(t *testing.T) {
 		if code := get(c.url, c.origin); code != c.code {
 			t.Errorf("%s from %q: %d", strings.TrimPrefix(c.url, root), c.origin, code)
 		}
+	}
+}
+
+func TestLanguages(t *testing.T) {
+	s, err := New(fstest.MapFS{}, contentTypes(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	file := filepath.Join(t.TempDir(), "new", "settings.json")
+	s.UseSettings(file)
+	s.LanguageChanged = func() {}
+	if got := request(s, "GET", "/api/texts?system=fr-CA,en", "").Body.String(); !strings.Contains(got, `"language":"fr"`) || s.Texts().Name != "Français" {
+		t.Errorf("language of the computer: %.80s", got)
+	}
+	if code := request(s, "POST", "/api/language", `{"language":"../x"}`).Code; code != 404 {
+		t.Error("unknown language:", code)
+	}
+	request(s, "POST", "/api/language", `{"language":"de"}`)
+	s, _ = New(fstest.MapFS{}, contentTypes(t))
+	s.UseSettings(file)
+	if request(s, "GET", "/api/texts?system=fr", ""); s.Texts().Name != "Deutsch" {
+		t.Error("the choice is lost after a new start")
+	}
+
+	// The exercise has a language of its own.
+	got := request(s, "POST", "/api/new", `{"library":"H5P.Set 1.0","title":"T","language":"en"}`).Body.String()
+	if !strings.Contains(got, `"intro":"Hello"`) || !strings.Contains(got, `"language":"en"`) {
+		t.Error("new:", got)
+	}
+	got = request(s, "POST", "/api/translate", `{"language":"de"}`).Body.String()
+	if !strings.Contains(got, `"intro":"Hallo"`) || !strings.Contains(got, `"language":"de"`) {
+		t.Error("translated:", got)
 	}
 }

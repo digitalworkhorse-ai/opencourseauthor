@@ -4,11 +4,13 @@ import (
 	"context"
 	"log"
 	"runtime"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
 
 	"github.com/digitalworkhorse-ai/opencourseauthor/app"
+	"github.com/digitalworkhorse-ai/opencourseauthor/lang"
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
 	"github.com/wailsapp/wails/v3/pkg/updater"
@@ -28,7 +30,8 @@ func window(server *app.Server) error {
 			return false // one question at a time
 		}
 		defer asking.Unlock()
-		return ask(desktop, "Unsaved changes", "There may be unsaved changes. Continue without saving?", "Continue", "Cancel")
+		text := server.Texts().Dialogs
+		return ask(desktop, text["unsaved"], text["unsavedText"], text["continue"], text["cancel"])
 	}
 	// mayQuit covers closing the window, quitting and restarting for an update.
 	mayQuit := func() bool {
@@ -83,27 +86,39 @@ func window(server *app.Server) error {
 				return
 			}
 			if err := server.Open(file); err != nil {
-				desktop.Dialog.Error().SetTitle("Cannot open this file").SetMessage(err.Error()).Show()
+				desktop.Dialog.Error().SetTitle(server.Texts().Dialogs["cannotOpen"]).SetMessage(err.Error()).Show()
 				return
 			}
 			win.SetURL(page)
 		}()
 	})
 
-	checkForUpdates := setUpUpdates(desktop, discard, &quitting)
-	menu := desktop.Menu.New()
-	menu.AddRole(application.AppMenu)
-	file := menu.AddSubmenu("File")
-	file.Add("New").SetAccelerator("CmdOrCtrl+N").OnClick(func(*application.Context) { win.ExecJS("newFile()") })
-	file.Add("Open…").SetAccelerator("CmdOrCtrl+O").OnClick(func(*application.Context) { win.ExecJS("openFile()") })
-	file.Add("Save").SetAccelerator("CmdOrCtrl+S").OnClick(func(*application.Context) { win.ExecJS("save()") })
-	if checkForUpdates != nil {
-		file.AddSeparator()
-		file.Add("Check for Updates…").OnClick(func(*application.Context) { go checkForUpdates() })
+	checkForUpdates := setUpUpdates(desktop, server, discard, &quitting)
+	setMenu := func() {
+		text := server.Texts().Menu
+		menu := desktop.Menu.New()
+		menu.AddRole(application.AppMenu)
+		file := menu.AddSubmenu(text["file"])
+		run := func(script string) func(*application.Context) {
+			return func(*application.Context) { win.ExecJS(script) }
+		}
+		file.Add(text["new"]).SetAccelerator("CmdOrCtrl+N").OnClick(run("newFile()"))
+		file.Add(text["open"]).SetAccelerator("CmdOrCtrl+O").OnClick(run("openFile()"))
+		file.Add(text["save"]).SetAccelerator("CmdOrCtrl+S").OnClick(run("save()"))
+		if checkForUpdates != nil {
+			file.AddSeparator()
+			file.Add(text["updates"]).OnClick(func(*application.Context) { go checkForUpdates() })
+		}
+		menu.AddRole(application.EditMenu)
+		languages := menu.AddSubmenu(text["language"])
+		for _, l := range lang.All() {
+			languages.AddRadio(l.Name, l.Name == server.Texts().Name).OnClick(run("setLanguage('" + l.Code + "')"))
+		}
+		menu.AddRole(application.WindowMenu)
+		desktop.Menu.SetApplicationMenu(menu)
 	}
-	menu.AddRole(application.EditMenu)
-	menu.AddRole(application.WindowMenu)
-	desktop.Menu.SetApplicationMenu(menu)
+	setMenu()
+	server.LanguageChanged = func() { application.InvokeAsync(setMenu) }
 
 	return desktop.Run()
 }
@@ -111,7 +126,7 @@ func window(server *app.Server) error {
 // setUpUpdates loads a new version in the background, after the start and once
 // a day, and then asks one question: restart now? Without a version, address
 // and key, as in development builds, there are no updates and the result is nil.
-func setUpUpdates(desktop *application.App, discard func() bool, quitting *atomic.Bool) (check func()) {
+func setUpUpdates(desktop *application.App, server *app.Server, discard func() bool, quitting *atomic.Bool) (check func()) {
 	if version == "dev" || updateURL == "" || updateKey == "" {
 		return nil
 	}
@@ -134,6 +149,7 @@ func setUpUpdates(desktop *application.App, discard func() bool, quitting *atomi
 			return
 		}
 		defer running.Unlock()
+		text := server.Texts().Dialogs
 		release, err := desktop.Updater.Check(context.Background())
 		if err == nil && release != nil {
 			err = desktop.Updater.DownloadAndInstall(context.Background())
@@ -142,20 +158,20 @@ func setUpUpdates(desktop *application.App, discard func() bool, quitting *atomi
 		case err != nil:
 			log.Print("updates: ", err) // offline is fine, there is a next time
 			if asked {
-				desktop.Dialog.Error().SetTitle("Update").SetMessage("Looking for updates did not work. Please try again later.").Show()
+				desktop.Dialog.Error().SetTitle(text["update"]).SetMessage(text["updateOffline"]).Show()
 			}
 		case release == nil:
 			if asked {
-				desktop.Dialog.Info().SetTitle("Update").SetMessage("You have the latest version, " + version + ".").Show()
+				desktop.Dialog.Info().SetTitle(text["update"]).SetMessage(strings.ReplaceAll(text["updateLatest"], "{version}", version)).Show()
 			}
 		// The updater waits only 30 seconds for the program to end, so ask
 		// about unsaved changes before the restart.
-		case ask(desktop, "Update", "Version "+release.Version+" is ready. Restart now?", "Restart", "Later") && discard():
+		case ask(desktop, text["update"], strings.ReplaceAll(text["updateReady"], "{version}", release.Version), text["restart"], text["later"]) && discard():
 			quitting.Store(true)
 			if err := desktop.Updater.Restart(context.Background()); err != nil {
 				quitting.Store(false)
 				log.Print("updates: ", err)
-				desktop.Dialog.Error().SetTitle("Update").SetMessage("The update could not be installed. You can keep working with this version.").Show()
+				desktop.Dialog.Error().SetTitle(text["update"]).SetMessage(text["updateFailed"]).Show()
 			}
 		}
 	}

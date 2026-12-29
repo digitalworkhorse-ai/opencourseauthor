@@ -1,51 +1,10 @@
 'use strict';
 
-const texts = {
-  en: {
-    create: 'New', open: 'Open', save: 'Save', simple: 'Simple', full: 'H5P editor',
-    unsaved: 'Not saved yet', saved: 'Saved',
-    startTitle: 'Make a new exercise or open one', start: 'You can also open .h5p files that you exported from your learning platform.', startNew: 'New exercise', startOpen: 'Open file',
-    newTitle: 'Title of the new exercise', cancel: 'Cancel',
-    description: 'Task', sentences: 'Sentences with gaps', sentence: 'Sentence', addSentence: 'Add a sentence', removeSentence: 'Remove sentence', wordText: 'Text',
-    makeGap: 'Make a gap', makeDrag: 'Make it draggable', makeMark: 'Mark as correct',
-    gapHint: 'Select a word, then “Make a gap”. The word gets a star on both sides.',
-    dragHint: 'Select a word, then “Make it draggable”. The word gets a star on both sides.',
-    markHint: 'Select a word that learners should find, then “Mark as correct”. It gets a star on both sides.',
-    noWords: 'There is no word with stars yet.', caseSensitive: 'Upper and lower case must match',
-    facts: ['A few fields first, the H5P editor one click away', 'What you do not change stays as it is', 'Your files stay on your computer'],
-    question: 'Question', answers: 'Answers', answer: 'Answer', correct: 'Correct', add: 'Add an answer', remove: 'Remove answer',
-    noCorrect: 'Tick at least one correct answer in the margin.',
-    behaviour: 'While learning', enableRetry: 'Allow another try', enableSolutionsButton: 'Offer the solution', randomAnswers: 'Shuffle answers',
-    all: 'All settings in the H5P editor', formatted: 'This text has formatting. You can change it in the H5P editor.',
-    noSimpleTitle: 'This exercise opens in the H5P editor', noSimple: 'There is no simple editor for this type yet.', useFull: 'Open the H5P editor',
-    stay: 'Please fill in the title first. The change was not taken over yet.',
-    noAnswer: 'The H5P editor does not answer. Please try again.',
-    preview: 'Preview', again: 'Start again', wide: 'Computer width', phone: 'Phone width',
-  },
-  de: {
-    create: 'Neu', open: 'Öffnen', save: 'Speichern', simple: 'Einfach', full: 'H5P-Editor',
-    unsaved: 'Noch nicht gespeichert', saved: 'Gespeichert',
-    startTitle: 'Erstelle eine Übung oder öffne eine', start: 'Du kannst auch .h5p-Dateien öffnen, die du aus deiner Lernplattform exportiert hast.', startNew: 'Neue Übung', startOpen: 'Datei öffnen',
-    newTitle: 'Titel der neuen Übung', cancel: 'Abbrechen',
-    description: 'Aufgabe', sentences: 'Sätze mit Lücken', sentence: 'Satz', addSentence: 'Satz hinzufügen', removeSentence: 'Satz entfernen', wordText: 'Text',
-    makeGap: 'Zur Lücke machen', makeDrag: 'Ziehbar machen', makeMark: 'Als richtig markieren',
-    gapHint: 'Wähle ein Wort aus, dann „Zur Lücke machen“. Das Wort bekommt links und rechts einen Stern.',
-    dragHint: 'Wähle ein Wort aus, dann „Ziehbar machen“. Das Wort bekommt links und rechts einen Stern.',
-    markHint: 'Wähle ein Wort aus, das gefunden werden soll, dann „Als richtig markieren“. Es bekommt links und rechts einen Stern.',
-    noWords: 'Es gibt noch kein Wort mit Sternen.', caseSensitive: 'Groß- und Kleinschreibung muss stimmen',
-    facts: ['Erst wenige Felder, der H5P-Editor ist einen Klick entfernt', 'Was du nicht änderst, bleibt, wie es ist', 'Deine Dateien bleiben auf deinem Computer'],
-    question: 'Frage', answers: 'Antworten', answer: 'Antwort', correct: 'Richtig', add: 'Antwort hinzufügen', remove: 'Antwort entfernen',
-    noCorrect: 'Hake am Rand mindestens eine richtige Antwort ab.',
-    behaviour: 'Beim Lernen', enableRetry: 'Weiteren Versuch erlauben', enableSolutionsButton: 'Lösung anbieten', randomAnswers: 'Antworten mischen',
-    all: 'Alle Einstellungen im H5P-Editor', formatted: 'Dieser Text ist formatiert. Du kannst ihn im H5P-Editor ändern.',
-    noSimpleTitle: 'Diese Übung öffnest du im H5P-Editor', noSimple: 'Für diese Art gibt es noch keinen einfachen Editor.', useFull: 'H5P-Editor öffnen',
-    stay: 'Bitte fülle zuerst den Titel aus. Die Änderung ist noch nicht übernommen.',
-    noAnswer: 'Der H5P-Editor antwortet nicht. Bitte versuche es noch einmal.',
-    preview: 'Vorschau', again: 'Von vorn beginnen', wide: 'Computerbreite', phone: 'Handybreite',
-  },
-};
-const lang = navigator.language.startsWith('de') ? 'de' : 'en';
-const t = texts[lang];
+// Set by start, before anything is shown.
+let lang; // language of the program
+let texts; // all texts, see lang/en.json
+let t; // the texts of this page
+let setup; // languages to choose from
 const $ = (id) => document.getElementById(id);
 
 let state = { open: false };
@@ -108,6 +67,15 @@ function run(task) {
   return next;
 }
 
+// The buttons and messages in the exercise have their own language.
+function showExerciseLanguage() {
+  if (!state.open) return;
+  const select = $('language');
+  select.replaceChildren(...languageSelect(state.languages, state.language).childNodes);
+  select.value = state.language;
+  select.hidden = state.languages.length < 2;
+}
+
 function showStatus(saved) {
   $('status').textContent = state.dirty ? t.unsaved : saved ? t.saved : '';
   $('save').disabled = !state.open || !(state.dirty || mode === 'full');
@@ -115,7 +83,7 @@ function showStatus(saved) {
 
 function refreshPreview() {
   clearTimeout(previewTimer);
-  previewTimer = setTimeout(() => { $('player').src = state.frames + '/play?lang=' + lang; }, 400);
+  previewTimer = setTimeout(() => { $('player').src = state.frames + '/play'; }, 400);
 }
 
 const edit = (...edits) => run(async () => {
@@ -359,22 +327,39 @@ const simpleEditors = {
   'H5P.DragText': wordTask('makeDrag', 'dragHint', false), 'H5P.MarkTheWords': wordTask('makeMark', 'markHint', true),
 };
 
+const languageNames = {};
+function languageName(code) {
+  if (!languageNames[code]) {
+    let name = code;
+    try { name = new Intl.DisplayNames([lang], { type: 'language' }).of(code); } catch { /* not a common code */ }
+    languageNames[code] = name;
+  }
+  return languageNames[code];
+}
+
+function languageSelect(codes, value) {
+  const names = codes.map((code) => [code, languageName(code)]).sort((a, b) => a[1].localeCompare(b[1], lang));
+  return el('select', {}, ...names.map(([code, name]) => el('option', { value: code, textContent: name, selected: code === value })));
+}
+
 function chooser() {
+  const language = languageSelect(typeLanguages, typeLanguages.includes(lang) ? lang : 'en');
   const title = el('textarea', { rows: 1, placeholder: t.newTitle });
   title.setAttribute('aria-label', t.newTitle);
   title.addEventListener('keydown', (event) => { if (event.key === 'Enter') { event.preventDefault(); nextType(); } });
   const nextType = () => document.querySelector('.type')?.focus();
   const known = (name) => types.find((full) => full.split(' ')[0] === 'H5P.' + name);
   const type = (name) => {
-    const [label, about] = typeTexts[lang][name];
-    return button({ className: 'type' }, () => createFile(known(name), title.value.trim() || label),
+    const [label, about] = texts.types[name];
+    return button({ className: 'type' }, () => createFile(known(name), title.value.trim() || label, language.value),
       el('strong', { textContent: label }), el('span', { textContent: about }));
   };
   const group = (label, names) => el('div', { className: 'line group' }, el('span'), el('div', {},
     el('h2', { textContent: label }), el('div', { className: 'types' }, ...names.filter(known).map(type))));
   return el('div', { className: 'sheet chooser' },
     el('div', { className: 'line question' }, el('span'), title),
-    ...typeGroups.map(([en, de, names]) => group(lang === 'de' ? de : en, names)));
+    el('div', { className: 'line' }, el('span'), el('label', { className: 'setting' }, t.exerciseLanguage, language)),
+    ...Object.entries(typeGroups).map(([name, names]) => group(texts.groups[name], names)));
 }
 
 function render() {
@@ -387,6 +372,7 @@ function render() {
   $('full').setAttribute('aria-pressed', mode === 'full');
   $('file').textContent = choosing ? t.startNew : state.open ? state.file : 'OpenCourseAuthor';
   showStatus();
+  showExerciseLanguage();
   if (choosing) {
     $('status').textContent = '';
     work.replaceChildren(chooser());
@@ -394,10 +380,14 @@ function render() {
     work.querySelector('textarea').focus();
   } else if (!state.open) {
     work.replaceChildren(message(t.startTitle, t.start, [[t.startNew, newFile], [t.startOpen, openFile]], t.facts));
+    const choice = el('select', {}, el('option', { value: '', textContent: t.system }),
+      ...setup.languages.map(({ code, name }) => el('option', { value: code, textContent: name, selected: code === setup.chosen })));
+    choice.addEventListener('change', () => setLanguage(choice.value));
+    work.firstChild.append(el('div', { className: 'line' }, el('span'), el('label', { className: 'setting program' }, t.appLanguage, choice)));
   } else if (mode === 'full') {
     const frame = el('iframe', { id: 'h5p', title: t.full, allow: 'fullscreen' });
     frame.sandbox = $('player').sandbox.value;
-    frame.src = state.frames + '/edit?lang=' + lang;
+    frame.src = state.frames + '/edit';
     work.replaceChildren(frame);
   } else {
     const editor = simpleEditors[state.library.split(' ')[0]];
@@ -460,16 +450,17 @@ const openFile = () => run(async () => {
 });
 window.openFile = openFile;
 let types = [];
+let typeLanguages = [];
 const newFile = () => run(async () => {
   if (mode === 'full' && state.open && !choosing) await collect(false); // the frame goes away
-  types = await call('/api/types');
+  ({ types, languages: typeLanguages } = await call('/api/types'));
   choosing = true;
   render();
 });
 window.newFile = newFile;
-const createFile = (library, title) => run(async () => {
+const createFile = (library, title, language) => run(async () => {
   const before = JSON.stringify(state);
-  const next = await call('/api/new', { library, title, language: lang });
+  const next = await call('/api/new', { library, title, language });
   if (next.open && JSON.stringify(next) !== before) load(next);
 });
 $('new').addEventListener('click', () => {
@@ -508,15 +499,39 @@ $('again').addEventListener('click', () => {
   else refreshPreview();
 });
 
-document.documentElement.lang = lang;
-// The Mac window has no title bar of its own, so the page leaves room for the buttons.
-document.body.classList.toggle('titlebar', location.search === '?titlebar');
-$('open').append(icon('open'), t.open);
-$('save').textContent = t.save;
-$('simple').textContent = t.simple;
-$('full').textContent = t.full;
-$('previewtitle').textContent = $('player').title = t.preview;
-iconButton($('again'), 'again', t.again);
-iconButton($('wide'), 'wide', t.wide);
-iconButton($('phone'), 'phone', t.phone);
-run(async () => load(await call('/api/state')));
+$('language').addEventListener('change', () => run(async () => {
+  const language = $('language').value;
+  if (mode === 'full') await collect(true);
+  state = await call('/api/translate', { language });
+  render();
+  refreshPreview();
+}));
+
+// Also called by the menu of the program.
+const setLanguage = (language) => run(async () => {
+  if (mode === 'full' && state.open && !choosing) await collect(false); // the frame goes away
+  await call('/api/language', { language });
+  location.reload();
+});
+window.setLanguage = setLanguage;
+
+async function start() {
+  setup = await call('/api/texts?system=' + encodeURIComponent(navigator.languages.join(',')));
+  ({ language: lang, texts } = setup);
+  t = texts.page;
+  document.documentElement.lang = lang;
+  // The Mac window has no title bar of its own, so the page leaves room for the buttons.
+  document.body.classList.toggle('titlebar', location.search === '?titlebar');
+  $('open').append(icon('open'), t.open);
+  $('save').textContent = t.save;
+  $('simple').textContent = t.simple;
+  $('full').textContent = t.full;
+  $('previewtitle').textContent = $('player').title = t.preview;
+  $('language').title = t.exerciseLanguage;
+  $('language').setAttribute('aria-label', t.exerciseLanguage);
+  iconButton($('again'), 'again', t.again);
+  iconButton($('wide'), 'wide', t.wide);
+  iconButton($('phone'), 'phone', t.phone);
+  load(await call('/api/state'));
+}
+run(start);

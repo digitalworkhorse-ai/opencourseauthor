@@ -7,6 +7,8 @@ import (
 	"log"
 	"net"
 	"net/http"
+	"os"
+	"path/filepath"
 
 	"github.com/digitalworkhorse-ai/opencourseauthor/app"
 	h5passets "github.com/digitalworkhorse-ai/opencourseauthor/third_party/h5p"
@@ -27,6 +29,10 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	defer server.Close()
+	if folder, err := os.UserConfigDir(); err == nil {
+		server.UseSettings(filepath.Join(folder, "OpenCourseAuthor", "settings.json"))
+	}
 	if err := server.ServeFrames(); err != nil {
 		log.Fatal(err)
 	}
@@ -41,6 +47,6 @@ func main() {
 		log.Fatal(http.ListenAndServe(address, app.LocalOnly(address, server)))
 	}
 	if err := window(server); err != nil {
-		log.Fatal(err)
+		log.Print(err)
 	}
 }

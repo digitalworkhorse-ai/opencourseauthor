@@ -65,6 +65,8 @@ type Library struct {
 
 	Folder string               `json:"-"`
 	files  map[string]*zip.File // by name within the folder
+
+	formCache form
 }
 
 // File returns a file of the library, or nil.

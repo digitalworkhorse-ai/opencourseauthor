@@ -1,6 +1,11 @@
 package h5p
 
-import "testing"
+import (
+	"archive/zip"
+	"bytes"
+	"io"
+	"testing"
+)
 
 func TestDefaults(t *testing.T) {
 	const form = `[
@@ -19,6 +24,51 @@ func TestDefaults(t *testing.T) {
 	}
 	want := `{"answers":[{"tip":"Tipp"},{"tip":"Tipp"}],"label":"Prüfen","lines":[""],"parts":[],"single":[{"from":0,"to":100}],"yes":true}`
 	if string(got) != want {
+		t.Errorf("got  %s\nwant %s", got, want)
+	}
+}
+
+func TestTranslate(t *testing.T) {
+	var out bytes.Buffer
+	z := zip.NewWriter(&out)
+	for _, f := range [][2]string{
+		{"Outer-1.0/library.json", `{"machineName":"Outer","majorVersion":1,"minorVersion":0,"runnable":1}`},
+		{"Outer-1.0/semantics.json", `[{"name":"title","type":"text"},
+			{"name":"l10n","type":"group","fields":[{"name":"check","type":"text","default":"Check"},{"name":"retry","type":"text","default":"Retry"}]},
+			{"name":"one","type":"group","fields":[{"name":"inner","type":"text","default":"Go &amp; see"}]},
+			{"name":"parts","type":"list","field":{"name":"part","type":"library"}}]`},
+		{"Outer-1.0/language/de.json", `{"semantics":[{},{"fields":[{"default":"Prüfen"},{"default":"Nochmal"}]},{"fields":[{"default":"Los"}]},{}]}`},
+		{"Outer-1.0/language/fr.json", `{"semantics":[{},{"fields":[{"default":"Vérifier"}]}]}`},
+		{"Inner-1.0/library.json", `{"machineName":"Inner","majorVersion":1,"minorVersion":0}`},
+		{"Inner-1.0/semantics.json", `[{"name":"ok","type":"text","default":"OK then"}]`},
+		{"Inner-1.0/language/de.json", `{"semantics":[{"default":"Na gut"}]}`},
+	} {
+		w, _ := z.Create(f[0])
+		io.WriteString(w, f[1])
+	}
+	z.Close()
+	archive, err := zip.NewReader(bytes.NewReader(out.Bytes()), int64(out.Len()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	all, err := ReadLibraries(archive.File)
+	if err != nil {
+		t.Fatal(err)
+	}
+	main := all["Outer 1.0"]
+	p := &Package{docs: map[string][]byte{
+		manifestName: []byte(`{"title":"T","language":"en"}`), // a wrong language, as in many files
+		contentName:  []byte(`{"title":"Prüfen","l10n":{"check":"Prüfen","retry":"My own"}, "one":"Los","parts":[{"library":"Inner 1.0","params":{"ok":"Na gut"}}]}`),
+	}, dirty: map[string]bool{}}
+	if got := p.Language(main, all); got != "de" {
+		t.Errorf("language %q, want de", got)
+	}
+	if err := p.Translate("fr", main, all); err != nil {
+		t.Fatal(err)
+	}
+	// Without a French text it is the English one. Own texts stay.
+	want := `{"title":"Prüfen","l10n":{"check":"Vérifier","retry":"My own"}, "one":"Go \u0026amp; see","parts":[{"library":"Inner 1.0","params":{"ok":"OK then"}}]}`
+	if got := string(p.Content()); got != want {
 		t.Errorf("got  %s\nwant %s", got, want)
 	}
 }

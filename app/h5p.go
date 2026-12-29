@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/digitalworkhorse-ai/opencourseauthor/h5p"
+	"github.com/digitalworkhorse-ai/opencourseauthor/lang"
 )
 
 // Taken from the PHP files of the H5P core, see scripts/h5p-semantics.php.
@@ -101,18 +102,11 @@ func (s *Server) integration() map[string]any {
 		"libraryDirectories": folders,
 		"postUserStatistics": false,
 		"saveFreq":           false,
-		"l10n":               map[string]any{"H5P": semantics.L10n},
+		"l10n":               map[string]any{"H5P": labels(semantics.L10n, lang.Get(s.language).H5P)},
 		"loadedJs":           []string{},
 		"loadedCss":          []string{},
 		"contents":           map[string]any{},
 	}
-}
-
-func language(r *http.Request) string {
-	if r.URL.Query().Get("lang") == "de" {
-		return "de"
-	}
-	return "en"
 }
 
 func (s *Server) play(w http.ResponseWriter, r *http.Request) {
@@ -143,7 +137,7 @@ func (s *Server) play(w http.ResponseWriter, r *http.Request) {
 		"scripts":         []string{}, "styles": []string{},
 	}}
 	pages.ExecuteTemplate(w, "play", map[string]any{
-		"Lang": language(r), "Integration": integration,
+		"Lang": s.language, "Integration": integration,
 		"Styles": append(append([]string{}, s.frames.coreStyles...), styles...), "Scripts": append(append([]string{}, s.frames.coreScripts...), scripts...),
 	})
 }
@@ -161,27 +155,31 @@ func (s *Server) edit(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.editing = true
-	lang := language(r)
-	translation := s.frames.path + "/h5p/editor/language/" + lang + ".js"
+	translation := s.frames.path + "/h5p/editor/language/" + s.language + ".js"
 	integration := s.integration()
 	integration["hubIsEnabled"] = false
 	integration["editor"] = map[string]any{
 		"filesPath": s.frames.path + "/h5p/content/1", "fileIcon": map[string]any{"path": s.frames.path + "/h5p/editor/images/binary-file.png", "width": 50, "height": 50},
-		"ajaxPath": s.frames.path + "/ajax/", "libraryUrl": s.frames.path + "/h5p/editor/", "language": lang, "nodeVersionId": 1,
-		"copyrightSemantics": semantics.Copyright, "metadataSemantics": semantics.Metadata,
+		"ajaxPath": s.frames.path + "/ajax/", "libraryUrl": s.frames.path + "/h5p/editor/", "language": s.language, "nodeVersionId": 1,
+		"copyrightSemantics": labels(semantics.Copyright, lang.Get(s.language).H5P), "metadataSemantics": labels(semantics.Metadata, lang.Get(s.language).H5P),
 		"apiVersion": map[string]int{"majorVersion": 1, "minorVersion": 29},
 		"assets": map[string]any{
 			"css": append(append([]string{}, s.frames.coreStyles...), s.frames.editorStyles...),
 			"js":  append(append(append([]string{}, s.frames.coreScripts...), s.frames.editorScripts...), translation),
 		},
 	}
-	params, err := json.Marshal(map[string]any{"params": json.RawMessage(s.pkg.Content()), "metadata": s.pkg.Metadata()})
+	metadata := s.pkg.Metadata()
+	if strings.TrimSpace(s.pkg.Manifest.Title) == "" {
+		// The H5P editor hands nothing over without a title.
+		metadata["title"], _ = json.Marshal(strings.TrimSuffix(fileName(s.pkg), path.Ext(fileName(s.pkg))))
+	}
+	params, err := json.Marshal(map[string]any{"params": json.RawMessage(s.pkg.Content()), "metadata": metadata})
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
 	pages.ExecuteTemplate(w, "edit", map[string]any{
-		"Lang": lang, "Base": s.frames.path, "Integration": integration, "Styles": s.frames.coreStyles,
+		"Lang": s.language, "Base": s.frames.path, "Integration": integration, "Styles": s.frames.coreStyles,
 		"Scripts": append(append([]string{}, s.frames.coreScripts...), s.frames.path+"/h5p/editor/scripts/h5peditor-editor.js", s.frames.path+"/h5p/editor/scripts/h5peditor-init.js", translation),
 		"Initial": map[string]string{"library": main.String(), "params": string(params)},
 	})
@@ -247,12 +245,12 @@ func (s *Server) ajax(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-func (s *Server) libraryData(lib *h5p.Library, lang, defaultLang string) map[string]any {
-	translation := func(lib *h5p.Library, lang string) any {
-		if lang == "" {
+func (s *Server) libraryData(lib *h5p.Library, language, defaultLanguage string) map[string]any {
+	translation := func(lib *h5p.Library, language string) any {
+		if language == "" {
 			return nil
 		}
-		if text, ok := lib.ReadText("language/" + path.Base(lang) + ".json"); ok {
+		if text, ok := lib.ReadText("language/" + path.Base(language) + ".json"); ok {
 			return text
 		}
 		return nil
@@ -268,7 +266,7 @@ func (s *Server) libraryData(lib *h5p.Library, lang, defaultLang string) map[str
 	}
 	translations := map[string]json.RawMessage{}
 	for _, dep := range needed {
-		text := translation(dep, lang)
+		text := translation(dep, language)
 		if text == nil {
 			text = translation(dep, "en")
 		}
@@ -280,7 +278,7 @@ func (s *Server) libraryData(lib *h5p.Library, lang, defaultLang string) map[str
 		"name": lib.MachineName, "title": lib.Title,
 		"version":   map[string]any{"major": lib.MajorVersion, "minor": lib.MinorVersion},
 		"semantics": json.RawMessage(fields), "upgradesScript": nil,
-		"language": translation(lib, lang), "defaultLanguage": translation(lib, defaultLang),
+		"language": translation(lib, language), "defaultLanguage": translation(lib, defaultLanguage),
 		"languages": lib.Languages(), "javascript": scripts, "css": styles, "translations": translations,
 	}
 }
