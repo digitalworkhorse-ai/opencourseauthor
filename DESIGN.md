@@ -37,7 +37,7 @@ The system font, one family. Question 22 px, answers 16 px, everything else 14 p
 
 Motion explains, it does not decorate. All of it is off with "reduce motion".
 
-- A new view, a new row: 200 ms, from 8 px below. While somebody types, nothing moves.
+- A new view, a new row: 200 ms, from 8 px below. Never from invisible, because a covered window stops at the first picture. While somebody types, nothing moves.
 - The pictures of the six simple types show once what learners do: tick, drag, fill in. Again when the pointer is on them.
 - Introduction: the frame glides from one field to the next, 260 ms. Only the welcome picture repeats.
 
