@@ -26,7 +26,7 @@ When a `.h5p` file is uploaded to Moodle, Moodle decides how it looks. A design 
 
 ## Technology
 
-Planned: Rust and [Tauri](https://tauri.app). H5P content types, player and editor are JavaScript and stay that way.
+Planned: Go, with [Wails](https://wails.io) for the desktop window. H5P content types, player and editor are JavaScript and stay that way.
 
 ## Licence
 
