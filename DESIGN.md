@@ -49,4 +49,6 @@ Motion explains, it does not decorate. All of it is off with "reduce motion".
 - The six types with a simple editor come first and have a line drawing in our own colours. All others are text on ruled lines behind "Show all".
 - The introduction lets people build a real exercise. It goes on when they have done the step, and can be left at any time.
 - AI is one quiet link next to the settings. No sparkles, no colour of its own. The dialog says where the text goes before it is sent.
-- "Design" and "Save as web page" are below the preview, because they concern what learners see. The design dialog stays at the side, so every change is visible at once.
+- "Design" is a view next to "Simple" and "H5P editor". The preview stays beside it, so every change is visible at once.
+- All ways to save are in one place: the save button writes the .h5p file, the arrow next to it offers the web page.
+- A new design starts from a template. Fields are only shown for the design in use.

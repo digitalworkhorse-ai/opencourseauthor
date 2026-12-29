@@ -47,7 +47,7 @@ There is one player, the preview. `app/frame/player.js` tells our page where the
 
 `app/export.go` writes one HTML file with the exercise, the H5P core and all files as text. In the page, `app/frame/page.js` runs first. Scripts from H5P ask for files at an address that does not exist, and it hands out the files instead. A content type that loads files in a new way may need a line there. To test, open the page from the disk in Chrome and Safari, without internet.
 
-`app/design.go` sets the colour variables of the H5P core. The design is in `design.json` next to the settings, not in the exercise. Colours that are too light for white text become darker.
+`app/design.go` holds the designs and sets the variables of the H5P core for colours, corners and fonts. It also adds the header, the background and the footer around the exercise. The designs are in `design.json` next to the settings, not in the exercise. Main colours that are too light for white text become darker, and the exercise itself always stays on white. Some content types have colours of their own; `app/frame/design.css` overrides them.
 
 ## Offline
 
@@ -78,7 +78,7 @@ The H5P editor adds missing default values, for example button labels, when it r
 
 - YouTube does not play in a web page that is opened from the disk. The program says so after saving.
 - A web page can hold up to 200 MB of files.
-- Some older content types, for example the timeline and presentations, use fixed colours in places. The design does not reach these.
+- Some older content types use fixed colours. `app/frame/design.css` covers the noticeable ones, a few small details keep their blue.
 - Changing the content type of an exercise is not supported yet.
 - Some messages from the file layer are only in English. So are a few texts that content types do not translate.
 - Tested on macOS, also with real videos and presentations from a learning platform. Windows and Linux windows are untested.

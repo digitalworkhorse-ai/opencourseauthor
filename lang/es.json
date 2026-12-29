@@ -207,19 +207,66 @@
     "design": {
       "title": "Diseño",
       "about": "Se aplica a todos tus ejercicios, en la vista previa y en las páginas web guardadas.",
-      "color": "Color",
+      "color": "Color principal",
       "code": "Código de color",
       "badColor": "Un código de color tiene este aspecto: #1a6b8f",
       "darker": "El texto blanco se leería mal sobre tu color. Por eso los botones usan {color}, más oscuro.",
-      "font": "Fuente",
+      "font": "Texto",
       "standard": "Como en H5P",
       "ownFont": "Tu propio archivo de fuente…",
       "logo": "Logotipo",
       "pick": "Elegir",
       "removeLogo": "Quitar logotipo",
       "moodle": "Si subes un archivo .h5p a Moodle, Moodle decide su aspecto.",
-      "done": "Listo"
-    }
+      "yours": "Tus diseños",
+      "without": "Sin diseño",
+      "templates": "Nuevo diseño a partir de una plantilla",
+      "second": "Segundo color",
+      "background": "Fondo",
+      "none": "Ninguno",
+      "reset": "Quitar color",
+      "colors": "Colores",
+      "fromLogo": "Usar sus colores",
+      "greyLogo": "Este logotipo no tiene ningún color intenso.",
+      "header": "Encabezado",
+      "headers": {
+        "none": "Solo logotipo",
+        "plain": "Con título",
+        "color": "En color"
+      },
+      "place": "Alineación",
+      "places": {
+        "none": "Izquierda",
+        "center": "Centro",
+        "right": "Derecha"
+      },
+      "footer": "Pie de página",
+      "shapes": "Fuente y forma",
+      "heading": "Títulos",
+      "sameFont": "Como el texto",
+      "corner": "Esquinas",
+      "corners": {
+        "square": "Rectas",
+        "none": "Normales",
+        "round": "Redondas"
+      },
+      "name": "Nombre",
+      "remove": "Eliminar diseño",
+      "removeText": "Se eliminará «{name}». Esta acción no se puede deshacer.",
+      "names": {
+        "forest": "Bosque",
+        "sea": "Mar",
+        "sun": "Sol",
+        "berry": "Frutos rojos",
+        "slate": "Pizarra gris",
+        "board": "Pizarra verde"
+      },
+      "top": "Logotipo y encabezado"
+    },
+    "saveMore": "Más formas de guardar",
+    "saveFile": "Guardar como archivo H5P",
+    "saveFileAbout": "Para Moodle y otras plataformas",
+    "savePageAbout": "Un archivo que se abre con doble clic, incluso sin internet"
   },
   "groups": {
     "simple": "Con el editor sencillo",

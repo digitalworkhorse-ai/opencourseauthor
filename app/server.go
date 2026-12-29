@@ -66,7 +66,7 @@ type Server struct {
 
 	unpacked unpacked
 	settings settings
-	design   design
+	designs  designs
 	system   []string // languages of the computer
 	language string   // of the program
 
@@ -111,8 +111,8 @@ func New(vendor fs.FS, types []byte) (*Server, error) {
 	s.mux.HandleFunc("POST /api/video", s.addVideo)
 	s.mux.HandleFunc("POST /api/fresh", s.markFresh)
 	s.mux.HandleFunc("POST /api/toured", s.toured)
-	s.mux.HandleFunc("GET /api/design", s.getDesign)
-	s.mux.HandleFunc("POST /api/design", s.setDesign)
+	s.mux.HandleFunc("GET /api/design", s.getDesigns)
+	s.mux.HandleFunc("POST /api/design", s.changeDesigns)
 	s.mux.HandleFunc("POST /api/design/pick", s.pickAsset)
 	s.mux.HandleFunc("POST /api/page", s.exportPage)
 	s.frames.init(s, vendor)

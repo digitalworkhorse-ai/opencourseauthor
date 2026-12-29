@@ -207,19 +207,66 @@
     "design": {
       "title": "Design",
       "about": "S’applique à tous tes exercices, dans l’aperçu et dans les pages web enregistrées.",
-      "color": "Couleur",
+      "color": "Couleur principale",
       "code": "Code couleur",
       "badColor": "Un code couleur ressemble à ceci : #1a6b8f",
       "darker": "Le texte blanc serait difficile à lire sur ta couleur. Les boutons utilisent donc {color}, plus foncé.",
-      "font": "Police",
+      "font": "Texte",
       "standard": "Comme dans H5P",
       "ownFont": "Ton propre fichier de police…",
       "logo": "Logo",
       "pick": "Choisir",
       "removeLogo": "Supprimer le logo",
       "moodle": "Quand tu déposes un fichier .h5p dans Moodle, c’est Moodle qui décide de son apparence.",
-      "done": "Terminé"
-    }
+      "yours": "Tes designs",
+      "without": "Sans design",
+      "templates": "Nouveau design à partir d’un modèle",
+      "second": "Deuxième couleur",
+      "background": "Arrière-plan",
+      "none": "Aucune",
+      "reset": "Supprimer la couleur",
+      "colors": "Couleurs",
+      "fromLogo": "Reprendre ses couleurs",
+      "greyLogo": "Ce logo ne contient aucune couleur vive.",
+      "header": "En-tête",
+      "headers": {
+        "none": "Logo seul",
+        "plain": "Avec titre",
+        "color": "En couleur"
+      },
+      "place": "Alignement",
+      "places": {
+        "none": "Gauche",
+        "center": "Centre",
+        "right": "Droite"
+      },
+      "footer": "Pied de page",
+      "shapes": "Police et forme",
+      "heading": "Titres",
+      "sameFont": "Comme le texte",
+      "corner": "Coins",
+      "corners": {
+        "square": "Droits",
+        "none": "Normaux",
+        "round": "Ronds"
+      },
+      "name": "Nom",
+      "remove": "Supprimer le design",
+      "removeText": "« {name} » sera supprimé. Cette action est irréversible.",
+      "names": {
+        "forest": "Forêt",
+        "sea": "Mer",
+        "sun": "Soleil",
+        "berry": "Baies",
+        "slate": "Ardoise",
+        "board": "Tableau"
+      },
+      "top": "Logo et en-tête"
+    },
+    "saveMore": "Autres façons d’enregistrer",
+    "saveFile": "Enregistrer comme fichier H5P",
+    "saveFileAbout": "Pour Moodle et d’autres plateformes",
+    "savePageAbout": "Un seul fichier à ouvrir d’un double-clic, même sans internet"
   },
   "groups": {
     "simple": "Avec l’éditeur simple",

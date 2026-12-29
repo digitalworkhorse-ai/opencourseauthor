@@ -21,31 +21,67 @@ func TestReadable(t *testing.T) {
 	}
 }
 
-func TestDesign(t *testing.T) {
+func TestDesigns(t *testing.T) {
 	s, _ := opened(t)
-	settings := filepath.Join(t.TempDir(), "settings.json")
+	folder := t.TempDir()
+	settings := filepath.Join(folder, "settings.json")
 	s.UseSettings(settings)
-	for _, bad := range []string{`{"color":"red;}</style>"}`, `{"font":"x}"}`, `{"font":"own"}`} {
-		if w := request(s, "POST", "/api/design", bad); w.Code != 400 {
-			t.Errorf("%s: %d", bad, w.Code)
+	do := func(want int, target, body string) string {
+		t.Helper()
+		w := request(s, "POST", target, body)
+		if w.Code != want {
+			t.Errorf("%s: %d %s", body, w.Code, w.Body)
 		}
+		return w.Body.String()
 	}
-	logo := filepath.Join(t.TempDir(), "logo.png")
+	logo := filepath.Join(folder, "logo.png")
 	os.WriteFile(logo, []byte("picture"), 0o600)
 	s.AskAsset = func(string) (string, error) { return logo, nil }
-	if w := request(s, "POST", "/api/design/pick", `{"kind":"font"}`); w.Code != 422 {
-		t.Errorf("a picture as a font: %d", w.Code)
+	do(409, "/api/design/pick", `{"kind":"logo"}`) // no design yet
+	for _, bad := range []string{`{"color":"red;}</style>"}`, `{"font":"x}"}`, `{"font":"own"}`, `{"corners":"0}"}`, `{"background":"url(x)"}`} {
+		do(400, "/api/design", `{"action":"add","design":`+bad+`}`)
 	}
-	if w := request(s, "POST", "/api/design/pick", `{"kind":"logo"}`); w.Code != 200 {
-		t.Fatal(w.Body)
+	do(400, "/api/design", `{"action":"change","id":"nobody","design":{}}`)
+	do(200, "/api/design", `{"action":"add","design":{"name":"Blue","color":"#0000ff","header":"color","background":"#101010","footer":"</p><script>"}}`)
+	first := s.designs.Current
+	do(422, "/api/design/pick", `{"kind":"font"}`)
+	if got := do(200, "/api/design/pick", `{"kind":"logo"}`); !strings.Contains(got, `"logo":"logo.png"`) {
+		t.Error(got)
 	}
-	if w := request(s, "POST", "/api/design", `{"color":"#FFD400","font":"Georgia","logo":true}`); w.Code != 200 || !strings.Contains(w.Body.String(), `"color":"#ffd400"`) {
-		t.Fatal(w.Body)
+	do(200, "/api/design", `{"action":"add","design":{"name":"Red","color":"#ff0000"}}`)
+	do(200, "/api/design", `{"action":"use","id":"`+first+`"}`)
+	do(200, "/api/design", `{"action":"change","id":"`+first+`","design":{"name":"Blue","color":"#0000ff","header":"color","background":"#101010","footer":"</p><script>"}}`)
+	if s.designs.used().Logo == nil {
+		t.Error("a change lost the logo")
+	}
+	body := string(s.designs.used().body("Tom &amp; <b>"))
+	if strings.Contains(body, "<script>") || !strings.Contains(body, "Tom &amp; &lt;b&gt;") || !strings.Contains(body, "data:image/png") {
+		t.Error(body)
+	}
+	if css := string(s.designs.used().css()); !strings.Contains(css, "body{background:#101010}") || !strings.Contains(css, "color:#fff;font-size:14px") {
+		t.Error("the text around the exercise cannot be read on a dark background")
 	}
 	again := &Server{SettingsFile: settings}
 	again.loadDesign()
-	if again.design.Color != "#ffd400" || again.design.Font != "Georgia" || again.design.Logo == nil {
-		t.Errorf("not kept: %+v", again.design)
+	if len(again.designs.List) != 2 || again.designs.used().Name != "Blue" || again.designs.used().Logo == nil {
+		t.Errorf("not kept: %+v", again.designs)
+	}
+	do(200, "/api/design", `{"action":"remove","id":"`+first+`"}`)
+	if s.designs.Current != "" || len(s.designs.List) != 1 {
+		t.Errorf("%+v", s.designs)
+	}
+
+	// The first version had one design without a name.
+	os.WriteFile(filepath.Join(folder, "design.json"), []byte(`{"color":"#112233","font":"Georgia"}`), 0o600)
+	again.loadDesign()
+	if again.designs.used().Color != "#112233" {
+		t.Errorf("not taken over: %+v", again.designs)
+	}
+	os.WriteFile(filepath.Join(folder, "design.json"), []byte(`{"list":[{"color":"}"}]}`), 0o600)
+	again = &Server{SettingsFile: settings}
+	again.loadDesign()
+	if _, err := os.Stat(filepath.Join(folder, "design.json.damaged")); err != nil || len(again.designs.List) != 0 {
+		t.Error("damaged designs are used or lost")
 	}
 }
 

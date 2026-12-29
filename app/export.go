@@ -44,9 +44,7 @@ var pageHead = template.Must(template.New("").Parse(`<!doctype html>
 <style>body{max-width:960px;margin:0 auto;padding:28px 20px;font-family:system-ui,sans-serif}</style>
 </head>
 <body>
-{{if .Logo}}<img class="oca-logo" src="{{.Logo}}" alt="">
-{{end}}<div class="h5p-content" data-content-id="1"></div>
-`))
+{{.Body}}`))
 
 // exportPage saves the exercise as one web page, which works without a
 // learning platform and without internet.
@@ -131,7 +129,7 @@ func (s *Server) writePage(w io.Writer) error {
 	libs := s.libs.Order(deps)
 	language := s.pkg.Language(main, s.libs)
 	texts := lang.Get(lang.Pick(language)).H5P
-	if err := pageHead.Execute(w, map[string]any{"Lang": language, "Title": s.pkg.Manifest.Title, "Logo": s.design.logoURL(),
+	if err := pageHead.Execute(w, map[string]any{"Lang": language, "Title": s.pkg.Manifest.Title, "Body": s.designs.used().body(s.pkg.Manifest.Title),
 		"Notice": template.HTML("<!-- Contains H5P (GPL-3.0, https://h5p.org) and H5P content types with open licences. -->")}); err != nil {
 		return err
 	}
@@ -242,7 +240,7 @@ func (s *Server) writePage(w io.Writer) error {
 		return err
 	}
 	w.Write(styles.Bytes())
-	fmt.Fprintf(w, "<script type=\"text/x-style\">%s</script>\n", s.design.css())
+	fmt.Fprintf(w, "<script type=\"text/x-style\">%s</script>\n", s.designs.used().css())
 	var first bytes.Buffer
 	writeScript(&first, start)
 	writeScript(&first, slices.Concat([]byte("window.H5PIntegration = "), integration, []byte(";")))

@@ -207,19 +207,66 @@
     "design": {
       "title": "Design",
       "about": "Vale per tutti i tuoi esercizi, nell’anteprima e nelle pagine web salvate.",
-      "color": "Colore",
+      "color": "Colore principale",
       "code": "Codice colore",
       "badColor": "Un codice colore è fatto così: #1a6b8f",
       "darker": "Il testo bianco sarebbe difficile da leggere sul tuo colore. Per questo i pulsanti usano {color}, più scuro.",
-      "font": "Carattere",
+      "font": "Testo",
       "standard": "Come in H5P",
       "ownFont": "Il tuo file di caratteri…",
       "logo": "Logo",
       "pick": "Scegli",
       "removeLogo": "Rimuovi il logo",
       "moodle": "Se carichi un file .h5p su Moodle, è Moodle a deciderne l’aspetto.",
-      "done": "Fine"
-    }
+      "yours": "I tuoi design",
+      "without": "Senza design",
+      "templates": "Nuovo design da un modello",
+      "second": "Secondo colore",
+      "background": "Sfondo",
+      "none": "Nessuno",
+      "reset": "Rimuovi colore",
+      "colors": "Colori",
+      "fromLogo": "Usa i suoi colori",
+      "greyLogo": "In questo logo non c’è nessun colore acceso.",
+      "header": "Intestazione",
+      "headers": {
+        "none": "Solo logo",
+        "plain": "Con titolo",
+        "color": "A colori"
+      },
+      "place": "Allineamento",
+      "places": {
+        "none": "Sinistra",
+        "center": "Centro",
+        "right": "Destra"
+      },
+      "footer": "Piè di pagina",
+      "shapes": "Carattere e forma",
+      "heading": "Titoli",
+      "sameFont": "Come il testo",
+      "corner": "Angoli",
+      "corners": {
+        "square": "Vivi",
+        "none": "Normali",
+        "round": "Tondi"
+      },
+      "name": "Nome",
+      "remove": "Elimina design",
+      "removeText": "“{name}” verrà eliminato. L’operazione non si può annullare.",
+      "names": {
+        "forest": "Bosco",
+        "sea": "Mare",
+        "sun": "Sole",
+        "berry": "Frutti di bosco",
+        "slate": "Ardesia",
+        "board": "Lavagna"
+      },
+      "top": "Logo e intestazione"
+    },
+    "saveMore": "Altri modi per salvare",
+    "saveFile": "Salva come file H5P",
+    "saveFileAbout": "Per Moodle e altre piattaforme",
+    "savePageAbout": "Un solo file da aprire con un doppio clic, anche senza internet"
   },
   "groups": {
     "simple": "Con l’editor semplice",

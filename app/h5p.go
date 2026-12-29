@@ -59,7 +59,7 @@ var pages = template.Must(template.New("").Parse(`
 {{range .Styles}}<link rel="stylesheet" href="{{.}}">{{end}}
 <script>window.H5PIntegration = {{.Integration}};</script>
 {{range .Scripts}}<script src="{{.}}"></script>{{end}}{{if .Design}}<style>{{.Design}}</style>{{end}}</head>{{end}}
-{{define "play"}}{{template "head" .}}<body style="margin:20px;font-family:system-ui,sans-serif">{{if .Logo}}<img class="oca-logo" src="{{.Logo}}" alt="">{{end}}<div class="h5p-content" data-content-id="1"></div><script src="{{.Base}}/frame/player.js"></script></body></html>{{end}}
+{{define "play"}}{{template "head" .}}<body style="margin:20px;font-family:system-ui,sans-serif">{{.Body}}<script src="{{.Base}}/frame/player.js"></script></body></html>{{end}}
 {{define "edit"}}{{template "head" .}}<body style="margin:0"><div id="editor"></div>
 <script>window.initial = {{.Initial}};</script><script src="{{.Base}}/frame/h5p-editor.js"></script></body></html>{{end}}
 `))
@@ -142,12 +142,13 @@ func (s *Server) play(w http.ResponseWriter, r *http.Request) {
 		"contentUserData": []any{map[string]any{"state": false}},
 		"scripts":         []string{}, "styles": []string{},
 	}}
-	var logo template.URL
-	if r.FormValue("part") == "" {
-		logo = s.design.logoURL()
+	look := *s.designs.used()
+	title := s.pkg.Manifest.Title
+	if r.FormValue("part") != "" {
+		look.Logo, look.Header, look.Footer = nil, "", ""
 	}
 	pages.ExecuteTemplate(w, "play", map[string]any{
-		"Design": s.design.css(), "Logo": logo,
+		"Design": look.css(), "Body": look.body(title),
 		"Lang": s.language, "Base": s.frames.path, "Integration": integration,
 		"Styles": append(append([]string{}, s.frames.coreStyles...), styles...), "Scripts": append(append([]string{}, s.frames.coreScripts...), scripts...),
 	})

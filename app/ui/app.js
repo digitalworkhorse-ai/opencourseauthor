@@ -46,6 +46,7 @@ function iconButton(node, name, label) {
 function showError(message) {
   $('error').textContent = message || '';
   $('error').hidden = !message;
+  $('notice').hidden = true;
 }
 
 async function call(path, body) {
@@ -370,12 +371,14 @@ let shown; // the view that is on the screen
 function render() {
   const work = $('work');
   if (state.open && inside !== null && !pointsOf(state.content)[inside]) inside = null;
-  $('modes').hidden = $('preview').hidden = $('save').hidden = !state.open || choosing;
+  $('modes').hidden = $('preview').hidden = $('saving').hidden = !state.open || choosing;
   $('open').hidden = !state.open && !choosing;
   $('new').hidden = !state.open && !choosing;
-  $('new').replaceChildren(icon(choosing ? 'back' : 'new'), choosing ? t.cancel : t.create);
+  $('new').replaceChildren(icon(choosing ? 'back' : 'new'), el('span', { textContent: choosing ? t.cancel : t.create }));
+  $('new').title = choosing ? t.cancel : t.create;
   $('simple').setAttribute('aria-pressed', mode === 'simple');
   $('full').setAttribute('aria-pressed', mode === 'full');
+  $('design').setAttribute('aria-pressed', mode === 'design');
   $('file').textContent = choosing ? t.startNew : state.open ? state.file : 'OpenCourseAuthor';
   showStatus();
   showExerciseLanguage();
@@ -391,6 +394,8 @@ function render() {
     frame.sandbox = $('player').sandbox.value;
     frame.src = state.frames + '/edit';
     work.replaceChildren(frame);
+  } else if (mode === 'design') {
+    work.replaceChildren(designPage());
   } else {
     const editor = simpleEditors[state.library.split(' ')[0]];
     work.replaceChildren(!editor ? message(t.noSimpleTitle, t.noSimple, [[t.useFull, () => setMode('full')]])
@@ -435,15 +440,18 @@ async function collect(done) {
 
 const setMode = (next) => run(async () => {
   if (next === mode) return;
-  inside = null;
+  if (inside !== null) {
+    inside = null;
+    refreshPreview();
+  }
   if (mode === 'full') await collect(true);
+  if (next === 'design') await loadDesigns();
   mode = next;
   render();
 });
 
 function load(next) {
   resetVideo();
-  $('pagestatus').textContent = '';
   state = next;
   choosing = false;
   mode = state.open && !simpleEditors[state.library.split(' ')[0]] ? 'full' : 'simple';
@@ -517,8 +525,7 @@ $('again').addEventListener('click', () => {
   else refreshPreview();
 });
 
-$('design').addEventListener('click', () => run(openDesign));
-$('page').addEventListener('click', savePage);
+$('design').addEventListener('click', () => setMode('design'));
 
 $('language').addEventListener('change', () => run(async () => {
   const language = $('language').value;
@@ -543,7 +550,8 @@ async function start() {
   document.documentElement.lang = lang;
   // The Mac window has no title bar of its own, so the page leaves room for the buttons.
   document.body.classList.toggle('titlebar', location.search === '?titlebar');
-  $('open').append(icon('open'), t.open);
+  $('open').append(icon('open'), el('span', { textContent: t.open }));
+  $('open').title = t.open;
   $('save').textContent = t.save;
   $('simple').textContent = t.simple;
   $('full').textContent = t.full;
@@ -551,7 +559,9 @@ async function start() {
   $('language').title = t.exerciseLanguage;
   $('language').setAttribute('aria-label', t.exerciseLanguage);
   $('design').textContent = t.design.title;
-  $('page').textContent = t.savePage;
+  iconButton($('more'), 'more', t.saveMore);
+  $('savemenu').append(...[[save, t.saveFile, t.saveFileAbout], [savePage, t.savePage, t.savePageAbout]].map(([task, label, about]) => button({}, () => { $('savemenu').hidePopover(); task(); },
+    el('strong', { textContent: label }), el('span', { textContent: about }))));
   iconButton($('again'), 'again', t.again);
   iconButton($('wide'), 'wide', t.wide);
   iconButton($('phone'), 'phone', t.phone);

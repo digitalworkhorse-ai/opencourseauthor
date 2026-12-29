@@ -13,7 +13,7 @@ A free desktop authoring tool for interactive learning content.
 - Everything works offline. Only video links and AI drafts need internet
 - Everything else in the H5P editor, for example presentations, with your own pictures, audio and video
 - Save an exercise as one web page. Learners open it with a double click, without a learning platform and without internet
-- Corporate design: set colour, font and logo once, for the preview and for saved web pages
+- Corporate design: colours, fonts, corners, logo, header and footer, for the preview and for saved web pages. Start from a template, take the colours from your logo, and keep several designs
 - Switch to the original H5P editor and back without losing changes
 - Save safely: everything you did not change stays as it was
 - The program speaks English, French, German, Italian and Spanish. The exercise has a language of its own, which you can change later

@@ -11,6 +11,7 @@
   <defs>
     <symbol id="i-open" viewBox="0 0 20 20"><path d="M2.5 15.5v-11h5l2 2.5h8v8.5z"/></symbol>
     <symbol id="i-new" viewBox="0 0 20 20"><path d="M4.5 2.5h7.5l3.5 3.5v11.5h-11zM10 8.5v5M7.5 11h5"/></symbol>
+    <symbol id="i-more" viewBox="0 0 20 20"><path d="M5.5 8l4.5 4.5L14.5 8"/></symbol>
     <symbol id="i-back" viewBox="0 0 20 20"><path d="M12.5 4l-6 6 6 6"/></symbol>
     <symbol id="i-tick" viewBox="0 0 20 20"><path d="M3.5 10.5l4.5 4.5 8.5-10"/></symbol>
     <symbol id="i-add" viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></symbol>
@@ -28,10 +29,16 @@
   <div id="modes" class="switcher" role="group" hidden>
     <button id="simple" aria-pressed="true"></button>
     <button id="full" aria-pressed="false"></button>
+    <button id="design" aria-pressed="false"></button>
   </div>
-  <button id="save" disabled></button>
+  <div id="saving" class="switcher">
+    <button id="save" disabled></button>
+    <button id="more" class="icon" popovertarget="savemenu"></button>
+  </div>
 </header>
+<div id="savemenu" popover></div>
 <p id="error" role="alert" hidden></p>
+<p id="notice" role="status" hidden></p>
 <main>
   <section id="work"></section>
   <section id="preview" hidden>
@@ -45,11 +52,6 @@
       </div>
     </div>
     <iframe id="player" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-presentation" allow="fullscreen; autoplay"></iframe>
-    <div id="previewactions">
-      <button id="design"></button>
-      <button id="page"></button>
-      <span id="pagestatus" role="status"></span>
-    </div>
   </section>
 </main>
 <!-- Lets the menu of the program call the page. Wails serves it. -->

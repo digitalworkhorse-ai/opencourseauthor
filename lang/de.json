@@ -207,19 +207,66 @@
     "design": {
       "title": "Design",
       "about": "Gilt für alle deine Übungen, in der Vorschau und auf gespeicherten Webseiten.",
-      "color": "Farbe",
+      "color": "Hauptfarbe",
       "code": "Farbwert",
       "badColor": "Ein Farbwert sieht so aus: #1a6b8f",
       "darker": "Weiße Schrift wäre auf deiner Farbe schwer zu lesen. Knöpfe bekommen deshalb das dunklere {color}.",
-      "font": "Schrift",
+      "font": "Text",
       "standard": "Wie in H5P",
       "ownFont": "Eigene Schriftdatei …",
       "logo": "Logo",
       "pick": "Auswählen",
       "removeLogo": "Logo entfernen",
       "moodle": "Lädst du eine .h5p-Datei in Moodle hoch, bestimmt Moodle das Aussehen.",
-      "done": "Fertig"
-    }
+      "yours": "Deine Designs",
+      "without": "Ohne Design",
+      "templates": "Neues Design aus einer Vorlage",
+      "second": "Zweite Farbe",
+      "background": "Hintergrund",
+      "none": "Keine",
+      "reset": "Farbe entfernen",
+      "colors": "Farben",
+      "fromLogo": "Farben übernehmen",
+      "greyLogo": "In diesem Logo ist keine kräftige Farbe.",
+      "header": "Kopfzeile",
+      "headers": {
+        "none": "Nur Logo",
+        "plain": "Mit Titel",
+        "color": "Farbig"
+      },
+      "place": "Ausrichtung",
+      "places": {
+        "none": "Links",
+        "center": "Mitte",
+        "right": "Rechts"
+      },
+      "footer": "Fußzeile",
+      "shapes": "Schrift und Form",
+      "heading": "Überschriften",
+      "sameFont": "Wie der Text",
+      "corner": "Ecken",
+      "corners": {
+        "square": "Eckig",
+        "none": "Normal",
+        "round": "Rund"
+      },
+      "name": "Name",
+      "remove": "Design löschen",
+      "removeText": "„{name}“ wird gelöscht. Das lässt sich nicht rückgängig machen.",
+      "names": {
+        "forest": "Wald",
+        "sea": "Meer",
+        "sun": "Sonne",
+        "berry": "Beere",
+        "slate": "Schiefer",
+        "board": "Tafel"
+      },
+      "top": "Logo und Kopfzeile"
+    },
+    "saveMore": "Weitere Arten zu speichern",
+    "saveFile": "Als H5P-Datei speichern",
+    "saveFileAbout": "Für Moodle und andere Lernplattformen",
+    "savePageAbout": "Eine Datei zum Doppelklicken, läuft auch ohne Internet"
   },
   "groups": {
     "simple": "Mit dem einfachen Editor",

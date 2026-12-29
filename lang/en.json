@@ -207,19 +207,66 @@
     "design": {
       "title": "Design",
       "about": "Used for all your exercises, in the preview and in saved web pages.",
-      "color": "Colour",
+      "color": "Main colour",
       "code": "Colour code",
       "badColor": "A colour code looks like this: #1a6b8f",
       "darker": "White text would be hard to read on your colour. Buttons use the darker {color} instead.",
-      "font": "Font",
+      "font": "Text",
       "standard": "As in H5P",
       "ownFont": "Your own font file …",
       "logo": "Logo",
       "pick": "Choose",
       "removeLogo": "Remove logo",
       "moodle": "When you upload an .h5p file to Moodle, Moodle decides how it looks.",
-      "done": "Done"
-    }
+      "yours": "Your designs",
+      "without": "No design",
+      "templates": "New design from a template",
+      "second": "Second colour",
+      "background": "Background",
+      "none": "None",
+      "reset": "Remove colour",
+      "colors": "Colours",
+      "fromLogo": "Use its colours",
+      "greyLogo": "There is no strong colour in this logo.",
+      "header": "Header",
+      "headers": {
+        "none": "Logo only",
+        "plain": "With title",
+        "color": "Coloured"
+      },
+      "place": "Alignment",
+      "places": {
+        "none": "Left",
+        "center": "Centre",
+        "right": "Right"
+      },
+      "footer": "Footer",
+      "shapes": "Font and shape",
+      "heading": "Headings",
+      "sameFont": "Same as text",
+      "corner": "Corners",
+      "corners": {
+        "square": "Square",
+        "none": "Normal",
+        "round": "Round"
+      },
+      "name": "Name",
+      "remove": "Delete design",
+      "removeText": "“{name}” will be deleted. This cannot be undone.",
+      "names": {
+        "forest": "Forest",
+        "sea": "Sea",
+        "sun": "Sun",
+        "berry": "Berry",
+        "slate": "Slate",
+        "board": "Blackboard"
+      },
+      "top": "Logo and header"
+    },
+    "saveMore": "More ways to save",
+    "saveFile": "Save as H5P file",
+    "saveFileAbout": "For Moodle and other learning platforms",
+    "savePageAbout": "One file to double-click, works without internet"
   },
   "groups": {
     "simple": "With the simple editor",
