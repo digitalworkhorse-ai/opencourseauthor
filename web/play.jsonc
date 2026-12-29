@@ -1,0 +1,12 @@
+{
+  // Static files on Cloudflare, made by scripts/build-web.sh.
+  "name": "opencourseauthor-play",
+  "compatibility_date": "2026-11-01",
+  "assets": { "directory": "../dist/web/play", "html_handling": "none", "not_found_handling": "none" },
+  // No request logs, see the privacy policy.
+  "observability": { "enabled": false },
+  "workers_dev": false,
+  "routes": [
+    { "pattern": "play.opencourseauthor.com", "custom_domain": true }
+  ]
+}

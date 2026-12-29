@@ -177,6 +177,9 @@ jobs:
           cat updates/manifest.json
       # A draft first, so that nobody sees a release with half of its files.
       - run: |
+          # Names without a version, because the website links to the latest release.
+          mv packages/mac/*.dmg OpenCourseAuthor-mac.dmg
+          mv packages/windows/*-setup.exe OpenCourseAuthor-windows-setup.exe
           gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "OpenCourseAuthor $VERSION" --notes-file "docs/releases/$VERSION.md" \
-            packages/mac/*.dmg packages/windows/*-setup.exe updates/*
+            OpenCourseAuthor-mac.dmg OpenCourseAuthor-windows-setup.exe updates/*
           gh release edit "$GITHUB_REF_NAME" --draft=false --latest

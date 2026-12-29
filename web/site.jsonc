@@ -1,0 +1,13 @@
+{
+  // Static files on Cloudflare, made by scripts/build-web.sh.
+  "name": "opencourseauthor-site",
+  "compatibility_date": "2026-11-01",
+  "assets": { "directory": "../dist/web/site", "html_handling": "auto-trailing-slash", "not_found_handling": "404-page" },
+  // No request logs, see the privacy policy.
+  "observability": { "enabled": false },
+  "workers_dev": false,
+  "routes": [
+    { "pattern": "opencourseauthor.com", "custom_domain": true },
+    { "pattern": "www.opencourseauthor.com", "custom_domain": true }
+  ]
+}

@@ -76,6 +76,15 @@ The versions of the content types are in `third_party/h5p/content-types.lock`. `
 
 The H5P editor adds missing default values, for example button labels, when it returns the content. That is its normal behavior.
 
+## In the browser
+
+`web/main.go` is the same program compiled to WebAssembly. Nothing is sent to a server:
+
+- `worker.js` runs it in a worker, `files.js` gives it files in memory. What it writes to `/files` becomes a download, `/settings` stays in the browser.
+- `web.js` answers the requests of the page to `/api` through the worker, and shows the file picker.
+- The preview has its own origin, like in the desktop program. A service worker there (`play/sw.js`) passes its requests through a hidden frame (`bridge.js`) to the editor. That way only the preview is reachable, never `/api`.
+- AI drafts are missing, because the providers do not accept requests from other websites.
+
 ## Known limits
 
 - YouTube does not play in a web page that is opened from the disk. The program says so after saving.

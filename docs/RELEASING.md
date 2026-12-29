@@ -35,6 +35,20 @@ The program looks for a new version after the start and once a day, loads it in 
 
 To try it without publishing, build two versions with `UPDATE_URL=http://127.0.0.1:8744/manifest.json` and a test key, create the manifest as in `release.yml` and serve the folder locally.
 
+## Website and editor in the browser
+
+`sh scripts/build-web.sh` writes three folders to `dist/web`. Each has its own address on Cloudflare, set in `web/*.jsonc`:
+
+| Folder | Address | Content |
+| --- | --- | --- |
+| `site` | opencourseauthor.com | Website, from `web/site` |
+| `editor` | editor.opencourseauthor.com | The program, compiled for the browser |
+| `play` | play.opencourseauthor.com | Preview. Exercises run scripts, so it must not share an address with the editor |
+
+To publish: `npx wrangler deploy -c web/site.jsonc`, the same for `editor` and `play`. The download buttons always lead to the latest release on GitHub.
+
+To try it, set `SITE`, `EDITOR` and `PLAY` to three ports of 127.0.0.1 and serve the folders there.
+
 ## Still open
 
 - Signing for Mac and Windows
