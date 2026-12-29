@@ -3,6 +3,7 @@ package app
 import (
 	"archive/zip"
 	"bytes"
+	"context"
 	"encoding/json"
 	"image"
 	"image/png"
@@ -15,6 +16,8 @@ import (
 	"strings"
 	"testing"
 	"testing/fstest"
+
+	"github.com/digitalworkhorse-ai/opencourseauthor/ai"
 )
 
 const quiz = `{"question":"<p>Old</p>","answers":[{"text":"<div>A</div>","correct":true}],"other":  1.50}`
@@ -408,5 +411,57 @@ func TestLanguages(t *testing.T) {
 	got = request(s, "POST", "/api/translate", `{"language":"de"}`).Body.String()
 	if !strings.Contains(got, `"intro":"Hallo"`) || !strings.Contains(got, `"language":"de"`) {
 		t.Error("translated:", got)
+	}
+}
+
+type memory map[string]string
+
+func (m memory) Get(name string) (string, error) { return m[name], nil }
+func (m memory) Set(name, secret string) error   { m[name] = secret; return nil }
+
+type fakeAI struct{ key string }
+
+func (f fakeAI) Check(context.Context) error {
+	if f.key != "good" {
+		return ai.ErrBadKey
+	}
+	return nil
+}
+
+func (f fakeAI) Complete(_ context.Context, _, input string, _ map[string]any) (string, error) {
+	return `{"question":"About ` + input + `","answers":[{"text":"a","correct":true},{"text":"b","correct":false}]}`, nil
+}
+
+func TestAI(t *testing.T) {
+	s, _ := opened(t)
+	secrets := memory{}
+	var visited string
+	s.UseAI(secrets, func(address string) { visited = address })
+	s.assistant.client = func(_, secret string) (ai.Client, error) { return fakeAI{secret}, nil }
+
+	draft := func() *httptest.ResponseRecorder { return request(s, "POST", "/api/ai/draft", `{"topic":"cats"}`) }
+	if w := draft(); w.Code != 502 || !strings.Contains(w.Body.String(), "notConnected") {
+		t.Errorf("without a provider: %d %s", w.Code, w.Body)
+	}
+	if w := request(s, "POST", "/api/ai/connect", `{"provider":"claude","key":"bad"}`); !strings.Contains(w.Body.String(), "badKey") || len(secrets) != 0 {
+		t.Errorf("bad key: %s, kept %v", w.Body, secrets)
+	}
+	w := request(s, "POST", "/api/ai/connect", `{"provider":"claude","key":" good "}`)
+	if w.Code != 200 || secrets["claude"] != "good" || strings.Contains(w.Body.String(), "good") {
+		t.Errorf("connect: %s, kept %v", w.Body, secrets)
+	}
+	s.pkg.Manifest.MainLibrary = "H5P.MultiChoice"
+	if w := draft(); w.Code != 200 || !strings.Contains(w.Body.String(), "About cats") {
+		t.Errorf("draft: %d %s", w.Code, w.Body)
+	}
+	request(s, "POST", "/api/ai/browse", `{"page":"https://evil.example"}`)
+	if visited != "" {
+		t.Error("opened", visited)
+	}
+	if request(s, "POST", "/api/ai/disconnect", `{}`); secrets["claude"] != "" {
+		t.Error("the key is still there")
+	}
+	if w := draft(); w.Code != 502 {
+		t.Errorf("after disconnecting: %d", w.Code)
 	}
 }

@@ -2,10 +2,13 @@ module github.com/digitalworkhorse-ai/opencourseauthor
 
 go 1.26.5
 
-require github.com/wailsapp/wails/v3 v3.2.0
+require (
+	github.com/anthropics/anthropic-sdk-go/v2 v2.27.0
+	github.com/wailsapp/wails/v3 v3.2.0
+	github.com/zalando/go-keyring v0.2.9
+)
 
 require (
-	github.com/anthropics/anthropic-sdk-go/v2 v2.27.0 // indirect
 	github.com/bahlo/generic-list-go v0.2.0 // indirect
 	github.com/buger/jsonparser v1.1.2 // indirect
 	github.com/coder/websocket v1.8.14 // indirect
@@ -22,7 +25,6 @@ require (
 	github.com/tidwall/match v1.1.1 // indirect
 	github.com/tidwall/pretty v1.2.1 // indirect
 	github.com/tidwall/sjson v1.2.5 // indirect
-	github.com/zalando/go-keyring v0.2.9 // indirect
 	go.opentelemetry.io/auto/sdk v1.1.0 // indirect
 	go.opentelemetry.io/otel v1.33.0 // indirect
 	go.opentelemetry.io/otel/metric v1.33.0 // indirect

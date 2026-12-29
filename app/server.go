@@ -60,6 +60,8 @@ type Server struct {
 	settings settings
 	system   []string // languages of the computer
 	language string   // of the program
+
+	assistant assistant
 }
 
 // UseSettings loads the settings and keeps them in file from now on.

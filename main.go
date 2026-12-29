@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 
+	"github.com/digitalworkhorse-ai/opencourseauthor/ai"
 	"github.com/digitalworkhorse-ai/opencourseauthor/app"
 	h5passets "github.com/digitalworkhorse-ai/opencourseauthor/third_party/h5p"
 )
@@ -42,6 +43,7 @@ func main() {
 		}
 	}
 	if *serve != "" {
+		server.UseAI(ai.Keychain{}, func(address string) { fmt.Println("open in the browser:", address) })
 		address := net.JoinHostPort("127.0.0.1", *serve)
 		fmt.Println("http://" + address)
 		log.Fatal(http.ListenAndServe(address, app.LocalOnly(address, server)))

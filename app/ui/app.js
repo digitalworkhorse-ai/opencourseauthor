@@ -140,6 +140,11 @@ function checkbox(checked, path, onChange = () => {}) {
   return box;
 }
 
+const newAnswer = (text, correct) => ({
+  correct, text: toHTML(text, 'div'),
+  tipsAndFeedback: { tip: '', chosenFeedback: '', notChosenFeedback: '' },
+});
+
 function multipleChoice(content) {
   const answers = content.answers || [];
   const focusAnswer = (i) => {
@@ -153,10 +158,7 @@ function multipleChoice(content) {
     render();
     focusAnswer(focus);
   });
-  const add = () => setAnswers((all) => [...all, {
-    correct: false, text: toHTML('', 'div'),
-    tipsAndFeedback: { tip: '', chosenFeedback: '', notChosenFeedback: '' },
-  }], answers.length);
+  const add = () => setAnswers((all) => [...all, newAnswer('', false)], answers.length);
 
   const warning = el('p', { className: 'warn', textContent: t.noCorrect });
   const check = () => { warning.hidden = !!document.querySelector('.tick input:checked'); };
@@ -199,7 +201,7 @@ function settings(content, keys) {
       box.addEventListener('change', () => change(key, box.checked));
       return el('label', { className: 'setting' }, t[key], box);
     }),
-    button({ className: 'all', textContent: t.all }, () => setMode('full'))));
+    el('div', { className: 'links' }, aiButton(), button({ className: 'all', textContent: t.all }, () => setMode('full')))));
 }
 
 const heading = (text) => el('div', { className: 'line heads' }, el('span'), el('span', { textContent: text }));
@@ -304,10 +306,14 @@ function blanks(content) {
 
 const toParagraphs = (text) => text.split('\n').filter((line) => line.trim()).map((line) => toHTML(line, 'p')).join('');
 
+// H5P stores plain text like this.
+const escapeText = (text) => text.replace(/[<>'"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', "'": '&#039;', '"': '&quot;' })[c]);
+const unescapeText = (text) => text.replace(/&(lt|gt|#0?39|quot);/g, (_, name) => ({ lt: '<', gt: '>', quot: '"' })[name] || "'");
+
 // Drag the words and mark the words differ only in how the text is stored.
 const wordTask = (action, note, html) => (content) => {
   const stored = content.textField || '';
-  const value = html ? plainLines(stored) : stored;
+  const value = html ? plainLines(stored) : unescapeText(stored);
   const warning = el('p', { className: 'warn', textContent: t.noWords, hidden: !missingWords([stored]) });
   return el('div', { className: 'sheet' },
     questionLine(content.taskDescription, ['taskDescription'], t.description), heading(t.wordText),
@@ -315,7 +321,7 @@ const wordTask = (action, note, html) => (content) => {
       value, name: t.wordText, action: t[action],
       save: (text) => {
         warning.hidden = !missingWords([text]);
-        edit({ path: ['textField'], value: html ? toParagraphs(text) : text });
+        edit({ path: ['textField'], value: html ? toParagraphs(text) : escapeText(text) });
       },
     })),
     hint(t[note]), el('div', { className: 'line' }, el('span'), warning),

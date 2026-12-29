@@ -42,3 +42,5 @@ Only feedback, at most 160 ms: the tick is drawn, switches slide. None with "red
 - Enter in the question goes to the first answer. Enter in the last answer adds one.
 - What the simple editor cannot keep, it does not touch. It says so next to the field.
 - The H5P editor keeps its own look, so people recognise it.
+- The list of content types is text on ruled lines, grouped by purpose. No pictures or colours for the types.
+- AI is one quiet link next to the settings. No sparkles, no colour of its own. The dialog says where the text goes before it is sent.

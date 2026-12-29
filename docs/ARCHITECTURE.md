@@ -6,11 +6,16 @@
 | --- | --- |
 | `h5p/` | Reads and writes `.h5p` files. Knows nothing about windows or HTTP. |
 | `app/` | One `http.Handler`: our page, the opened package, and the answers the H5P editor expects. |
-| `app/ui/` | Our own page: plain HTML, CSS and JavaScript, no build step. `app.js` holds the simple editors. |
+| `app/ui/` | Our own page: plain HTML, CSS and JavaScript, no build step. `app.js` holds the simple editors, `ai.js` the drafts. |
+| `app/frame/` | What we add to the frame with the H5P editor. |
+| `lang/` | All texts of the program, one file for each language. |
+| `ai/` | Drafts: Claude and OpenAI with an API key, ChatGPT with a sign-in. |
 | `window.go` | The window, menu, file dialog, questions and updates (Wails). |
-| `third_party/h5p/` | H5P core and editor, embedded in the program. Fetched by a script, not in Git. |
+| `third_party/h5p/` | H5P core, editor and content types, embedded in the program. Fetched by scripts, not in Git. |
 
-The program serves everything itself. It opens no network port, except with `-serve` during development.
+The program serves everything itself. Our page and `/api` are only reachable from the window, except with `-serve` during development.
+
+Content types bring their own JavaScript. So the preview and the H5P editor run on an address of their own, `127.0.0.1` with a random port and a random path (`app/frames.go`). For the browser this is another origin: scripts from a file cannot reach our page. `/api` also wants a header that other origins cannot send. The H5P editor hands over its content with `postMessage`.
 
 ## How editing works
 
@@ -20,6 +25,7 @@ The program serves everything itself. It opens no network port, except with `-se
 4. **Save** copies all other files of the package unchanged, checks the new file completely, and only then replaces the old one.
 
 To add a simple editor, write a function like `multipleChoice` in `app.js` and add it to `simpleEditors`.
+Say in `fromDraft` in `ai.js` how a draft fits in, and describe it in `ai/ai.go`.
 Show few fields. Everything else stays reachable in the H5P editor.
 
 ## Rules
@@ -30,18 +36,30 @@ Show few fields. Everything else stays reachable in the H5P editor.
 - No personal data or local paths in saved files.
 - Every fixed bug gets a test.
 
+## Languages
+
+The language of the program and the language of the exercise are independent. The exercise uses the translations of the content types. `h5p/translate.go` finds the language by comparing texts, because many files name a wrong one, and replaces only texts that nobody changed.
+
+## AI
+
+- Off until the user connects an account. Nothing is sent before "Make a draft", and then only the topic or text, the kind and the language.
+- Keys and sign-ins are in the password store of the computer. The page never gets them back.
+- Claude: only with an API key. Anthropic [does not allow](https://code.claude.com/docs/en/legal-and-compliance) other programs to sign in with a Claude plan.
+- ChatGPT: [sign-in for open source programs](https://developers.openai.com/siwc/token-sharing-open-source) that run on the computer of the user. A paid version of this program would need an agreement with OpenAI.
+- A draft is checked and then treated like typed text.
+
 ## H5P
 
 The versions are pinned in `scripts/fetch-h5p.sh`. We use commits instead of the latest tag, because current content types need core API 1.29.
 When you change them, also run `php scripts/h5p-semantics.php third_party/h5p/core > app/h5p_semantics.json` and test the round trip by hand.
 
+The versions of the content types are in `third_party/h5p/content-types.lock`. `sh scripts/fetch-h5p.sh -update` takes new ones from the H5P Hub.
+
 The H5P editor adds missing default values, for example button labels, when it returns the content. That is its normal behavior.
 
 ## Known limits
 
-- **Security:** content types bring their own JavaScript, which runs on the same origin as our page, as in other H5P tools. Open only files you trust. Before a public release, the preview and the H5P editor should move to a separate origin.
-- Only the content types inside the opened file are available. New files, changing the content type and adding images are not supported yet.
-- There is one simple editor so far, for Multiple Choice.
-- Menu and system dialogs are only in English. The page itself is in English and German.
-- Tested on macOS with one official sample file. Windows and Linux windows are untested.
-- Files over 64 MB inside a package are streamed without jumping to a position.
+- Changing the content type of an exercise is not supported yet.
+- Some messages from the file layer are only in English. So are a few texts that content types do not translate.
+- Tested on macOS, also with real videos and presentations from a learning platform. Windows and Linux windows are untested.
+- The ChatGPT sign-in is tested against a copy of the service, not yet with a real account.

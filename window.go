@@ -9,6 +9,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/digitalworkhorse-ai/opencourseauthor/ai"
 	"github.com/digitalworkhorse-ai/opencourseauthor/app"
 	"github.com/digitalworkhorse-ai/opencourseauthor/lang"
 	"github.com/wailsapp/wails/v3/pkg/application"
@@ -54,6 +55,11 @@ func window(server *app.Server) error {
 		FileAssociations: []string{".h5p"},
 		ShouldQuit:       mayQuit,
 		Mac:              application.MacOptions{ApplicationShouldTerminateAfterLastWindowClosed: true},
+	})
+	server.UseAI(ai.Keychain{}, func(address string) {
+		if err := desktop.Browser.OpenURL(address); err != nil {
+			log.Print(err)
+		}
 	})
 	page := "/"
 	if runtime.GOOS == "darwin" {

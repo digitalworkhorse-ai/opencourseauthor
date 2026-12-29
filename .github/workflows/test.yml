@@ -14,9 +14,9 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-      - run: go vet ./app ./h5p
-      - run: go test ./app ./h5p
+      - run: go vet ./ai ./app ./h5p ./lang
+      - run: go test ./ai ./app ./h5p ./lang
       # The window needs GTK on Linux, which is not set up yet.
       - if: matrix.os != 'ubuntu-latest'
         shell: bash
-        run: sh scripts/fetch-h5p.sh && go build -o build-check .
+        run: sh scripts/fetch-h5p.sh -update && go build -o build-check .

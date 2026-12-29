@@ -122,6 +122,25 @@ select { height: 32px; max-width: 220px; padding: 0 8px; border: 1px solid light
 .primary, .primary:hover:not(:disabled) { min-height: 38px; padding: 0 16px; background: var(--cover); border-color: var(--cover); color: #fff; font-weight: 600; }
 .primary:hover:not(:disabled) { background: light-dark(#084a3b, #10594a); }
 
+.links { display: flex; gap: 24px; flex-wrap: wrap; }
+
+/* Drafts */
+dialog { width: min(560px, calc(100vw - 48px)); max-height: calc(100vh - 48px); padding: 24px; border: 1px solid var(--rule); border-radius: 5px; background: var(--sheet); color: inherit; overflow: auto; }
+dialog::backdrop { background: rgb(10 20 16 / .45); }
+dialog h2 { margin-bottom: 10px; font-size: 22px; font-weight: 600; letter-spacing: -.01em; }
+dialog h3 { margin: 0 0 2px; font-size: 16px; font-weight: 600; }
+dialog p + p { margin-top: 4px; }
+dialog textarea { width: 100%; margin: 6px 0 14px; padding: 10px 0; border-bottom: 1px solid var(--rule); overflow: auto; }
+dialog textarea:focus { border-color: var(--focus); box-shadow: 0 1px var(--focus); }
+dialog .buttons { margin: 16px 0; }
+dialog .buttons.end { margin-bottom: 0; }
+dialog .buttons input { flex: 1; min-width: 0; height: 38px; padding: 0 10px; border: 1px solid light-dark(#a9b8b2, #45544e); border-radius: 5px; background: none; color: inherit; font: inherit; }
+dialog .all { margin: 0; }
+dialog .note .all { margin-left: 10px; }
+.provider { margin-top: 18px; padding: 16px 0; border-top: 1px solid var(--rule); }
+.provider .buttons { margin: 10px 0; }
+.chatgpt, .chatgpt:hover:not(:disabled) { min-height: 38px; margin-top: 10px; padding: 0 16px; border-color: #000; background: #000; color: #fff; font-weight: 600; }
+
 /* Preview */
 #preview { flex: 1 1 46%; min-width: 0; display: flex; flex-direction: column; background: var(--desk); }
 #previewbar { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 16px; }

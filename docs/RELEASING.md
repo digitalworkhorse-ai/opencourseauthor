@@ -46,4 +46,5 @@ To try it without publishing, build two versions with `UPDATE_URL=http://127.0.0
 
 - Apple Developer ID certificate of the publisher, and notarization
 - Update key
+- Licences of the content types: H5P says that they are open source, mostly MIT, but 34 of the 117 libraries name no licence. Check them and list them in the program before anybody else gets it
 - Windows installer and code signing, Linux package
