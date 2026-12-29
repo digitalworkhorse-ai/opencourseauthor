@@ -1,0 +1,11 @@
+# Checks every merge request. Releases are built on GitHub, see docs/RELEASING.md.
+test:
+  image: golang:1.26
+  script:
+    - test -z "$(gofmt -l ai app h5p lang web scripts *.go)"
+    - go vet ./ai ./app ./h5p ./lang
+    - go test ./ai ./app ./h5p ./lang
+    - GOOS=js GOARCH=wasm go vet ./web
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
