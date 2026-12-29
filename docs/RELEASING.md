@@ -2,49 +2,45 @@
 
 Goal: one download, no other software needed, and updates that install themselves.
 
-## Mac
+## Publish a version
 
-```sh
-VERSION=0.1.0 \
-UPDATE_URL=https://github.com/digitalworkhorse-ai/opencourseauthor/releases/latest/download/manifest.json \
-UPDATE_KEY="<public key, base64 without the PEM lines>" \
-SIGN_ID="Developer ID Application: ..." \
-NOTARY=<notarytool profile> \
-scripts/build-mac.sh
-```
+1. Write `docs/releases/<version>.md`. It becomes the text of the release.
+2. Test on a Mac, then commit and push.
+3. `git tag v<version> && git push origin v<version>`
 
-This creates in `dist/`:
+The workflow `release.yml` tests, builds for Mac and Windows, installs and starts the program, signs the updates and publishes everything on GitHub. If a step fails, nothing is published. Installed programs find the new version within a day.
 
-- `OpenCourseAuthor-0.1.0-mac.dmg` for people. It runs on Apple and Intel Macs.
-- `OpenCourseAuthor-0.1.0-darwin-universal.zip` for updates.
+To try the build without publishing, start the workflow "Release" by hand. The packages and a picture of the Windows window are attached to the run.
 
-Without `SIGN_ID` and `NOTARY` the program works only on your own Mac without warnings.
+## Set up once
+
+**Update key.** The publisher runs `sh scripts/create-update-key.sh` and commits `scripts/update-key.pub`. Keep a copy of the private key in a safe place: without it, installed programs accept no more updates.
+
+**Mac certificate.** Without it macOS blocks the program until the user allows it in the system settings. It must belong to the publisher. The workflow signs as soon as these secrets exist on GitHub:
+
+| Secret | Content |
+| --- | --- |
+| `MAC_CERTIFICATE` | "Developer ID Application" certificate with its key, `.p12` as base64 |
+| `MAC_CERTIFICATE_PASSWORD` | password of the `.p12` file |
+| `NOTARY_KEY` | App Store Connect API key, content of the `.p8` file |
+| `NOTARY_KEY_ID`, `NOTARY_ISSUER` | its key ID and issuer ID |
+
+The signing steps have not run yet, because there is no certificate.
+
+**Windows.** The program is not signed, so SmartScreen warns at first.
+
+## Build on your own computer
+
+`scripts/build-mac.sh` and `scripts/build-windows.sh` explain their settings at the top. The Windows installer needs `makensis`.
 
 ## Updates
 
-The program looks for a new version after the start and once a day, loads it in the background and asks once whether to restart.
-It installs only packages signed with our update key. If the new version is broken, it goes back to the old one.
+The program looks for a new version after the start and once a day, loads it in the background and asks once whether to restart. It installs only packages signed with our update key. If the new version is broken, it goes back to the old one.
 
-Create the key once. Keep the private key out of Git and make a backup: without it, installed programs accept no more updates.
+To try it without publishing, build two versions with `UPDATE_URL=http://127.0.0.1:8744/manifest.json` and a test key, create the manifest as in `release.yml` and serve the folder locally.
 
-```sh
-go run github.com/wailsapp/wails/v3/cmd/wails3@v3.2.0 updater genkey -out updater.key
-```
+## Still open
 
-For each release, put only the update packages in one folder and create the manifest:
-
-```sh
-go run github.com/wailsapp/wails/v3/cmd/wails3@v3.2.0 updater manifest \
-  -version 0.1.0 -key updater.key -output updates/manifest.json updates
-```
-
-Upload the packages and `manifest.json` to the GitHub release.
-
-To try it without publishing, build two versions with `UPDATE_URL=http://127.0.0.1:8744/manifest.json` and serve the folder locally.
-
-## Open before the first release
-
-- Apple Developer ID certificate of the publisher, and notarization
-- Update key
-- Licences of the content types: H5P says that they are open source, mostly MIT, but 34 of the 117 libraries name no licence. Check them and list them in the program before anybody else gets it
-- Windows installer and code signing, Linux package
+- Signing for Mac and Windows
+- Linux package
+- Check the licences again after `fetch-h5p.sh -update`, see [third-party components](THIRD-PARTY.md)

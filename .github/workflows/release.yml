@@ -1,0 +1,182 @@
+name: Release
+# A tag such as v0.7.0 publishes. Started by hand it only builds and tests, and
+# the packages are attached to the run.
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: release
+env:
+  UPDATE_URL: https://github.com/${{ github.repository }}/releases/latest/download/manifest.json
+defaults:
+  run:
+    shell: bash
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      key: ${{ steps.version.outputs.key }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - id: version
+        run: |
+          key=$(cat scripts/update-key.pub 2>/dev/null || true)
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            version=${GITHUB_REF_NAME#v}
+            # Without the key nobody would ever get an update.
+            test -n "$key" || { echo "::error::Run scripts/create-update-key.sh first."; exit 1; }
+            test -s "docs/releases/$version.md" || { echo "::error::Write docs/releases/$version.md first."; exit 1; }
+          else
+            version=0.0.$GITHUB_RUN_NUMBER
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "key=$key" >> "$GITHUB_OUTPUT"
+      - run: sh scripts/fetch-h5p.sh
+      - run: go vet ./ai ./app ./h5p ./lang
+      - run: go test ./ai ./app ./h5p ./lang
+
+  mac:
+    needs: test
+    runs-on: macos-latest
+    env:
+      VERSION: ${{ needs.test.outputs.version }}
+      UPDATE_KEY: ${{ needs.test.outputs.key }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - name: Certificate
+        env:
+          CERTIFICATE: ${{ secrets.MAC_CERTIFICATE }}
+          PASSWORD: ${{ secrets.MAC_CERTIFICATE_PASSWORD }}
+          NOTARY_KEY: ${{ secrets.NOTARY_KEY }}
+          NOTARY_KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
+          NOTARY_ISSUER: ${{ secrets.NOTARY_ISSUER }}
+        run: |
+          if [ -z "$CERTIFICATE" ]; then
+            echo "::warning::No Apple certificate: macOS will block the program until the user allows it."
+            exit 0
+          fi
+          keychain=$RUNNER_TEMP/release.keychain-db
+          secret=$(openssl rand -hex 16)
+          echo "$CERTIFICATE" | base64 --decode > "$RUNNER_TEMP/certificate.p12"
+          echo "$NOTARY_KEY" > "$RUNNER_TEMP/notary.p8"
+          security create-keychain -p "$secret" "$keychain"
+          security set-keychain-settings -lut 3600 "$keychain"
+          security unlock-keychain -p "$secret" "$keychain"
+          security import "$RUNNER_TEMP/certificate.p12" -k "$keychain" -P "$PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$secret" "$keychain" >/dev/null
+          security list-keychains -d user -s "$keychain" login.keychain-db
+          security default-keychain -s "$keychain"
+          xcrun notarytool store-credentials release --key "$RUNNER_TEMP/notary.p8" --key-id "$NOTARY_KEY_ID" --issuer "$NOTARY_ISSUER" --keychain "$keychain"
+          rm "$RUNNER_TEMP/certificate.p12" "$RUNNER_TEMP/notary.p8"
+          id=$(security find-identity -v -p codesigning "$keychain" | sed -n 's/.*"\(Developer ID Application: .*\)"/\1/p' | head -1)
+          test -n "$id"
+          echo "SIGN_ID=$id" >> "$GITHUB_ENV"
+          echo "NOTARY=release" >> "$GITHUB_ENV"
+      - run: sh scripts/build-mac.sh
+      - name: Start it once
+        run: |
+          dist/OpenCourseAuthor.app/Contents/MacOS/OpenCourseAuthor & pid=$!
+          sleep 15
+          kill -0 $pid # still running
+          kill $pid
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac
+          path: dist/OpenCourseAuthor-*
+          if-no-files-found: error
+
+  windows:
+    needs: test
+    runs-on: windows-latest
+    env:
+      VERSION: ${{ needs.test.outputs.version }}
+      UPDATE_KEY: ${{ needs.test.outputs.key }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - name: NSIS
+        run: |
+          [ -d "/c/Program Files (x86)/NSIS" ] || choco install nsis -y --no-progress
+          echo 'C:\Program Files (x86)\NSIS' >> "$GITHUB_PATH"
+      - run: sh scripts/build-windows.sh
+      - run: test -f "dist/OpenCourseAuthor-$VERSION-windows-setup.exe"
+      - name: Install it, start it and take a picture
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $setup = Start-Process "dist/OpenCourseAuthor-$env:VERSION-windows-setup.exe" /S -Wait -PassThru
+          if ($setup.ExitCode) { throw "The installer failed: $($setup.ExitCode)" }
+          $folder = "$env:LOCALAPPDATA\Programs\OpenCourseAuthor"
+          $program = Start-Process "$folder\OpenCourseAuthor.exe" -PassThru
+          Start-Sleep 25
+          $program.Refresh()
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $area = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $picture = New-Object System.Drawing.Bitmap $area.Width, $area.Height
+          [System.Drawing.Graphics]::FromImage($picture).CopyFromScreen(0, 0, 0, 0, $picture.Size)
+          $picture.Save("$pwd\window.png")
+          if ($program.HasExited) { throw "The program ended with $($program.ExitCode)" }
+          if ($program.MainWindowTitle -ne 'OpenCourseAuthor') { throw "No window: '$($program.MainWindowTitle)'" }
+          Stop-Process $program
+          Start-Sleep 2
+          Start-Process "$folder\uninstall.exe" /S -Wait
+          Start-Sleep 5
+          if (Test-Path "$folder\OpenCourseAuthor.exe") { throw "The uninstaller left the program" }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-picture
+          path: window.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: dist/OpenCourseAuthor-*
+          if-no-files-found: error
+
+  publish:
+    needs: [test, mac, windows]
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.test.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - uses: actions/download-artifact@v4
+        with:
+          path: packages
+      - name: Sign the updates
+        env:
+          KEY: ${{ secrets.UPDATE_PRIVATE_KEY }}
+        run: |
+          umask 077
+          echo "$KEY" > "$RUNNER_TEMP/update.key"
+          # The programs only trust the public key that is in Git.
+          test "$(openssl pkey -in "$RUNNER_TEMP/update.key" -pubout -outform DER | base64 | tr -d '\n')" = "$(cat scripts/update-key.pub)"
+          mkdir updates
+          mv packages/mac/*-darwin-universal.zip packages/windows/*-windows-amd64.exe updates/
+          go run github.com/wailsapp/wails/v3/cmd/wails3@v3.2.0 updater manifest \
+            -version "$VERSION" -key "$RUNNER_TEMP/update.key" -output updates/manifest.json updates
+          rm "$RUNNER_TEMP/update.key"
+          cat updates/manifest.json
+      # A draft first, so that nobody sees a release with half of its files.
+      - run: |
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "OpenCourseAuthor $VERSION" --notes-file "docs/releases/$VERSION.md" \
+            packages/mac/*.dmg packages/windows/*-setup.exe updates/*
+          gh release edit "$GITHUB_REF_NAME" --draft=false --latest
