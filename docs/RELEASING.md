@@ -51,6 +51,6 @@ To try it, set `SITE`, `EDITOR` and `PLAY` to three ports of 127.0.0.1 and serve
 
 ## Still open
 
-- Signing for Mac and Windows
+- Signing for Windows
 - Linux package
 - Check the licences again after `fetch-h5p.sh -update`, see [third-party components](THIRD-PARTY.md)
