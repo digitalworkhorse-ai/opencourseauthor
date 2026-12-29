@@ -4,7 +4,10 @@ import (
 	"archive/zip"
 	"bytes"
 	"encoding/json"
+	"image"
+	"image/png"
 	"io"
+	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -47,12 +50,39 @@ func writePackage(t *testing.T) string {
 	return path
 }
 
+// contentTypes is a small version of the archive that comes with the program.
+func contentTypes(t *testing.T) []byte {
+	t.Helper()
+	var out bytes.Buffer
+	z := zip.NewWriter(&out)
+	for _, f := range [][2]string{
+		{"H5P.Set-1.0/library.json", `{"machineName":"H5P.Set","title":"Set","majorVersion":1,"minorVersion":0,"runnable":1,"preloadedDependencies":[{"machineName":"H5P.Base","majorVersion":1,"minorVersion":0}],"editorDependencies":[{"machineName":"H5PEditor.Set","majorVersion":1,"minorVersion":0}]}`},
+		{"H5P.Extra-0.12/library.json", `{"machineName":"H5P.Extra","title":"Old","majorVersion":0,"minorVersion":12,"runnable":1}`},
+		{"H5P.Set-1.0/semantics.json", `[{"name":"intro","type":"text","default":"Hello"},{"name":"items","type":"list","field":{"name":"item","type":"library","options":["H5P.Extra 1.0"]}}]`},
+		{"H5P.Set-1.0/language/de.json", `{"semantics":[{"default":"Hallo"}]}`},
+		{"H5P.Base-1.0/library.json", `{"machineName":"H5P.Base","title":"Base","majorVersion":1,"minorVersion":0,"runnable":0}`},
+		{"H5P.Extra-1.0/library.json", `{"machineName":"H5P.Extra","title":"Extra","majorVersion":1,"minorVersion":0,"runnable":"1"}`},
+		{"H5PEditor.Set-1.0/library.json", `{"machineName":"H5PEditor.Set","title":"Editor","majorVersion":1,"minorVersion":0,"runnable":0}`},
+	} {
+		w, _ := z.Create(f[0])
+		io.WriteString(w, f[1])
+	}
+	z.Close()
+	return out.Bytes()
+}
+
 func request(s http.Handler, method, target, body string) *httptest.ResponseRecorder {
 	r := httptest.NewRequest(method, target, strings.NewReader(body))
 	if strings.HasPrefix(target, "/ajax") {
 		r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	}
+	if strings.HasPrefix(target, "/api") {
+		r.Header.Set("X-OpenCourseAuthor", "1")
+	}
 	w := httptest.NewRecorder()
+	if server, ok := s.(*Server); ok && !strings.HasPrefix(target, "/api") {
+		s = server.frames.mux
+	}
 	s.ServeHTTP(w, r)
 	return w
 }
@@ -60,7 +90,10 @@ func request(s http.Handler, method, target, body string) *httptest.ResponseReco
 func opened(t *testing.T) (*Server, string) {
 	t.Helper()
 	path := writePackage(t)
-	s := New(fstest.MapFS{"core/js/h5p.js": {Data: []byte("core")}})
+	s, err := New(fstest.MapFS{"core/js/h5p.js": {Data: []byte("core")}}, contentTypes(t))
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err := s.Open(path); err != nil {
 		t.Fatal(err)
 	}
@@ -154,11 +187,8 @@ func TestAnswersForTheH5PEditor(t *testing.T) {
 	}
 	w = request(s, "GET", "/ajax/libraries?machineName=H5P.Quiz&majorVersion=1&minorVersion=2&language=de", "")
 	if err := json.Unmarshal(w.Body.Bytes(), &lib); err != nil || lib.Language == nil || lib.Default != nil ||
-		len(lib.JavaScript) != 1 || lib.JavaScript[0] != "/h5p/libraries/H5PEditor.List-1.0/list.js" {
+		len(lib.JavaScript) != 1 || lib.JavaScript[0] != s.frames.path+"/h5p/libraries/H5PEditor.List-1.0/list.js" {
 		t.Errorf("%v %+v", err, lib)
-	}
-	if w := request(s, "POST", "/ajax/files", ""); w.Code != http.StatusNotImplemented {
-		t.Errorf("upload: %d", w.Code)
 	}
 }
 
@@ -176,7 +206,7 @@ func TestFiles(t *testing.T) {
 	r := httptest.NewRequest("GET", "/h5p/content/1/images/a.png", nil)
 	r.Header.Set("Range", "bytes=0-2")
 	w := httptest.NewRecorder()
-	s.ServeHTTP(w, r)
+	s.frames.mux.ServeHTTP(w, r)
 	if w.Code != http.StatusPartialContent || w.Body.String() != "pic" {
 		t.Errorf("range: %d %q", w.Code, w.Body)
 	}
@@ -210,6 +240,141 @@ func TestLocalOnly(t *testing.T) {
 		h.ServeHTTP(w, r)
 		if w.Code != c.want {
 			t.Errorf("%v: %d", c, w.Code)
+		}
+	}
+}
+
+func post(s http.Handler, target, field, file string, data []byte) *httptest.ResponseRecorder {
+	var body bytes.Buffer
+	form := multipart.NewWriter(&body)
+	form.WriteField("field", field)
+	part, _ := form.CreateFormFile("file", file)
+	part.Write(data)
+	form.Close()
+	r := httptest.NewRequest("POST", target, &body)
+	r.Header.Set("Content-Type", form.FormDataContentType())
+	w := httptest.NewRecorder()
+	s.ServeHTTP(w, r)
+	return w
+}
+
+func TestNewFileWithPicture(t *testing.T) {
+	s, _ := opened(t)
+	target := filepath.Join(t.TempDir(), "chosen")
+	var suggested string
+	s.AskTarget = func(name string) (string, error) { suggested = name; return target, nil }
+	if w := request(s, "GET", "/api/types", ""); strings.TrimSpace(w.Body.String()) != `["H5P.Extra 1.0","H5P.Set 1.0"]` {
+		t.Errorf("types: %s", w.Body)
+	}
+	if w := request(s, "POST", "/api/new", `{"library":"H5P.Base 1.0"}`); w.Code != http.StatusNotFound {
+		t.Errorf("building block: %d", w.Code)
+	}
+	if w := request(s, "POST", "/api/new", `{"library":"H5P.Set 1.0","title":"a/b: c","language":"de"}`); w.Code != 200 || !strings.Contains(w.Body.String(), `"intro":"Hallo"`) {
+		t.Fatalf("%d %s", w.Code, w.Body)
+	}
+
+	var picture bytes.Buffer
+	png.Encode(&picture, image.NewGray(image.Rect(0, 0, 3, 2)))
+	upload := func(field, name string, data []byte) (int, string) {
+		w := post(s.frames.mux, "/ajax/files", field, name, data)
+		var result struct {
+			Path          string
+			Width, Height int
+		}
+		json.Unmarshal(w.Body.Bytes(), &result)
+		if w.Code == 200 && (result.Width != 3 || result.Height != 2) {
+			t.Errorf("size: %+v", result)
+		}
+		return w.Code, result.Path
+	}
+	_, used := upload(`{"type":"image"}`, "A.PNG", picture.Bytes())
+	_, unused := upload(`{"type":"image"}`, "b.png", picture.Bytes())
+	for name, data := range map[string][]byte{"a.html": picture.Bytes(), "a.svg": []byte("<svg/>"), "a.png": []byte("text")} {
+		if code, _ := upload(`{"type":"image"}`, name, data); code != http.StatusUnsupportedMediaType {
+			t.Errorf("%s: %d", name, code)
+		}
+	}
+	if w := request(s, "GET", "/h5p/content/1/"+used, ""); w.Code != 200 || w.Header().Get("Content-Type") != "image/png" {
+		t.Errorf("%s: %d", used, w.Code)
+	}
+
+	content := `{"library":"H5P.Set 1.0","done":true,"params":{"params":{"items":[{"library":"H5P.Extra 1.0","params":{"file":"` + used + `"}}]},"metadata":{"title":"Neu"}}}`
+	if w := request(s, "POST", "/api/content", content); w.Code != 200 {
+		t.Fatal(w.Body)
+	}
+	if w := request(s, "POST", "/api/save", `{}`); w.Code != 200 || !strings.Contains(w.Body.String(), `"file":"chosen.h5p"`) {
+		t.Fatalf("%d %s", w.Code, w.Body)
+	}
+	if suggested != "Neu.h5p" || s.Unsaved() {
+		t.Errorf("suggested %q, unsaved %v", suggested, s.Unsaved())
+	}
+	z, err := zip.OpenReader(target + ".h5p")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer z.Close()
+	names := map[string]bool{}
+	for _, f := range z.File {
+		names[f.Name] = true
+	}
+	if !names["content/"+used] || names["content/"+unused] || !names["H5PEditor.Set-1.0/library.json"] || !names["H5P.Extra-1.0/library.json"] || names["H5P.Quiz-1.2.7/library.json"] {
+		t.Errorf("files: %v", names)
+	}
+	manifest := entry(t, target+".h5p", "h5p.json")
+	for _, want := range []string{`"H5P.Base"`, `"H5P.Set"`, `"H5P.Extra"`, `"title":"Neu"`} {
+		if !strings.Contains(manifest, want) {
+			t.Errorf("%s is missing in %s", want, manifest)
+		}
+	}
+}
+
+func TestContentCannotCallTheProgram(t *testing.T) {
+	s, _ := opened(t)
+	r := httptest.NewRequest("GET", "/api/state", nil)
+	r.Header.Set("Origin", "null")
+	w := httptest.NewRecorder()
+	s.ServeHTTP(w, r)
+	if w.Code != http.StatusForbidden || w.Header().Get("Access-Control-Allow-Origin") != "" {
+		t.Errorf("state: %d", w.Code)
+	}
+	r = httptest.NewRequest("OPTIONS", "/api/save", nil)
+	w = httptest.NewRecorder()
+	s.ServeHTTP(w, r)
+	if w.Code < 400 || w.Header().Get("Access-Control-Allow-Headers") != "" {
+		t.Errorf("preflight: %d", w.Code)
+	}
+
+	// The frames have another address, which is hard to guess and has no /api.
+	if err := s.ServeFrames(); err != nil {
+		t.Fatal(err)
+	}
+	root := strings.TrimSuffix(s.frames.base, s.frames.path)
+	get := func(url, origin string) int {
+		r, _ := http.NewRequest("GET", url, nil)
+		r.Header.Set("X-OpenCourseAuthor", "1")
+		if origin != "" {
+			r.Header.Set("Origin", origin)
+		}
+		response, err := http.DefaultClient.Do(r)
+		if err != nil {
+			t.Fatal(err)
+		}
+		response.Body.Close()
+		return response.StatusCode
+	}
+	for _, c := range []struct {
+		url, origin string
+		code        int
+	}{
+		{s.frames.base + "/play", "", 200},
+		{s.frames.base + "/play", root, 200},
+		{s.frames.base + "/play", "https://example.org", 403},
+		{s.frames.base + "/api/state", "", 404},
+		{root + "/play", "", 404},
+		{root + "/api/state", "", 404},
+	} {
+		if code := get(c.url, c.origin); code != c.code {
+			t.Errorf("%s from %q: %d", strings.TrimPrefix(c.url, root), c.origin, code)
 		}
 	}
 }

@@ -71,6 +71,10 @@ func window(server *app.Server) error {
 		}
 		return desktop.Dialog.OpenFile().AddFilter("H5P", "*.h5p").AttachToWindow(win).PromptForSingleSelection()
 	}
+	server.MayDiscard = discard
+	server.AskTarget = func(name string) (string, error) {
+		return desktop.Dialog.SaveFile().SetFilename(name).AddFilter("H5P", "*.h5p").AttachToWindow(win).PromptForSingleSelection()
+	}
 	// A double click on an .h5p file.
 	desktop.Event.OnApplicationEvent(events.Common.ApplicationOpenedWithFile, func(e *application.ApplicationEvent) {
 		file := e.Context().Filename()
@@ -90,6 +94,7 @@ func window(server *app.Server) error {
 	menu := desktop.Menu.New()
 	menu.AddRole(application.AppMenu)
 	file := menu.AddSubmenu("File")
+	file.Add("New").SetAccelerator("CmdOrCtrl+N").OnClick(func(*application.Context) { win.ExecJS("newFile()") })
 	file.Add("Open…").SetAccelerator("CmdOrCtrl+O").OnClick(func(*application.Context) { win.ExecJS("openFile()") })
 	file.Add("Save").SetAccelerator("CmdOrCtrl+S").OnClick(func(*application.Context) { win.ExecJS("save()") })
 	if checkForUpdates != nil {

@@ -16,7 +16,7 @@
   H5PEditor.contentId = settings.nodeVersionId;
 
   const editor = new H5PEditor.Editor(window.initial.library, window.initial.params, document.getElementById('editor'));
-  window.collect = () => new Promise((resolve, reject) => {
+  const collect = () => new Promise((resolve, reject) => {
     if (!editor.selector || !editor.selector.form) {
       reject(new Error('The H5P editor is still loading.'));
       return;
@@ -25,5 +25,12 @@
       (content) => resolve({ library: content.library, params: JSON.parse(content.params) }),
       (error) => reject(new Error(String(error))),
     );
+  });
+  // The program asks for the content. It knows this frame by its window.
+  addEventListener('message', async (event) => {
+    if (event.source !== window.parent || event.data?.type !== 'collect') return;
+    const answer = { type: 'collected', id: event.data.id };
+    try { answer.content = await collect(); } catch (error) { answer.error = error.message; }
+    window.parent.postMessage(answer, '*');
   });
 })();

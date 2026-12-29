@@ -26,5 +26,11 @@
 		<key>UTTypeConformsTo</key><array><string>public.data</string></array>
 		<key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>h5p</string></array></dict>
 	</dict></array>
+	<!-- The preview runs on an address of this computer. -->
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
 </dict>
 </plist>

@@ -11,8 +11,11 @@ import (
 	"io"
 	"io/fs"
 	"os"
+	"path"
 	"path/filepath"
+	"slices"
 	"strings"
+	"time"
 )
 
 const (
@@ -34,28 +37,34 @@ type Package struct {
 	Manifest Manifest
 
 	path    string
-	archive *zip.ReadCloser
+	archive *zip.ReadCloser   // nil for a new package
+	files   []*zip.File       // from the archive and from added libraries
+	media   map[string][]byte // files added to the content since the last save
 	docs    map[string][]byte // h5p.json and content/content.json
 	dirty   map[string]bool
+	closed  bool
 }
 
 // Open opens and checks a .h5p file. Call Close when done.
-func Open(path string) (*Package, error) {
-	archive, err := zip.OpenReader(path)
+func Open(file string) (*Package, error) {
+	archive, err := zip.OpenReader(file)
 	if err != nil {
-		return nil, fmt.Errorf("open %s: %w", filepath.Base(path), err)
+		return nil, fmt.Errorf("open %s: %w", filepath.Base(file), err)
 	}
-	p := &Package{path: path, archive: archive, docs: map[string][]byte{}, dirty: map[string]bool{}}
+	p := &Package{
+		path: file, archive: archive, files: archive.File,
+		media: map[string][]byte{}, docs: map[string][]byte{}, dirty: map[string]bool{},
+	}
 	if err := p.load(); err != nil {
 		archive.Close()
-		return nil, fmt.Errorf("open %s: %w", filepath.Base(path), err)
+		return nil, fmt.Errorf("open %s: %w", filepath.Base(file), err)
 	}
 	return p, nil
 }
 
 func (p *Package) load() error {
-	seen := make(map[string]bool, len(p.archive.File))
-	for _, f := range p.archive.File {
+	seen := make(map[string]bool, len(p.files))
+	for _, f := range p.files {
 		if !fs.ValidPath(strings.TrimSuffix(f.Name, "/")) || strings.Contains(f.Name, `\`) {
 			return fmt.Errorf("unsafe file name %q", f.Name)
 		}
@@ -82,10 +91,7 @@ func (p *Package) load() error {
 // File returns a file from the package, or nil. Edited JSON files are only
 // available through Content and Manifest.
 func (p *Package) File(name string) *zip.File {
-	if p.archive == nil {
-		return nil
-	}
-	for _, f := range p.archive.File {
+	for _, f := range p.files {
 		if f.Name == name {
 			return f
 		}
@@ -93,35 +99,39 @@ func (p *Package) File(name string) *zip.File {
 	return nil
 }
 
-// Path is the file the package was opened from or last saved to.
+// Path is the file the package was opened from or last saved to. It is empty
+// for a new package.
 func (p *Package) Path() string { return p.path }
 
 // Dirty reports whether there are unsaved changes.
 func (p *Package) Dirty() bool { return len(p.dirty) > 0 }
 
 func (p *Package) readJSON(name string) ([]byte, error) {
-	for _, f := range p.archive.File {
-		if f.Name != name {
-			continue
-		}
-		r, err := f.Open()
-		if err != nil {
-			return nil, fmt.Errorf("%s: %w", name, err)
-		}
-		defer r.Close()
-		raw, err := io.ReadAll(io.LimitReader(r, maxJSONSize+1))
-		if err != nil {
-			return nil, fmt.Errorf("%s: %w", name, err)
-		}
-		if len(raw) > maxJSONSize {
-			return nil, fmt.Errorf("%s is too large", name)
-		}
-		if !json.Valid(raw) {
-			return nil, fmt.Errorf("%s is not valid JSON", name)
-		}
-		return raw, nil
+	f := p.File(name)
+	if f == nil {
+		return nil, fmt.Errorf("%s: %w", name, fs.ErrNotExist)
 	}
-	return nil, fmt.Errorf("%s: %w", name, fs.ErrNotExist)
+	return readJSON(f)
+}
+
+func readJSON(f *zip.File) ([]byte, error) {
+	r, err := f.Open()
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", f.Name, err)
+	}
+	defer r.Close()
+	raw, err := io.ReadAll(io.LimitReader(r, maxJSONSize+1))
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", f.Name, err)
+	}
+	if len(raw) > maxJSONSize {
+		return nil, fmt.Errorf("%s is too large", f.Name)
+	}
+	raw = bytes.TrimPrefix(raw, []byte("\ufeff"))
+	if !json.Valid(raw) {
+		return nil, fmt.Errorf("%s is not valid JSON", f.Name)
+	}
+	return raw, nil
 }
 
 // Content returns a copy of content/content.json.
@@ -237,7 +247,7 @@ func (p *Package) Save(path string) (err error) {
 			err = fmt.Errorf("save %s: %w", filepath.Base(path), err)
 		}
 	}()
-	if p.archive == nil {
+	if p.closed {
 		return errors.New("package is closed")
 	}
 	mode := fs.FileMode(0o644)
@@ -271,11 +281,16 @@ func (p *Package) Save(path string) (err error) {
 	}
 
 	// Windows cannot replace a file that is still open.
-	p.archive.Close()
-	p.archive = nil
+	var added []*zip.File
+	if p.archive != nil {
+		added = p.files[len(p.archive.File):]
+		p.archive.Close()
+	}
 	if err := os.Rename(tmp.Name(), path); err != nil {
-		if archive, openErr := zip.OpenReader(p.path); openErr == nil {
-			p.archive = archive
+		if p.archive != nil {
+			if archive, openErr := zip.OpenReader(p.path); openErr == nil {
+				p.archive, p.files = archive, append(slices.Clip(archive.File), added...)
+			}
 		}
 		return err
 	}
@@ -283,16 +298,66 @@ func (p *Package) Save(path string) (err error) {
 	if err != nil {
 		return err
 	}
-	p.archive, p.path, p.dirty = archive, path, map[string]bool{}
+	p.archive, p.files, p.path = archive, archive.File, path
+	// Files that were added but are not used stay available for undo.
+	for name := range p.media {
+		if p.File(name) != nil {
+			delete(p.media, name)
+		}
+	}
+	p.dirty = map[string]bool{}
 	return nil
+}
+
+// usedMedia returns the added files that the content mentions.
+func (p *Package) usedMedia() []string {
+	var names []string
+	for name := range p.media {
+		if bytes.Contains(p.docs[contentName], []byte(path.Base(name))) {
+			names = append(names, name)
+		}
+	}
+	slices.Sort(names)
+	return names
+}
+
+func (p *Package) fileCount() int {
+	n := len(p.files) + len(p.usedMedia())
+	for name := range p.docs {
+		if p.File(name) == nil {
+			n++
+		}
+	}
+	return n
 }
 
 func (p *Package) write(w io.Writer) error {
 	out := zip.NewWriter(w)
-	if err := out.SetComment(p.archive.Comment); err != nil {
+	if p.archive != nil {
+		if err := out.SetComment(p.archive.Comment); err != nil {
+			return err
+		}
+	}
+	create := func(name string, modified time.Time, data []byte) error {
+		dst, err := out.CreateHeader(&zip.FileHeader{Name: name, Method: zip.Deflate, Modified: modified})
+		if err == nil {
+			_, err = dst.Write(data)
+		}
 		return err
 	}
-	for _, f := range p.archive.File {
+	for _, name := range []string{manifestName, contentName} {
+		if p.File(name) == nil {
+			if err := create(name, time.Now(), p.docs[name]); err != nil {
+				return err
+			}
+		}
+	}
+	for _, name := range p.usedMedia() {
+		if err := create(name, time.Now(), p.media[name]); err != nil {
+			return err
+		}
+	}
+	for _, f := range p.files {
 		if !p.dirty[f.Name] {
 			// Copies the stored bytes without unpacking them.
 			if err := out.Copy(f); err != nil {
@@ -300,11 +365,7 @@ func (p *Package) write(w io.Writer) error {
 			}
 			continue
 		}
-		dst, err := out.CreateHeader(&zip.FileHeader{Name: f.Name, Method: zip.Deflate, Modified: f.Modified})
-		if err != nil {
-			return err
-		}
-		if _, err := dst.Write(p.docs[f.Name]); err != nil {
+		if err := create(f.Name, f.Modified, p.docs[f.Name]); err != nil {
 			return err
 		}
 	}
@@ -318,7 +379,7 @@ func (p *Package) verify(path string) error {
 		return err
 	}
 	defer written.Close()
-	if len(written.archive.File) != len(p.archive.File) {
+	if len(written.files) != p.fileCount() {
 		return errors.New("files are missing")
 	}
 	for name, doc := range p.docs {
@@ -326,7 +387,7 @@ func (p *Package) verify(path string) error {
 			return fmt.Errorf("%s differs", name)
 		}
 	}
-	for _, f := range written.archive.File {
+	for _, f := range written.files {
 		r, err := f.Open()
 		if err != nil {
 			return fmt.Errorf("%s: %w", f.Name, err)
@@ -342,10 +403,10 @@ func (p *Package) verify(path string) error {
 
 // Close releases the file. Unsaved changes are lost.
 func (p *Package) Close() error {
-	if p.archive == nil {
+	if p.closed || p.archive == nil {
+		p.closed = true
 		return nil
 	}
-	err := p.archive.Close()
-	p.archive = nil
-	return err
+	p.closed = true
+	return p.archive.Close()
 }

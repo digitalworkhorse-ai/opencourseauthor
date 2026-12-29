@@ -1,0 +1,84 @@
+package app
+
+import (
+	"bytes"
+	"crypto/rand"
+	"encoding/json"
+	"errors"
+	"image"
+	_ "image/gif"
+	_ "image/jpeg"
+	_ "image/png"
+	"io"
+	"mime"
+	"net/http"
+	"path"
+	"slices"
+	"strings"
+)
+
+const maxUpload = 1 << 30
+
+// File endings that the H5P editor allows per field type.
+var uploadTypes = map[string][]string{
+	"image": {".png", ".jpg", ".jpeg", ".gif"},
+	"audio": {".mp3", ".m4a", ".ogg", ".wav"},
+	"video": {".mp4", ".webm", ".ogg"},
+	"file":  {".pdf", ".txt", ".csv", ".vtt", ".webvtt", ".gltf", ".glb", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".odt", ".ods", ".odp", ".rtf", ".md"},
+}
+
+func init() {
+	// Not every system knows these.
+	for ending, kind := range map[string]string{
+		".mp3": "audio/mpeg", ".m4a": "audio/mp4", ".ogg": "audio/ogg", ".wav": "audio/wav", ".mp4": "video/mp4",
+		".webm": "video/webm", ".vtt": "text/vtt", ".woff": "font/woff", ".woff2": "font/woff2", ".ttf": "font/ttf",
+	} {
+		mime.AddExtensionType(ending, kind)
+	}
+}
+
+// upload takes a file from the H5P editor.
+func (s *Server) upload(w http.ResponseWriter, r *http.Request) {
+	r.Body = http.MaxBytesReader(w, r.Body, maxUpload)
+	src, header, err := r.FormFile("file")
+	if err != nil {
+		fail(w, http.StatusBadRequest, err)
+		return
+	}
+	defer r.MultipartForm.RemoveAll()
+	defer src.Close()
+	var field struct{ Type string }
+	json.Unmarshal([]byte(r.FormValue("field")), &field)
+	ending := strings.ToLower(path.Ext(header.Filename))
+	if !slices.Contains(uploadTypes[field.Type], ending) {
+		fail(w, http.StatusUnsupportedMediaType, errors.New("this kind of file does not fit here: "+ending))
+		return
+	}
+	data, err := io.ReadAll(src)
+	if err != nil {
+		fail(w, http.StatusBadRequest, err)
+		return
+	}
+	result := map[string]any{"mime": mime.TypeByExtension(ending)}
+	if field.Type == "image" {
+		size, _, err := image.DecodeConfig(bytes.NewReader(data))
+		if err != nil {
+			fail(w, http.StatusUnsupportedMediaType, errors.New("this is not a valid picture"))
+			return
+		}
+		result["width"], result["height"] = size.Width, size.Height
+	}
+	name := field.Type + "s/" + field.Type + "-" + strings.ToLower(rand.Text()[:12]) + ending
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.pkg == nil {
+		fail(w, http.StatusConflict, errNoPackage)
+		return
+	}
+	if err := s.pkg.AddMedia(name, data); err != nil {
+		fail(w, http.StatusConflict, err)
+		return
+	}
+	result["path"] = name
+	reply(w, result)
+}

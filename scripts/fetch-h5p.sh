@@ -1,5 +1,6 @@
 #!/bin/sh
-# Downloads the H5P core and editor (GPL-3.0) at fixed versions.
+# Downloads the H5P core and editor (GPL-3.0) at fixed versions and the content
+# types. With -update it accepts new versions of the content types.
 set -eu
 cd "$(dirname "$0")/.."
 fetch() {
@@ -12,3 +13,4 @@ fetch() {
 }
 fetch core h5p-php-library 8cafe4ddb3c586014152b672908027a61197a6fc
 fetch editor h5p-editor-php-library ae7fdd2f9d230ee4a47859a08f1de8641a26bdaa
+go run scripts/content-types.go "$@"

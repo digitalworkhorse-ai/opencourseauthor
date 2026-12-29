@@ -1,0 +1,6 @@
+/* Room around the H5P editor. Its own look stays as people know it. */
+body > .h5peditor { box-sizing: border-box; padding: 20px 24px 32px; }
+/* This list has one entry: the content type of the file. */
+body > .h5peditor > select { display: none; }
+body > .h5peditor > .h5peditor-copypaste-wrap { float: none; display: flex; justify-content: flex-end; margin: 0 0 12px; }
+@media (max-width: 480px) { body > .h5peditor { padding: 14px 14px 24px; } }

@@ -5,8 +5,8 @@ import (
 	"net/http"
 )
 
-// LocalOnly protects the development server from other websites that are open
-// in the same browser.
+// LocalOnly protects a local address from other websites that are open in a
+// browser.
 func LocalOnly(address string, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Host != address {

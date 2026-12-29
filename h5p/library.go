@@ -1,10 +1,13 @@
 package h5p
 
 import (
+	"archive/zip"
+	"cmp"
 	"encoding/json"
 	"fmt"
 	"path"
 	"sort"
+	"strconv"
 	"strings"
 )
 
@@ -33,6 +36,17 @@ func (d Dependency) String() string {
 	return fmt.Sprintf("%s %s.%s", d.MachineName, d.MajorVersion, d.MinorVersion)
 }
 
+// flag is 0 or 1, as a number or a text.
+type flag int
+
+func (f *flag) UnmarshalJSON(raw []byte) error {
+	*f = 0
+	if s := string(raw); s == "1" || s == `"1"` || s == "true" {
+		*f = 1
+	}
+	return nil
+}
+
 type asset struct {
 	Path string `json:"path"`
 }
@@ -41,6 +55,7 @@ type asset struct {
 type Library struct {
 	Dependency
 	Title                 string       `json:"title"`
+	Runnable              flag         `json:"runnable"`
 	MetadataSettings      any          `json:"metadataSettings"`
 	PreloadedJS           []asset      `json:"preloadedJs"`
 	PreloadedCSS          []asset      `json:"preloadedCss"`
@@ -48,7 +63,35 @@ type Library struct {
 	DynamicDependencies   []Dependency `json:"dynamicDependencies"`
 	EditorDependencies    []Dependency `json:"editorDependencies"`
 
-	Folder string `json:"-"`
+	Folder string               `json:"-"`
+	files  map[string]*zip.File // by name within the folder
+}
+
+// File returns a file of the library, or nil.
+func (l *Library) File(name string) *zip.File { return l.files[name] }
+
+// ReadText returns a file as text, for example a translation. It returns
+// false if the file does not exist or is no valid JSON.
+func (l *Library) ReadText(name string) (string, bool) {
+	f := l.files[name]
+	if f == nil {
+		return "", false
+	}
+	raw, err := readJSON(f)
+	return string(raw), err == nil
+}
+
+// Languages returns the languages the library is translated to.
+func (l *Library) Languages() []string {
+	found := []string{}
+	for file := range l.files {
+		dir, base := path.Split(file)
+		if name, ok := strings.CutSuffix(base, ".json"); ok && dir == "language/" && name != "en" && !strings.HasPrefix(name, ".") {
+			found = append(found, name)
+		}
+	}
+	sort.Strings(found)
+	return append([]string{"en"}, found...)
 }
 
 // Assets returns the script and style files relative to the package.
@@ -66,20 +109,33 @@ func (l *Library) Assets() (scripts, styles []string) {
 type Libraries map[string]*Library
 
 // Libraries reads all libraries in the package.
-func (p *Package) Libraries() (Libraries, error) {
-	all := Libraries{}
-	for _, f := range p.archive.File {
-		folder, file := path.Split(f.Name)
-		if file != "library.json" || strings.Count(folder, "/") != 1 {
+func (p *Package) Libraries() (Libraries, error) { return ReadLibraries(p.files) }
+
+// ReadLibraries finds the libraries among the files of an archive.
+func ReadLibraries(files []*zip.File) (Libraries, error) {
+	folders := map[string]map[string]*zip.File{}
+	for _, f := range files {
+		folder, name, ok := strings.Cut(f.Name, "/")
+		if !ok || name == "" || folder == "content" {
 			continue
 		}
-		raw, err := p.readJSON(f.Name)
+		if folders[folder] == nil {
+			folders[folder] = map[string]*zip.File{}
+		}
+		folders[folder][name] = f
+	}
+	all := Libraries{}
+	for folder, files := range folders {
+		if files["library.json"] == nil {
+			continue
+		}
+		raw, err := readJSON(files["library.json"])
 		if err != nil {
 			return nil, err
 		}
-		lib := &Library{Folder: strings.TrimSuffix(folder, "/")}
+		lib := &Library{Folder: folder, files: files}
 		if err := json.Unmarshal(raw, lib); err != nil {
-			return nil, fmt.Errorf("%s: %w", f.Name, err)
+			return nil, fmt.Errorf("%s/library.json: %w", folder, err)
 		}
 		all[lib.String()] = lib
 	}
@@ -94,6 +150,29 @@ func (l Libraries) Names() []string {
 	}
 	sort.Strings(names)
 	return names
+}
+
+// Newest returns the newest version of every content type that can stand on its
+// own.
+func (l Libraries) Newest() Libraries {
+	number := func(v version) int { n, _ := strconv.Atoi(string(v)); return n }
+	best := map[string]*Library{}
+	for _, lib := range l {
+		if lib.Runnable != 1 {
+			continue
+		}
+		old := best[lib.MachineName]
+		if old == nil || cmp.Or(
+			cmp.Compare(number(lib.MajorVersion), number(old.MajorVersion)),
+			cmp.Compare(number(lib.MinorVersion), number(old.MinorVersion))) > 0 {
+			best[lib.MachineName] = lib
+		}
+	}
+	found := Libraries{}
+	for _, lib := range best {
+		found[lib.String()] = lib
+	}
+	return found
 }
 
 // Order returns the given libraries and what they need, dependencies first.
@@ -137,13 +216,6 @@ func (l Libraries) EditorOrder(lib *Library) []*Library {
 	return l.Order(deps)
 }
 
-// ReadText returns a file as text, for example a translation. It returns
-// false if the file does not exist or is no valid JSON.
-func (p *Package) ReadText(name string) (string, bool) {
-	raw, err := p.readJSON(name)
-	return string(raw), err == nil
-}
-
 // Dependencies returns the libraries named in h5p.json.
 func (p *Package) Dependencies() ([]Dependency, error) {
 	var m struct {
@@ -161,18 +233,6 @@ func (p *Package) Metadata() map[string]json.RawMessage {
 	for _, name := range metadataFields {
 		if value, ok := all[name]; ok {
 			found[name] = value
-		}
-	}
-	return found
-}
-
-// Languages returns the languages a library is translated to.
-func (p *Package) Languages(lib *Library) []string {
-	found := []string{"en"}
-	for _, f := range p.archive.File {
-		dir, file := path.Split(f.Name)
-		if name, ok := strings.CutSuffix(file, ".json"); ok && dir == lib.Folder+"/language/" && name != "en" && !strings.HasPrefix(name, ".") {
-			found = append(found, name)
 		}
 	}
 	return found

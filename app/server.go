@@ -7,13 +7,16 @@ import (
 	"embed"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"io/fs"
 	"log"
+	"maps"
 	"mime"
 	"net/http"
 	"path"
 	"path/filepath"
+	"strings"
 	"sync"
 	"time"
 
@@ -33,42 +36,58 @@ type Server struct {
 	// path never comes from the page, because content types run their own
 	// scripts there.
 	AskFile func() (string, error)
+	// AskTarget lets the user pick where to save a new file. It returns "" when
+	// cancelled.
+	AskTarget func(name string) (string, error)
+	// MayDiscard asks before unsaved changes are lost.
+	MayDiscard func() bool
 
 	mu      sync.RWMutex
 	pkg     *h5p.Package
-	libs    h5p.Libraries
-	editing bool // the H5P editor is open and may hold changes
+	types   h5p.Libraries // come with the program
+	libs    h5p.Libraries // types and what is in the package, which wins
+	editing bool          // the H5P editor is open and may hold changes
 	mux     *http.ServeMux
+	frames  frames
 }
 
-// New creates a server. vendor contains the folders "core" and "editor".
-func New(vendor fs.FS) *Server {
+// New creates a server. vendor contains the folders "core" and "editor", types
+// is an archive with the libraries of the content types.
+func New(vendor fs.FS, types []byte) (*Server, error) {
+	archive, err := zip.NewReader(bytes.NewReader(types), int64(len(types)))
+	if err != nil {
+		return nil, fmt.Errorf("content types: %w", err)
+	}
 	s := &Server{mux: http.NewServeMux()}
+	if s.types, err = h5p.ReadLibraries(archive.File); err != nil {
+		return nil, fmt.Errorf("content types: %w", err)
+	}
 	ui, _ := fs.Sub(uiFiles, "ui")
 	s.mux.Handle("GET /", http.FileServerFS(ui))
-	s.mux.Handle("GET /h5p/core/", http.StripPrefix("/h5p/", http.FileServerFS(vendor)))
-	s.mux.Handle("GET /h5p/editor/", http.StripPrefix("/h5p/", http.FileServerFS(vendor)))
-	s.mux.HandleFunc("GET /h5p/libraries/{name...}", s.packageFile(""))
-	s.mux.HandleFunc("GET /h5p/content/1/{name...}", s.packageFile("content"))
 	// Wails answers this itself in the window. In a browser it is empty.
 	s.mux.HandleFunc("GET /wails/runtime.js", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/javascript")
 	})
-	s.mux.HandleFunc("GET /play", s.play)
-	s.mux.HandleFunc("GET /edit", s.edit)
-	s.mux.HandleFunc("GET /ajax/{action}", s.ajax)
-	s.mux.HandleFunc("POST /ajax/{action}", s.ajax)
 	s.mux.HandleFunc("GET /api/state", s.state)
+	s.mux.HandleFunc("GET /api/types", s.listTypes)
+	s.mux.HandleFunc("POST /api/new", s.create)
 	s.mux.HandleFunc("POST /api/open", s.open)
 	s.mux.HandleFunc("POST /api/edits", s.edits)
 	s.mux.HandleFunc("POST /api/content", s.content)
 	s.mux.HandleFunc("POST /api/save", s.save)
-	return s
+	s.frames.init(s, vendor)
+	return s, nil
 }
 
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("X-Content-Type-Options", "nosniff")
+	// Another website or a content type cannot send this header without a
+	// permission from us, which nobody gets. Only our own page can do that.
+	if strings.HasPrefix(r.URL.Path, "/api/") && r.Header.Get("X-OpenCourseAuthor") == "" {
+		fail(w, http.StatusForbidden, errors.New("not allowed"))
+		return
+	}
 	s.mux.ServeHTTP(w, r)
 }
 
@@ -78,11 +97,17 @@ func (s *Server) Open(file string) error {
 	if err != nil {
 		return err
 	}
-	libs, err := pkg.Libraries()
+	return s.use(pkg)
+}
+
+func (s *Server) use(pkg *h5p.Package) error {
+	own, err := pkg.Libraries()
 	if err != nil {
 		pkg.Close()
 		return err
 	}
+	libs := maps.Clone(s.types)
+	maps.Copy(libs, own)
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.pkg != nil {
@@ -117,7 +142,7 @@ func reply(w http.ResponseWriter, value any) {
 
 func (s *Server) writeState(w http.ResponseWriter) {
 	if s.pkg == nil {
-		reply(w, map[string]any{"open": false})
+		reply(w, map[string]any{"open": false, "frames": s.frames.base})
 		return
 	}
 	main := ""
@@ -126,12 +151,61 @@ func (s *Server) writeState(w http.ResponseWriter) {
 	}
 	reply(w, map[string]any{
 		"open":    true,
-		"file":    filepath.Base(s.pkg.Path()),
+		"frames":  s.frames.base,
+		"file":    fileName(s.pkg),
 		"title":   s.pkg.Manifest.Title,
 		"library": main,
 		"content": json.RawMessage(s.pkg.Content()),
 		"dirty":   s.pkg.Dirty(),
 	})
+}
+
+func fileName(pkg *h5p.Package) string {
+	if pkg.Path() != "" {
+		return filepath.Base(pkg.Path())
+	}
+	name := strings.Map(func(r rune) rune {
+		if r < ' ' || strings.ContainsRune(`/\:*?"<>|`, r) {
+			return -1
+		}
+		return r
+	}, pkg.Manifest.Title)
+	name = strings.Trim(name, " .")
+	if name == "" {
+		name = "exercise"
+	}
+	return name + ".h5p"
+}
+
+// listTypes returns the names of the content types that can be created.
+func (s *Server) listTypes(w http.ResponseWriter, r *http.Request) {
+	reply(w, s.types.Newest().Names())
+}
+
+func (s *Server) create(w http.ResponseWriter, r *http.Request) {
+	var body struct{ Library, Title, Language string }
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16)).Decode(&body); err != nil {
+		fail(w, http.StatusBadRequest, err)
+		return
+	}
+	lib := s.types[body.Library]
+	if lib == nil || lib.Runnable != 1 {
+		fail(w, http.StatusNotFound, errors.New("unknown content type"))
+		return
+	}
+	if s.MayDiscard != nil && !s.MayDiscard() {
+		s.state(w, r)
+		return
+	}
+	pkg, err := h5p.Create(body.Title, path.Base(body.Language), lib, s.types)
+	if err == nil {
+		err = s.use(pkg)
+	}
+	if err != nil {
+		fail(w, http.StatusUnprocessableEntity, err)
+		return
+	}
+	s.state(w, r)
 }
 
 func (s *Server) state(w http.ResponseWriter, r *http.Request) {
@@ -206,6 +280,9 @@ func (s *Server) content(w http.ResponseWriter, r *http.Request) {
 		if err := s.pkg.SetContent(c.Params.Params); err != nil {
 			return err
 		}
+		if err := s.pkg.AddLibraries(s.libs); err != nil {
+			return err
+		}
 		if len(c.Params.Metadata) > 0 {
 			if err := s.pkg.SetMetadata(c.Params.Metadata); err != nil {
 				return err
@@ -217,29 +294,73 @@ func (s *Server) content(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) save(w http.ResponseWriter, r *http.Request) {
-	change(s, w, r, func(struct{}) error { return s.pkg.Save(s.pkg.Path()) })
-}
-
-func (s *Server) packageFile(folder string) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		s.mu.RLock()
-		defer s.mu.RUnlock()
-		name := path.Join(folder, r.PathValue("name"))
-		var f *zip.File
-		if s.pkg != nil {
-			f = s.pkg.File(name)
-		}
-		if f == nil || f.FileInfo().IsDir() {
-			http.NotFound(w, r)
+	s.mu.RLock()
+	pkg, target, name := s.pkg, "", ""
+	if pkg != nil {
+		target, name = pkg.Path(), fileName(pkg)
+	}
+	s.mu.RUnlock()
+	if pkg != nil && target == "" {
+		if s.AskTarget == nil {
+			fail(w, http.StatusNotImplemented, errors.New("new files can only be saved in the window"))
 			return
 		}
-		if err := serveZipFile(w, r, f); err != nil {
-			fail(w, http.StatusInternalServerError, err)
+		var err error
+		if target, err = s.AskTarget(name); err != nil {
+			fail(w, http.StatusUnprocessableEntity, err)
+			return
+		}
+		if target == "" {
+			s.state(w, r)
+			return
+		}
+		if !strings.EqualFold(filepath.Ext(target), ".h5p") {
+			target += ".h5p"
 		}
 	}
+	change(s, w, r, func(struct{}) error {
+		if s.pkg != pkg {
+			return errors.New("another file was opened")
+		}
+		return pkg.Save(target)
+	})
 }
 
-func serveZipFile(w http.ResponseWriter, r *http.Request, f *zip.File) error {
+func (s *Server) libraryFile(w http.ResponseWriter, r *http.Request) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	folder, name := r.PathValue("folder"), r.PathValue("name")
+	for _, lib := range s.libs {
+		if lib.Folder == folder && lib.File(name) != nil {
+			serveZipFile(w, r, lib.File(name))
+			return
+		}
+	}
+	http.NotFound(w, r)
+}
+
+func (s *Server) contentFile(w http.ResponseWriter, r *http.Request) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	if s.pkg == nil {
+		http.NotFound(w, r)
+		return
+	}
+	name := path.Join("content", r.PathValue("name"))
+	if data, ok := s.pkg.Media(name); ok {
+		w.Header().Set("Content-Type", mime.TypeByExtension(path.Ext(name)))
+		http.ServeContent(w, r, "", time.Time{}, bytes.NewReader(data))
+		return
+	}
+	f := s.pkg.File(name)
+	if f == nil || f.FileInfo().IsDir() {
+		http.NotFound(w, r)
+		return
+	}
+	serveZipFile(w, r, f)
+}
+
+func serveZipFile(w http.ResponseWriter, r *http.Request, f *zip.File) {
 	kind := mime.TypeByExtension(path.Ext(f.Name))
 	if kind == "" {
 		kind = "application/octet-stream"
@@ -248,26 +369,30 @@ func serveZipFile(w http.ResponseWriter, r *http.Request, f *zip.File) error {
 	if f.Method == zip.Store {
 		raw, err := f.OpenRaw()
 		if err != nil {
-			return err
+			fail(w, http.StatusInternalServerError, err)
+			return
 		}
 		if seeker, ok := raw.(io.ReadSeeker); ok {
 			http.ServeContent(w, r, "", time.Time{}, seeker)
-			return nil
+			return
 		}
 	}
 	src, err := f.Open()
 	if err != nil {
-		return err
+		fail(w, http.StatusInternalServerError, err)
+		return
 	}
 	defer src.Close()
 	if f.UncompressedSize64 > maxBuffered {
-		_, err = io.Copy(w, src)
-		return err
+		if _, err = io.Copy(w, src); err != nil {
+			log.Print(err)
+		}
+		return
 	}
 	data, err := io.ReadAll(io.LimitReader(src, maxBuffered+1))
 	if err != nil {
-		return err
+		fail(w, http.StatusInternalServerError, err)
+		return
 	}
 	http.ServeContent(w, r, "", time.Time{}, bytes.NewReader(data))
-	return nil
 }

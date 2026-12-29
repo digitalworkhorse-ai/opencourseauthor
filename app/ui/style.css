@@ -83,6 +83,24 @@ textarea::placeholder { color: var(--soft); opacity: 1; }
 .question .locked { padding-top: 0; }
 .warn { padding-top: 12px; color: light-dark(#b3243a, #f08a98); }
 
+.tick input[type=radio] { border-radius: 50%; }
+.choice > :nth-child(2) { align-self: center; font-size: 16px; }
+.number { justify-self: center; padding-top: 11px; font-size: 16px; color: var(--soft); font-variant-numeric: tabular-nums; }
+.words { display: flex; align-items: start; gap: 12px; }
+.words textarea { flex: 1; min-width: 0; width: 0; }
+.mark { flex: none; margin: 6px 0; }
+.hint { margin-top: 12px; }
+
+.group h2 { margin: 30px 0 4px; font-size: 16px; font-weight: 650; }
+.types { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); column-gap: 28px; }
+.type { display: flex; flex-direction: column; align-items: flex-start; gap: 0; padding: 10px 0; border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; text-align: left; white-space: normal; }
+.type strong { display: block; font-size: 16px; font-weight: 600; }
+.type span { color: var(--soft); }
+.type:hover:not(:disabled) strong { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.chooser { max-width: 1040px; }
+.buttons { display: flex; gap: 10px; }
+.buttons button { min-height: 38px; padding: 0 16px; }
+
 .behaviour { margin-top: 36px; }
 .behaviour h2 { font-size: 16px; font-weight: 650; margin-bottom: 6px; }
 .setting { display: flex; align-items: center; justify-content: space-between; gap: 20px; max-width: 420px; min-height: 40px; }

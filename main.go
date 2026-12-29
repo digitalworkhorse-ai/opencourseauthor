@@ -23,7 +23,13 @@ func main() {
 	serve := flag.String("serve", "", "for development: serve on this local port instead of opening a window")
 	flag.Parse()
 
-	server := app.New(h5passets.Files)
+	server, err := app.New(h5passets.Files, h5passets.ContentTypes)
+	if err != nil {
+		log.Fatal(err)
+	}
+	if err := server.ServeFrames(); err != nil {
+		log.Fatal(err)
+	}
 	if flag.NArg() > 0 {
 		if err := server.Open(flag.Arg(0)); err != nil {
 			log.Fatal(err)

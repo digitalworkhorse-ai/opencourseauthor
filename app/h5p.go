@@ -29,7 +29,7 @@ func init() {
 	}
 }
 
-func prefix(base string, names string) []string {
+func prefix(base, names string) []string {
 	var out []string
 	for _, name := range strings.Fields(names) {
 		out = append(out, base+name)
@@ -38,19 +38,19 @@ func prefix(base string, names string) []string {
 }
 
 // Same order as in h5p.classes.php and h5peditor.class.php.
-var (
-	coreStyles = prefix("/h5p/core/styles/", `h5p-fonts.css h5p.css h5p-confirmation-dialog.css
-		h5p-core-button.css h5p-theme.css h5p-theme-variables.css h5p-tooltip.css h5p-table.css`)
-	coreScripts = prefix("/h5p/core/js/", `jquery.js h5p.js h5p-event-dispatcher.js h5p-x-api-event.js
-		h5p-x-api.js h5p-content-type.js h5p-confirmation-dialog.js h5p-action-bar.js request-queue.js h5p-tooltip.js`)
-	editorStyles = prefix("/h5p/editor/", `libs/cropper.css styles/css/h5p-hub-client.css
-		styles/css/fonts.css styles/css/application.css styles/css/libs/zebra_datepicker.min.css`)
-	editorScripts = append(prefix("/h5p/editor/scripts/h5peditor", `.js -semantic-structure.js
+const (
+	coreStyles = `h5p-fonts.css h5p.css h5p-confirmation-dialog.css
+		h5p-core-button.css h5p-theme.css h5p-theme-variables.css h5p-tooltip.css h5p-table.css`
+	coreScripts = `jquery.js h5p.js h5p-event-dispatcher.js h5p-x-api-event.js
+		h5p-x-api.js h5p-content-type.js h5p-confirmation-dialog.js h5p-action-bar.js request-queue.js h5p-tooltip.js`
+	editorStyles = `libs/cropper.css styles/css/h5p-hub-client.css
+		styles/css/fonts.css styles/css/application.css styles/css/libs/zebra_datepicker.min.css`
+	editorScripts = `.js -semantic-structure.js
 		-library-selector.js -fullscreen-bar.js -form.js -text.js -html.js -number.js -textarea.js
 		-file-uploader.js -file.js -image.js -image-popup.js -av.js -group.js -boolean.js -list.js
 		-list-editor.js -library.js -library-list-cache.js -select.js -selector-hub.js -selector-legacy.js
 		-dimensions.js -coordinates.js -none.js -metadata.js -metadata-author-widget.js
-		-metadata-changelog-widget.js -pre-save.js`), "/h5p/editor/ckeditor/ckeditor.js")
+		-metadata-changelog-widget.js -pre-save.js`
 )
 
 var pages = template.Must(template.New("").Parse(`
@@ -60,7 +60,7 @@ var pages = template.Must(template.New("").Parse(`
 {{range .Scripts}}<script src="{{.}}"></script>{{end}}</head>{{end}}
 {{define "play"}}{{template "head" .}}<body style="margin:20px;font-family:system-ui,sans-serif"><div class="h5p-content" data-content-id="1"></div></body></html>{{end}}
 {{define "edit"}}{{template "head" .}}<body style="margin:0"><div id="editor"></div>
-<script>window.initial = {{.Initial}};</script><script src="/h5p-editor.js"></script></body></html>{{end}}
+<script>window.initial = {{.Initial}};</script><script src="{{.Base}}/frame/h5p-editor.js"></script></body></html>{{end}}
 `))
 
 func (s *Server) mainLibrary() *h5p.Library {
@@ -76,15 +76,15 @@ func (s *Server) mainLibrary() *h5p.Library {
 	return nil
 }
 
-func urls(libs []*h5p.Library) (scripts, styles []string) {
+func (s *Server) urls(libs []*h5p.Library) (scripts, styles []string) {
 	scripts, styles = []string{}, []string{}
 	for _, lib := range libs {
 		js, css := lib.Assets()
 		for _, f := range js {
-			scripts = append(scripts, "/h5p/libraries/"+f)
+			scripts = append(scripts, s.frames.path+"/h5p/libraries/"+f)
 		}
 		for _, f := range css {
-			styles = append(styles, "/h5p/libraries/"+f)
+			styles = append(styles, s.frames.path+"/h5p/libraries/"+f)
 		}
 	}
 	return scripts, styles
@@ -96,8 +96,8 @@ func (s *Server) integration() map[string]any {
 		folders[strings.Replace(lib.String(), " ", "-", 1)] = lib.Folder
 	}
 	return map[string]any{
-		"url":                "/h5p",
-		"urlLibraries":       "/h5p/libraries",
+		"url":                s.frames.path + "/h5p",
+		"urlLibraries":       s.frames.path + "/h5p/libraries",
 		"libraryDirectories": folders,
 		"postUserStatistics": false,
 		"saveFreq":           false,
@@ -128,14 +128,14 @@ func (s *Server) play(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "the main content type is missing in this file", http.StatusUnprocessableEntity)
 		return
 	}
-	scripts, styles := urls(s.libs.Order(deps))
+	scripts, styles := s.urls(s.libs.Order(deps))
 	integration := s.integration()
-	integration["core"] = map[string]any{"scripts": coreScripts, "styles": coreStyles}
+	integration["core"] = map[string]any{"scripts": s.frames.coreScripts, "styles": s.frames.coreStyles}
 	integration["loadedJs"], integration["loadedCss"] = scripts, styles
 	integration["contents"] = map[string]any{"cid-1": map[string]any{
 		"library":         main.String(),
 		"jsonContent":     string(s.pkg.Content()),
-		"contentUrl":      "/h5p/content/1",
+		"contentUrl":      s.frames.path + "/h5p/content/1",
 		"url":             "urn:opencourseauthor:preview",
 		"metadata":        map[string]string{"title": s.pkg.Manifest.Title},
 		"displayOptions":  map[string]bool{"frame": false, "export": false, "embed": false, "copyright": false, "icon": false},
@@ -144,7 +144,7 @@ func (s *Server) play(w http.ResponseWriter, r *http.Request) {
 	}}
 	pages.ExecuteTemplate(w, "play", map[string]any{
 		"Lang": language(r), "Integration": integration,
-		"Styles": append(append([]string{}, coreStyles...), styles...), "Scripts": append(append([]string{}, coreScripts...), scripts...),
+		"Styles": append(append([]string{}, s.frames.coreStyles...), styles...), "Scripts": append(append([]string{}, s.frames.coreScripts...), scripts...),
 	})
 }
 
@@ -162,17 +162,17 @@ func (s *Server) edit(w http.ResponseWriter, r *http.Request) {
 	}
 	s.editing = true
 	lang := language(r)
-	translation := "/h5p/editor/language/" + lang + ".js"
+	translation := s.frames.path + "/h5p/editor/language/" + lang + ".js"
 	integration := s.integration()
 	integration["hubIsEnabled"] = false
 	integration["editor"] = map[string]any{
-		"filesPath": "/h5p/content/1", "fileIcon": map[string]any{"path": "/h5p/editor/images/binary-file.png", "width": 50, "height": 50},
-		"ajaxPath": "/ajax/", "libraryUrl": "/h5p/editor/", "language": lang, "nodeVersionId": 1,
+		"filesPath": s.frames.path + "/h5p/content/1", "fileIcon": map[string]any{"path": s.frames.path + "/h5p/editor/images/binary-file.png", "width": 50, "height": 50},
+		"ajaxPath": s.frames.path + "/ajax/", "libraryUrl": s.frames.path + "/h5p/editor/", "language": lang, "nodeVersionId": 1,
 		"copyrightSemantics": semantics.Copyright, "metadataSemantics": semantics.Metadata,
 		"apiVersion": map[string]int{"majorVersion": 1, "minorVersion": 29},
 		"assets": map[string]any{
-			"css": append(append([]string{}, coreStyles...), editorStyles...),
-			"js":  append(append(append([]string{}, coreScripts...), editorScripts...), translation),
+			"css": append(append([]string{}, s.frames.coreStyles...), s.frames.editorStyles...),
+			"js":  append(append(append([]string{}, s.frames.coreScripts...), s.frames.editorScripts...), translation),
 		},
 	}
 	params, err := json.Marshal(map[string]any{"params": json.RawMessage(s.pkg.Content()), "metadata": s.pkg.Metadata()})
@@ -181,14 +181,18 @@ func (s *Server) edit(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	pages.ExecuteTemplate(w, "edit", map[string]any{
-		"Lang": lang, "Integration": integration, "Styles": coreStyles,
-		"Scripts": append(append([]string{}, coreScripts...), "/h5p/editor/scripts/h5peditor-editor.js", "/h5p/editor/scripts/h5peditor-init.js", translation),
+		"Lang": lang, "Base": s.frames.path, "Integration": integration, "Styles": s.frames.coreStyles,
+		"Scripts": append(append([]string{}, s.frames.coreScripts...), s.frames.path+"/h5p/editor/scripts/h5peditor-editor.js", s.frames.path+"/h5p/editor/scripts/h5peditor-init.js", translation),
 		"Initial": map[string]string{"library": main.String(), "params": string(params)},
 	})
 }
 
 // ajax answers the requests of the H5P editor.
 func (s *Server) ajax(w http.ResponseWriter, r *http.Request) {
+	if r.PathValue("action") == "files" && r.Method == http.MethodPost {
+		s.upload(w, r)
+		return
+	}
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 	if s.pkg == nil {
@@ -232,7 +236,7 @@ func (s *Server) ajax(w http.ResponseWriter, r *http.Request) {
 		found := map[string]string{}
 		for _, name := range r.Form["libraries[]"] {
 			if lib := s.libs[name]; lib != nil {
-				if text, ok := s.pkg.ReadText(path.Join(lib.Folder, "language", path.Base(q.Get("language"))+".json")); ok {
+				if text, ok := lib.ReadText("language/" + path.Base(q.Get("language")) + ".json"); ok {
 					found[name] = text
 				}
 			}
@@ -248,19 +252,19 @@ func (s *Server) libraryData(lib *h5p.Library, lang, defaultLang string) map[str
 		if lang == "" {
 			return nil
 		}
-		if text, ok := s.pkg.ReadText(path.Join(lib.Folder, "language", path.Base(lang)+".json")); ok {
+		if text, ok := lib.ReadText("language/" + path.Base(lang) + ".json"); ok {
 			return text
 		}
 		return nil
 	}
-	fields, ok := s.pkg.ReadText(path.Join(lib.Folder, "semantics.json"))
+	fields, ok := lib.ReadText("semantics.json")
 	if !ok {
 		fields = "[]"
 	}
 	needed := s.libs.EditorOrder(lib)
-	scripts, styles := urls(needed)
-	if presave := path.Join(lib.Folder, "presave.js"); s.pkg.File(presave) != nil {
-		scripts = append(scripts, "/h5p/libraries/"+presave)
+	scripts, styles := s.urls(needed)
+	if lib.File("presave.js") != nil {
+		scripts = append(scripts, s.frames.path+"/h5p/libraries/"+lib.Folder+"/presave.js")
 	}
 	translations := map[string]json.RawMessage{}
 	for _, dep := range needed {
@@ -277,6 +281,6 @@ func (s *Server) libraryData(lib *h5p.Library, lang, defaultLang string) map[str
 		"version":   map[string]any{"major": lib.MajorVersion, "minor": lib.MinorVersion},
 		"semantics": json.RawMessage(fields), "upgradesScript": nil,
 		"language": translation(lib, lang), "defaultLanguage": translation(lib, defaultLang),
-		"languages": s.pkg.Languages(lib), "javascript": scripts, "css": styles, "translations": translations,
+		"languages": lib.Languages(), "javascript": scripts, "css": styles, "translations": translations,
 	}
 }

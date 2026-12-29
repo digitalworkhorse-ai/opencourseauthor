@@ -6,3 +6,4 @@ dist/
 !.env.example
 /third_party/h5p/core/
 /third_party/h5p/editor/
+/third_party/h5p/content-types.zip*
