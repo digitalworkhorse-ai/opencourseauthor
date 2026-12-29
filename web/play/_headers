@@ -1,0 +1,9 @@
+/bridge.html
+  Content-Security-Policy: default-src 'self'; frame-ancestors @EDITOR@
+
+/*
+  X-Content-Type-Options: nosniff
+  X-Robots-Tag: noindex
+
+/sw.js
+  Cache-Control: no-cache

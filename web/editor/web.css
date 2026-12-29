@@ -1,0 +1,9 @@
+/* Only for the editor in a browser. */
+#loading { position: fixed; inset: 0; z-index: 9; display: grid; align-content: center; justify-items: start; gap: 6px; padding: 0 max(32px, 50vw - 240px); background: var(--sheet); color: var(--ink); }
+#loading[hidden] { display: none; }
+#loading h1 { margin: 0; font-size: 22px; }
+#loading p { margin: 0 0 14px; color: var(--soft); }
+#loading progress { width: 100%; height: 8px; accent-color: var(--tick); }
+.weblinks { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 13px; }
+.weblinks a { color: var(--soft); }
+.weblinks a:hover { color: var(--ink); }

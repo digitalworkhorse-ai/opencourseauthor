@@ -15,6 +15,22 @@
   H5PEditor.baseUrl = '';
   H5PEditor.contentId = settings.nodeVersionId;
 
+  // In the browser a service worker answers all requests, but not those of an
+  // empty frame. So the frame of the editor first loads a page of ours.
+  if (navigator.serviceWorker?.controller) {
+    document.createElement = function (tag, ...rest) {
+      const node = Document.prototype.createElement.call(document, tag, ...rest);
+      if (tag.toLowerCase() === 'iframe') {
+        delete document.createElement;
+        node.src = settings.libraryUrl.replace('/h5p/editor/', '/frame/empty.html');
+        // The editor waits as long as there is no document.
+        Object.defineProperty(node, 'contentDocument', { value: null, configurable: true });
+        node.addEventListener('load', () => { delete node.contentDocument; }, { once: true });
+      }
+      return node;
+    };
+  }
+
   const editor = new H5PEditor.Editor(window.initial.library, window.initial.params, document.getElementById('editor'));
   const collect = () => new Promise((resolve, reject) => {
     if (!editor.selector || !editor.selector.form) {

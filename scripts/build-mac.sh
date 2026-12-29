@@ -58,6 +58,12 @@ unzip -q "$zip" -d dist/check
 codesign --verify --strict dist/check/OpenCourseAuthor.app
 rm -rf dist/check dist/dmg && mkdir dist/dmg
 cp -R "$APP" dist/dmg/ && ln -s /Applications dist/dmg/Applications
-hdiutil create -quiet -volname OpenCourseAuthor -srcfolder dist/dmg -format UDZO "dist/OpenCourseAuthor-$VERSION-mac.dmg"
+# On the computers of GitHub this often fails at first with "Resource busy".
+try=1
+until hdiutil create -ov -volname OpenCourseAuthor -srcfolder dist/dmg -format UDZO "dist/OpenCourseAuthor-$VERSION-mac.dmg"; do
+	[ $try -lt 6 ] || exit 1
+	try=$((try + 1))
+	sleep 10
+done
 rm -rf dist/dmg dist/build
 ls -lh dist

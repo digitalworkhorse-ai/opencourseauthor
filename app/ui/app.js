@@ -218,7 +218,7 @@ function settings(content, keys) {
       box.addEventListener('change', () => change(key, box.checked));
       return el('label', { className: 'setting' }, t[key], box);
     }),
-    el('div', { className: 'links' }, aiButton(), button({ className: 'all', textContent: t.all }, () => setMode('full')))));
+    el('div', { className: 'links' }, ...(window.webFooter ? [] : [aiButton()]), button({ className: 'all', textContent: t.all }, () => setMode('full')))));
 }
 
 const heading = (text) => el('div', { className: 'line heads' }, el('span'), el('span', { textContent: text }));

@@ -477,3 +477,8 @@ func AssetEndings(kind string) string {
 	slices.Sort(out)
 	return strings.Join(out, ";")
 }
+
+// PickerEndings is AssetEndings as browsers want it, for example ".png,.jpg".
+func PickerEndings(kind string) string {
+	return strings.NewReplacer("*", "", ";", ",").Replace(AssetEndings(kind))
+}

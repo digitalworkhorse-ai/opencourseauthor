@@ -47,7 +47,9 @@ function startPage() {
     ...setup.languages.map(({ code, name }) => el('option', { value: code, textContent: name, selected: code === (setup.chosen || lang) })));
   choice.addEventListener('change', () => setLanguage(choice.value));
   choice.setAttribute('aria-label', t.appLanguage);
-  page.append(el('div', { className: 'line foot' }, el('span'), el('div', {}, choice)));
+  const web = window.webFooter?.(lang); // only in the browser
+  if (web) page.querySelector('.offline').textContent += ' ' + web.note;
+  page.append(el('div', { className: 'line foot' }, el('span'), el('div', web ? { className: 'weblinks' } : {}, choice, ...(web?.links || []))));
   page.classList.add('chooser', 'first');
   return page;
 }

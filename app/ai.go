@@ -1,3 +1,8 @@
+//go:build !js
+
+// The AI services do not accept requests from other websites, so the editor in
+// a browser works without them.
+
 package app
 
 import (

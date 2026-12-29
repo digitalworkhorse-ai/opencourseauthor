@@ -59,3 +59,10 @@ func (s *Server) ServeFrames() error {
 	})))
 	return nil
 }
+
+// FramesAt is for the editor in a browser, see web. The handler answers requests
+// for the preview, which another part of the page passes on from origin.
+func (s *Server) FramesAt(origin string) (path string, handler http.Handler) {
+	s.frames.base = origin + s.frames.path
+	return s.frames.path, http.StripPrefix(s.frames.path, s.frames.mux)
+}
