@@ -42,11 +42,13 @@ function startPage() {
   const page = message(t.startTitle, t.start, [[t.startNew, newFile], [t.startOpen, openFile], [t.tour.show, () => startTour()]]);
   page.append(typeGroup(t.examples.title, easyTypes.map((name) => typeButton(name, () => openExample(name), t.examples[name].title, texts.types[name][0]))),
     el('div', { className: 'line' }, el('span'), el('p', { className: 'note offline', textContent: t.offline })));
-  const choice = el('select', {}, el('option', { value: '', textContent: t.system }),
-    ...setup.languages.map(({ code, name }) => el('option', { value: code, textContent: name, selected: code === setup.chosen })));
+  // Quiet, because people need it once at most. It is also in the menu.
+  const choice = el('select', { className: 'quiet', title: t.appLanguage }, el('option', { value: '', textContent: t.system }),
+    ...setup.languages.map(({ code, name }) => el('option', { value: code, textContent: name, selected: code === (setup.chosen || lang) })));
   choice.addEventListener('change', () => setLanguage(choice.value));
-  page.append(el('div', { className: 'line' }, el('span'), el('label', { className: 'setting program' }, t.appLanguage, choice)));
-  page.classList.add('chooser');
+  choice.setAttribute('aria-label', t.appLanguage);
+  page.append(el('div', { className: 'line foot' }, el('span'), el('div', {}, choice)));
+  page.classList.add('chooser', 'first');
   return page;
 }
 
