@@ -28,11 +28,6 @@
     "markHint": "Selecciona una palabra que haya que encontrar y pulsa «Marcar como correcta». Queda entre asteriscos.",
     "noWords": "Todavía no hay ninguna palabra entre asteriscos.",
     "caseSensitive": "Distinguir mayúsculas y minúsculas",
-    "facts": [
-      "Primero pocos campos, el editor H5P a un clic",
-      "Lo que no cambias se queda como está",
-      "Tus archivos se quedan en tu ordenador"
-    ],
     "question": "Pregunta",
     "answers": "Respuestas",
     "answer": "Respuesta",
@@ -57,7 +52,154 @@
     "phone": "Ancho de móvil",
     "exerciseLanguage": "Idioma del ejercicio",
     "appLanguage": "Idioma del programa",
-    "system": "Como en este ordenador"
+    "system": "Como en este ordenador",
+    "allTypes": "Mostrar los {count} tipos",
+    "offline": "Aquí todo funciona sin internet. Tus archivos se quedan en tu ordenador.",
+    "video": {
+      "title": "Título del vídeo",
+      "choose": "Elegir un vídeo",
+      "chooseHint": "MP4 o WebM. El vídeo pasa a formar parte del ejercicio y también funciona sin internet.",
+      "link": "Enlace de YouTube o Vimeo",
+      "linkHint": "Con un enlace, hace falta internet para aprender.",
+      "useLink": "Usar el enlace",
+      "badLink": "Esto no es un enlace a un vídeo.",
+      "replace": "Otro vídeo",
+      "points": "En el vídeo",
+      "insert": "Insertar algo",
+      "insertHint": "Reproduce el vídeo en la vista previa. Páralo donde deba pasar algo y elige:",
+      "at": "Momento del vídeo",
+      "badTime": "Escribe el momento así: 1:05",
+      "note": "Nota",
+      "noteText": "Texto de la nota",
+      "show": "Ver en el vídeo",
+      "remove": "Quitar del vídeo",
+      "back": "Volver al vídeo",
+      "untitled": "Todavía sin texto",
+      "must": "El vídeo solo sigue si todo es correcto"
+    },
+    "tour": {
+      "show": "Enséñame cómo se hace",
+      "title": "Te damos la bienvenida",
+      "text": "En un minuto creas tu primer ejercicio. Escribes a la izquierda y a la derecha ves enseguida lo que verán quienes aprenden.",
+      "go": "Vamos",
+      "skip": "Saltar",
+      "next": "Siguiente",
+      "stop": "Terminar la introducción",
+      "done": "Listo",
+      "exercise": "Mi primer ejercicio",
+      "question": [
+        "Escribe una pregunta",
+        "Por ejemplo: ¿De qué color es un plátano? Después pulsa Intro."
+      ],
+      "answers": [
+        "Escribe dos respuestas",
+        "Una correcta y una falsa. Con Intro pasas a la siguiente."
+      ],
+      "tick": [
+        "Marca la correcta",
+        "La marca va a la izquierda, en el margen."
+      ],
+      "preview": [
+        "Esto es lo que se ve al aprender",
+        "Prueba tu ejercicio aquí mismo."
+      ],
+      "save": [
+        "Guardar y listo",
+        "Puedes subir el archivo a Moodle y a muchas otras plataformas."
+      ]
+    },
+    "examples": {
+      "title": "Ejemplos para probar",
+      "InteractiveVideo": {
+        "title": "El ciclo del agua",
+        "points": [
+          {
+            "kind": "MultiChoice",
+            "at": 7,
+            "question": "¿Qué hace el sol con el agua del mar?",
+            "answers": [
+              {
+                "text": "Se evapora y sube.",
+                "correct": true
+              },
+              {
+                "text": "Se congela.",
+                "correct": false
+              },
+              {
+                "text": "Se vuelve más salada y baja.",
+                "correct": false
+              }
+            ]
+          },
+          {
+            "kind": "TrueFalse",
+            "at": 12,
+            "question": "Las nubes están hechas de gotas de agua diminutas.",
+            "correct": true
+          },
+          {
+            "kind": "Blanks",
+            "at": 22,
+            "question": "Completa la frase.",
+            "sentences": [
+              "La lluvia vuelve por el río al *mar*."
+            ]
+          }
+        ]
+      },
+      "MultiChoice": {
+        "title": "Mamíferos",
+        "question": "¿Qué animales son mamíferos?",
+        "answers": [
+          {
+            "text": "La ballena",
+            "correct": true
+          },
+          {
+            "text": "El tiburón",
+            "correct": false
+          },
+          {
+            "text": "El murciélago",
+            "correct": true
+          },
+          {
+            "text": "El pingüino",
+            "correct": false
+          }
+        ]
+      },
+      "TrueFalse": {
+        "title": "La Tierra",
+        "question": "La Tierra gira sobre sí misma una vez al día.",
+        "correct": true
+      },
+      "Blanks": {
+        "title": "De la flor a la miel",
+        "question": "Completa las palabras que faltan.",
+        "sentences": [
+          "Las abejas recogen *néctar* de las flores.",
+          "En la colmena lo convierten en *miel*."
+        ]
+      },
+      "DragText": {
+        "title": "Ciudades de Europa",
+        "question": "Arrastra las ciudades a su lugar.",
+        "sentences": [
+          "La torre Eiffel está en *París*.",
+          "El Coliseo está en *Roma*.",
+          "El Big Ben está en *Londres*."
+        ]
+      },
+      "MarkTheWords": {
+        "title": "Encontrar la fruta",
+        "question": "Marca todas las frutas.",
+        "sentences": [
+          "En el mercado hay *manzanas*, patatas, *peras*, cebollas y *cerezas*."
+        ]
+      }
+    }
   },
   "groups": {
     "simple": "Con el editor sencillo",
@@ -68,44 +210,158 @@
     "show": "Mostrar algo"
   },
   "types": {
-    "MultiChoice": ["Opción múltiple", "Una pregunta, una o varias respuestas correctas"],
-    "TrueFalse": ["Verdadero o falso", "Decidir si una afirmación es cierta"],
-    "Blanks": ["Rellenar huecos", "Escribir las palabras que faltan"],
-    "DragText": ["Arrastrar palabras", "Arrastrar palabras a los huecos de un texto"],
-    "MarkTheWords": ["Marcar palabras", "Encontrar las palabras correctas en un texto"],
-    "QuestionSet": ["Cuestionario", "Varias preguntas de distinto tipo seguidas"],
-    "SingleChoiceSet": ["Preguntas rápidas", "Preguntas cortas con una sola respuesta correcta"],
-    "Summary": ["Resumen", "Elegir las afirmaciones correctas"],
-    "Essay": ["Texto libre", "Escribir una respuesta y recibir comentarios sobre palabras clave"],
-    "SortParagraphs": ["Ordenar párrafos", "Poner párrafos en el orden correcto"],
-    "Dictation": ["Dictado", "Escuchar frases y escribirlas"],
-    "ArithmeticQuiz": ["Cálculo", "Calcular contra el reloj"],
-    "GuessTheAnswer": ["Adivinar la respuesta", "Mirar una imagen, adivinar, descubrir"],
-    "DragQuestion": ["Arrastrar y soltar", "Llevar textos e imágenes al lugar correcto"],
-    "ImageHotspots": ["Imagen con puntos de información", "Puntos en la imagen que abren textos o vídeos"],
-    "ImageHotspotQuestion": ["Encontrar el lugar", "Hacer clic en el lugar correcto de una imagen"],
-    "ImagePair": ["Emparejar imágenes", "Unir las imágenes que van juntas"],
-    "ImageSequencing": ["Ordenar imágenes", "Poner imágenes en el orden correcto"],
-    "ImageSlider": ["Galería de imágenes", "Pasar varias imágenes"],
-    "ImageJuxtaposition": ["Antes y después", "Comparar dos imágenes con un control deslizante"],
-    "Agamotto": ["Imagen cambiante", "Fundir una serie de imágenes con un control deslizante"],
-    "Collage": ["Collage", "Colocar varias imágenes"],
-    "Dialogcards": ["Tarjetas para girar", "Por ejemplo, para vocabulario"],
-    "Flashcards": ["Tarjetas de estudio", "Imagen y pregunta, escribir la respuesta"],
-    "MemoryGame": ["Juego de memoria", "Encontrar parejas de imágenes"],
-    "Crossword": ["Crucigrama", "Se crea con tus palabras y pistas"],
-    "FindTheWords": ["Sopa de letras", "Encontrar palabras escondidas en una cuadrícula"],
-    "GameMap": ["Mapa de juego", "Ejercicios como estaciones en un mapa"],
-    "InteractiveVideo": ["Vídeo interactivo", "Preguntas y notas en momentos de un vídeo"],
-    "CoursePresentation": ["Presentación", "Diapositivas con ejercicios"],
-    "InteractiveBook": ["Libro interactivo", "Varios capítulos con textos, vídeos y ejercicios"],
-    "Column": ["Página", "Textos, medios y ejercicios uno debajo de otro"],
-    "BranchingScenario": ["Escenario con decisiones", "Cada decisión lleva por otro camino"],
-    "DocumentationTool": ["Herramienta de documentación", "Formulario guiado para objetivos y reflexión"],
-    "Accordion": ["Acordeón", "Textos para desplegar"],
-    "Timeline": ["Línea de tiempo", "Acontecimientos en orden temporal"],
-    "Chart": ["Gráfico", "Barras o sectores con tus números"],
-    "Audio": ["Audio", "Reproducir una grabación"]
+    "MultiChoice": [
+      "Opción múltiple",
+      "Una pregunta, una o varias respuestas correctas"
+    ],
+    "TrueFalse": [
+      "Verdadero o falso",
+      "Decidir si una afirmación es cierta"
+    ],
+    "Blanks": [
+      "Rellenar huecos",
+      "Escribir las palabras que faltan"
+    ],
+    "DragText": [
+      "Arrastrar palabras",
+      "Arrastrar palabras a los huecos de un texto"
+    ],
+    "MarkTheWords": [
+      "Marcar palabras",
+      "Encontrar las palabras correctas en un texto"
+    ],
+    "QuestionSet": [
+      "Cuestionario",
+      "Varias preguntas de distinto tipo seguidas"
+    ],
+    "SingleChoiceSet": [
+      "Preguntas rápidas",
+      "Preguntas cortas con una sola respuesta correcta"
+    ],
+    "Summary": [
+      "Resumen",
+      "Elegir las afirmaciones correctas"
+    ],
+    "Essay": [
+      "Texto libre",
+      "Escribir una respuesta y recibir comentarios sobre palabras clave"
+    ],
+    "SortParagraphs": [
+      "Ordenar párrafos",
+      "Poner párrafos en el orden correcto"
+    ],
+    "Dictation": [
+      "Dictado",
+      "Escuchar frases y escribirlas"
+    ],
+    "ArithmeticQuiz": [
+      "Cálculo",
+      "Calcular contra el reloj"
+    ],
+    "GuessTheAnswer": [
+      "Adivinar la respuesta",
+      "Mirar una imagen, adivinar, descubrir"
+    ],
+    "DragQuestion": [
+      "Arrastrar y soltar",
+      "Llevar textos e imágenes al lugar correcto"
+    ],
+    "ImageHotspots": [
+      "Imagen con puntos de información",
+      "Puntos en la imagen que abren textos o vídeos"
+    ],
+    "ImageHotspotQuestion": [
+      "Encontrar el lugar",
+      "Hacer clic en el lugar correcto de una imagen"
+    ],
+    "ImagePair": [
+      "Emparejar imágenes",
+      "Unir las imágenes que van juntas"
+    ],
+    "ImageSequencing": [
+      "Ordenar imágenes",
+      "Poner imágenes en el orden correcto"
+    ],
+    "ImageSlider": [
+      "Galería de imágenes",
+      "Pasar varias imágenes"
+    ],
+    "ImageJuxtaposition": [
+      "Antes y después",
+      "Comparar dos imágenes con un control deslizante"
+    ],
+    "Agamotto": [
+      "Imagen cambiante",
+      "Fundir una serie de imágenes con un control deslizante"
+    ],
+    "Collage": [
+      "Collage",
+      "Colocar varias imágenes"
+    ],
+    "Dialogcards": [
+      "Tarjetas para girar",
+      "Por ejemplo, para vocabulario"
+    ],
+    "Flashcards": [
+      "Tarjetas de estudio",
+      "Imagen y pregunta, escribir la respuesta"
+    ],
+    "MemoryGame": [
+      "Juego de memoria",
+      "Encontrar parejas de imágenes"
+    ],
+    "Crossword": [
+      "Crucigrama",
+      "Se crea con tus palabras y pistas"
+    ],
+    "FindTheWords": [
+      "Sopa de letras",
+      "Encontrar palabras escondidas en una cuadrícula"
+    ],
+    "GameMap": [
+      "Mapa de juego",
+      "Ejercicios como estaciones en un mapa"
+    ],
+    "InteractiveVideo": [
+      "Vídeo interactivo",
+      "Preguntas y notas en momentos de un vídeo"
+    ],
+    "CoursePresentation": [
+      "Presentación",
+      "Diapositivas con ejercicios"
+    ],
+    "InteractiveBook": [
+      "Libro interactivo",
+      "Varios capítulos con textos, vídeos y ejercicios"
+    ],
+    "Column": [
+      "Página",
+      "Textos, medios y ejercicios uno debajo de otro"
+    ],
+    "BranchingScenario": [
+      "Escenario con decisiones",
+      "Cada decisión lleva por otro camino"
+    ],
+    "DocumentationTool": [
+      "Herramienta de documentación",
+      "Formulario guiado para objetivos y reflexión"
+    ],
+    "Accordion": [
+      "Acordeón",
+      "Textos para desplegar"
+    ],
+    "Timeline": [
+      "Línea de tiempo",
+      "Acontecimientos en orden temporal"
+    ],
+    "Chart": [
+      "Gráfico",
+      "Barras o sectores con tus números"
+    ],
+    "Audio": [
+      "Audio",
+      "Reproducir una grabación"
+    ]
   },
   "menu": {
     "file": "Archivo",
@@ -113,7 +369,9 @@
     "new": "Nuevo",
     "open": "Abrir…",
     "save": "Guardar",
-    "updates": "Buscar actualizaciones…"
+    "updates": "Buscar actualizaciones…",
+    "help": "Ayuda",
+    "tour": "Introducción"
   },
   "dialogs": {
     "unsaved": "Cambios sin guardar",

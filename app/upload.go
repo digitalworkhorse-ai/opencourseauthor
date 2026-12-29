@@ -59,26 +59,33 @@ func (s *Server) upload(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusBadRequest, err)
 		return
 	}
+	result, err := s.addMedia(field.Type, ending, data)
+	if err != nil {
+		fail(w, http.StatusUnprocessableEntity, err)
+		return
+	}
+	reply(w, result)
+}
+
+// addMedia adds a file to the exercise and describes it like H5P does.
+func (s *Server) addMedia(kind, ending string, data []byte) (map[string]any, error) {
 	result := map[string]any{"mime": mime.TypeByExtension(ending)}
-	if field.Type == "image" {
+	if kind == "image" {
 		size, _, err := image.DecodeConfig(bytes.NewReader(data))
 		if err != nil {
-			fail(w, http.StatusUnsupportedMediaType, errors.New("this is not a valid picture"))
-			return
+			return nil, errors.New("this is not a valid picture")
 		}
 		result["width"], result["height"] = size.Width, size.Height
 	}
-	name := field.Type + "s/" + field.Type + "-" + strings.ToLower(rand.Text()[:12]) + ending
+	name := kind + "s/" + kind + "-" + strings.ToLower(rand.Text()[:12]) + ending
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.pkg == nil {
-		fail(w, http.StatusConflict, errNoPackage)
-		return
+		return nil, errNoPackage
 	}
 	if err := s.pkg.AddMedia(name, data); err != nil {
-		fail(w, http.StatusConflict, err)
-		return
+		return nil, err
 	}
 	result["path"] = name
-	reply(w, result)
+	return result, nil
 }

@@ -8,8 +8,10 @@ A free desktop authoring tool for interactive learning content.
 
 - Create 38 kinds of exercises from scratch, without internet, or open an `.h5p` file
 - See the exercise as learners do while you work
-- Simple editors with few fields for Multiple Choice, True or False, Fill in the Blanks, Drag the Words and Mark the Words
-- Everything else in the H5P editor, for example Interactive Video and presentations, with your own pictures, audio and video
+- Simple editors with few fields for Interactive Video, Multiple Choice, True or False, Fill in the Blanks, Drag the Words and Mark the Words
+- A one-minute introduction and examples to try out
+- Everything works offline. Only video links and AI drafts need internet
+- Everything else in the H5P editor, for example presentations, with your own pictures, audio and video
 - Switch to the original H5P editor and back without losing changes
 - Save safely: everything you did not change stays as it was
 - The program speaks English, French, German, Italian and Spanish. The exercise has a language of its own, which you can change later

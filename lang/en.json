@@ -28,11 +28,6 @@
     "markHint": "Select a word that learners should find, then “Mark as correct”. It gets a star on both sides.",
     "noWords": "There is no word with stars yet.",
     "caseSensitive": "Upper and lower case must match",
-    "facts": [
-      "A few fields first, the H5P editor one click away",
-      "What you do not change stays as it is",
-      "Your files stay on your computer"
-    ],
     "question": "Question",
     "answers": "Answers",
     "answer": "Answer",
@@ -57,7 +52,154 @@
     "phone": "Phone width",
     "exerciseLanguage": "Language of the exercise",
     "appLanguage": "Language of the program",
-    "system": "As on this computer"
+    "system": "As on this computer",
+    "allTypes": "Show all {count} types",
+    "offline": "Everything here works without internet. Your files stay on your computer.",
+    "video": {
+      "title": "Title of the video",
+      "choose": "Choose a video",
+      "chooseHint": "MP4 or WebM. The video becomes part of the exercise and also plays without internet.",
+      "link": "YouTube or Vimeo link",
+      "linkHint": "With a link, learners need internet.",
+      "useLink": "Use link",
+      "badLink": "This is not a link to a video.",
+      "replace": "Another video",
+      "points": "In the video",
+      "insert": "Insert something",
+      "insertHint": "Play the video in the preview. Pause it where something should happen, then choose:",
+      "at": "Point in the video",
+      "badTime": "Write the point like this: 1:05",
+      "note": "Note",
+      "noteText": "Text of the note",
+      "show": "Watch in the video",
+      "remove": "Remove from the video",
+      "back": "Back to the video",
+      "untitled": "No text yet",
+      "must": "Video only goes on when everything is correct"
+    },
+    "tour": {
+      "show": "Show me how it works",
+      "title": "Welcome",
+      "text": "In one minute you will build your first exercise. You write on the left, and on the right you see at once what learners see.",
+      "go": "Let’s go",
+      "skip": "Skip",
+      "next": "Next",
+      "stop": "End introduction",
+      "done": "Done",
+      "exercise": "My first exercise",
+      "question": [
+        "Write a question",
+        "For example: What colour is a banana? Then press Enter."
+      ],
+      "answers": [
+        "Write two answers",
+        "One right and one wrong. Enter takes you to the next one."
+      ],
+      "tick": [
+        "Tick the right one",
+        "The tick goes into the margin on the left."
+      ],
+      "preview": [
+        "This is what learners see",
+        "Try out your exercise right here."
+      ],
+      "save": [
+        "Save, done",
+        "You can upload the file to Moodle and many other learning platforms."
+      ]
+    },
+    "examples": {
+      "title": "Examples to try out",
+      "InteractiveVideo": {
+        "title": "The water cycle",
+        "points": [
+          {
+            "kind": "MultiChoice",
+            "at": 7,
+            "question": "What does the sun do to the sea water?",
+            "answers": [
+              {
+                "text": "It evaporates and rises.",
+                "correct": true
+              },
+              {
+                "text": "It freezes to ice.",
+                "correct": false
+              },
+              {
+                "text": "It gets saltier and sinks.",
+                "correct": false
+              }
+            ]
+          },
+          {
+            "kind": "TrueFalse",
+            "at": 12,
+            "question": "Clouds are made of tiny drops of water.",
+            "correct": true
+          },
+          {
+            "kind": "Blanks",
+            "at": 22,
+            "question": "Complete the sentence.",
+            "sentences": [
+              "The rain flows down the river, back into the *sea*."
+            ]
+          }
+        ]
+      },
+      "MultiChoice": {
+        "title": "Mammals",
+        "question": "Which animals are mammals?",
+        "answers": [
+          {
+            "text": "Whale",
+            "correct": true
+          },
+          {
+            "text": "Shark",
+            "correct": false
+          },
+          {
+            "text": "Bat",
+            "correct": true
+          },
+          {
+            "text": "Penguin",
+            "correct": false
+          }
+        ]
+      },
+      "TrueFalse": {
+        "title": "The Earth",
+        "question": "The Earth turns around itself once a day.",
+        "correct": true
+      },
+      "Blanks": {
+        "title": "From blossom to honey",
+        "question": "Fill in the missing words.",
+        "sentences": [
+          "Bees collect *nectar* from flowers.",
+          "In the hive they turn it into *honey*."
+        ]
+      },
+      "DragText": {
+        "title": "Cities in Europe",
+        "question": "Drag the cities to the right place.",
+        "sentences": [
+          "The Eiffel Tower is in *Paris*.",
+          "The Colosseum is in *Rome*.",
+          "Big Ben is in *London*."
+        ]
+      },
+      "MarkTheWords": {
+        "title": "Find the fruit",
+        "question": "Mark all kinds of fruit.",
+        "sentences": [
+          "The market sells *apples*, potatoes, *pears*, onions and *cherries*."
+        ]
+      }
+    }
   },
   "groups": {
     "simple": "With the simple editor",
@@ -68,44 +210,158 @@
     "show": "Show something"
   },
   "types": {
-    "MultiChoice": ["Multiple choice", "One question, one or more correct answers"],
-    "TrueFalse": ["True or false", "Decide whether a statement is right"],
-    "Blanks": ["Fill in the blanks", "Type the missing words"],
-    "DragText": ["Drag the words", "Drag words into the gaps of a text"],
-    "MarkTheWords": ["Mark the words", "Find the right words in a text"],
-    "QuestionSet": ["Quiz", "Several questions of different kinds in a row"],
-    "SingleChoiceSet": ["Single choice set", "Quick questions with one correct answer each"],
-    "Summary": ["Summary", "Pick the right statements to build a summary"],
-    "Essay": ["Free text", "Write an answer and get feedback on keywords"],
-    "SortParagraphs": ["Sort the paragraphs", "Bring paragraphs into the right order"],
-    "Dictation": ["Dictation", "Listen and write down sentences"],
-    "ArithmeticQuiz": ["Arithmetic quiz", "Sums against the clock"],
-    "GuessTheAnswer": ["Guess the answer", "Look at a picture, guess, uncover"],
-    "DragQuestion": ["Drag and drop", "Drag texts and pictures to the right place"],
-    "ImageHotspots": ["Picture with info points", "Points on a picture that open texts or videos"],
-    "ImageHotspotQuestion": ["Find the spot", "Click the right place in a picture"],
-    "ImagePair": ["Match pictures", "Drag pictures that belong together"],
-    "ImageSequencing": ["Sort pictures", "Bring pictures into the right order"],
-    "ImageSlider": ["Picture gallery", "Swipe through several pictures"],
-    "ImageJuxtaposition": ["Before and after", "Compare two pictures with a slider"],
-    "Agamotto": ["Changing picture", "Blend a series of pictures with a slider"],
-    "Collage": ["Collage", "Arrange several pictures"],
-    "Dialogcards": ["Dialog cards", "Cards to turn over, for example vocabulary"],
-    "Flashcards": ["Flashcards", "Picture and question, type the answer"],
-    "MemoryGame": ["Memory game", "Find pairs of pictures"],
-    "Crossword": ["Crossword", "Made from your words and clues"],
-    "FindTheWords": ["Word search", "Find hidden words in a grid of letters"],
-    "GameMap": ["Game map", "Exercises as stations on a map"],
-    "InteractiveVideo": ["Interactive video", "Questions and notes at points of a video"],
-    "CoursePresentation": ["Presentation", "Slides with exercises"],
-    "InteractiveBook": ["Interactive book", "Several chapters with texts, videos and exercises"],
-    "Column": ["Page", "Texts, media and exercises below each other"],
-    "BranchingScenario": ["Branching scenario", "Decisions lead to different paths"],
-    "DocumentationTool": ["Documentation tool", "Guided form for goals and reflection"],
-    "Accordion": ["Accordion", "Texts to fold out"],
-    "Timeline": ["Timeline", "Events in order of time"],
-    "Chart": ["Chart", "Bars or pie from your numbers"],
-    "Audio": ["Audio", "Play a recording"]
+    "MultiChoice": [
+      "Multiple choice",
+      "One question, one or more correct answers"
+    ],
+    "TrueFalse": [
+      "True or false",
+      "Decide whether a statement is right"
+    ],
+    "Blanks": [
+      "Fill in the blanks",
+      "Type the missing words"
+    ],
+    "DragText": [
+      "Drag the words",
+      "Drag words into the gaps of a text"
+    ],
+    "MarkTheWords": [
+      "Mark the words",
+      "Find the right words in a text"
+    ],
+    "QuestionSet": [
+      "Quiz",
+      "Several questions of different kinds in a row"
+    ],
+    "SingleChoiceSet": [
+      "Single choice set",
+      "Quick questions with one correct answer each"
+    ],
+    "Summary": [
+      "Summary",
+      "Pick the right statements to build a summary"
+    ],
+    "Essay": [
+      "Free text",
+      "Write an answer and get feedback on keywords"
+    ],
+    "SortParagraphs": [
+      "Sort the paragraphs",
+      "Bring paragraphs into the right order"
+    ],
+    "Dictation": [
+      "Dictation",
+      "Listen and write down sentences"
+    ],
+    "ArithmeticQuiz": [
+      "Arithmetic quiz",
+      "Sums against the clock"
+    ],
+    "GuessTheAnswer": [
+      "Guess the answer",
+      "Look at a picture, guess, uncover"
+    ],
+    "DragQuestion": [
+      "Drag and drop",
+      "Drag texts and pictures to the right place"
+    ],
+    "ImageHotspots": [
+      "Picture with info points",
+      "Points on a picture that open texts or videos"
+    ],
+    "ImageHotspotQuestion": [
+      "Find the spot",
+      "Click the right place in a picture"
+    ],
+    "ImagePair": [
+      "Match pictures",
+      "Drag pictures that belong together"
+    ],
+    "ImageSequencing": [
+      "Sort pictures",
+      "Bring pictures into the right order"
+    ],
+    "ImageSlider": [
+      "Picture gallery",
+      "Swipe through several pictures"
+    ],
+    "ImageJuxtaposition": [
+      "Before and after",
+      "Compare two pictures with a slider"
+    ],
+    "Agamotto": [
+      "Changing picture",
+      "Blend a series of pictures with a slider"
+    ],
+    "Collage": [
+      "Collage",
+      "Arrange several pictures"
+    ],
+    "Dialogcards": [
+      "Dialog cards",
+      "Cards to turn over, for example vocabulary"
+    ],
+    "Flashcards": [
+      "Flashcards",
+      "Picture and question, type the answer"
+    ],
+    "MemoryGame": [
+      "Memory game",
+      "Find pairs of pictures"
+    ],
+    "Crossword": [
+      "Crossword",
+      "Made from your words and clues"
+    ],
+    "FindTheWords": [
+      "Word search",
+      "Find hidden words in a grid of letters"
+    ],
+    "GameMap": [
+      "Game map",
+      "Exercises as stations on a map"
+    ],
+    "InteractiveVideo": [
+      "Interactive video",
+      "Questions and notes at points of a video"
+    ],
+    "CoursePresentation": [
+      "Presentation",
+      "Slides with exercises"
+    ],
+    "InteractiveBook": [
+      "Interactive book",
+      "Several chapters with texts, videos and exercises"
+    ],
+    "Column": [
+      "Page",
+      "Texts, media and exercises below each other"
+    ],
+    "BranchingScenario": [
+      "Branching scenario",
+      "Decisions lead to different paths"
+    ],
+    "DocumentationTool": [
+      "Documentation tool",
+      "Guided form for goals and reflection"
+    ],
+    "Accordion": [
+      "Accordion",
+      "Texts to fold out"
+    ],
+    "Timeline": [
+      "Timeline",
+      "Events in order of time"
+    ],
+    "Chart": [
+      "Chart",
+      "Bars or pie from your numbers"
+    ],
+    "Audio": [
+      "Audio",
+      "Play a recording"
+    ]
   },
   "menu": {
     "file": "File",
@@ -113,7 +369,9 @@
     "new": "New",
     "open": "Open…",
     "save": "Save",
-    "updates": "Check for Updates…"
+    "updates": "Check for Updates…",
+    "help": "Help",
+    "tour": "Introduction"
   },
   "dialogs": {
     "unsaved": "Unsaved changes",

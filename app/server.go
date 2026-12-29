@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"html"
 	"io"
 	"io/fs"
 	"log"
@@ -39,6 +40,8 @@ type Server struct {
 	// AskTarget lets the user pick where to save a new file. It returns "" when
 	// cancelled.
 	AskTarget func(name string) (string, error)
+	// AskVideo lets the user pick a video. It returns "" when cancelled.
+	AskVideo func() (string, error)
 	// MayDiscard asks before unsaved changes are lost.
 	MayDiscard func() bool
 	// LanguageChanged is called when the language of the program is known or
@@ -53,6 +56,7 @@ type Server struct {
 	types   h5p.Libraries // come with the program
 	libs    h5p.Libraries // types and what is in the package, which wins
 	editing bool          // the H5P editor is open and may hold changes
+	fresh   []byte        // content of a new exercise before the user changed it
 	mux     *http.ServeMux
 	frames  frames
 
@@ -97,6 +101,10 @@ func New(vendor fs.FS, types []byte) (*Server, error) {
 	s.mux.HandleFunc("POST /api/edits", s.edits)
 	s.mux.HandleFunc("POST /api/content", s.content)
 	s.mux.HandleFunc("POST /api/save", s.save)
+	s.mux.HandleFunc("POST /api/part", s.newPart)
+	s.mux.HandleFunc("POST /api/video", s.addVideo)
+	s.mux.HandleFunc("POST /api/fresh", s.markFresh)
+	s.mux.HandleFunc("POST /api/toured", s.toured)
 	s.frames.init(s, vendor)
 	return s, nil
 }
@@ -136,7 +144,10 @@ func (s *Server) use(pkg *h5p.Package) error {
 		s.pkg.Close()
 	}
 	s.unpacked.clear()
-	s.pkg, s.libs, s.editing = pkg, libs, false
+	s.pkg, s.libs, s.editing, s.fresh = pkg, libs, false, nil
+	if pkg.Path() == "" {
+		s.fresh = pkg.Content()
+	}
 	return nil
 }
 
@@ -154,7 +165,10 @@ func (s *Server) Close() {
 func (s *Server) Unsaved() bool {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
-	return s.pkg != nil && (s.editing || s.pkg.Dirty())
+	if s.pkg == nil || s.fresh != nil && s.pkg.Path() == "" && !s.editing && bytes.Equal(s.fresh, s.pkg.Content()) {
+		return false
+	}
+	return s.editing || s.pkg.Dirty()
 }
 
 var errNoPackage = errors.New("no file is open")
@@ -178,9 +192,14 @@ func (s *Server) writeState(w http.ResponseWriter) {
 		reply(w, map[string]any{"open": false, "frames": s.frames.base})
 		return
 	}
-	main, language, languages := "", "", []string{}
+	main, language, languages, parts := "", "", []string{}, []string{}
 	if lib := s.mainLibrary(); lib != nil {
 		main, language, languages = lib.String(), s.pkg.Language(lib, s.libs), lib.Languages()
+		for _, name := range lib.Parts() {
+			if s.libs[name] != nil {
+				parts = append(parts, name)
+			}
+		}
 	}
 	reply(w, map[string]any{
 		"open":    true,
@@ -192,6 +211,7 @@ func (s *Server) writeState(w http.ResponseWriter) {
 		"dirty":   s.pkg.Dirty(),
 		// of the buttons and messages in the exercise
 		"language": language, "languages": languages,
+		"parts": parts, // what can be put into the exercise
 	})
 }
 
@@ -204,7 +224,7 @@ func fileName(pkg *h5p.Package) string {
 			return -1
 		}
 		return r
-	}, pkg.Manifest.Title)
+	}, html.UnescapeString(pkg.Manifest.Title)) // the H5P editor escapes it
 	name = strings.Trim(name, " .")
 	if name == "" {
 		name = "exercise"
@@ -301,7 +321,18 @@ func (s *Server) edits(w http.ResponseWriter, r *http.Request) {
 				}
 			}
 		}
-		return s.pkg.Apply(edits...)
+		before := s.pkg.Content()
+		if err := s.pkg.Apply(edits...); err != nil {
+			return err
+		}
+		if !slices.ContainsFunc(edits, func(e h5p.Edit) bool { return bytes.Contains(e.Value, []byte(`"library"`)) }) {
+			return nil
+		}
+		err := s.pkg.AddLibraries(s.libs)
+		if err != nil {
+			s.pkg.SetContent(before)
+		}
+		return err
 	})
 }
 

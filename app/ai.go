@@ -187,13 +187,16 @@ func (s *Server) aiDisconnect(w http.ResponseWriter, r *http.Request) {
 // aiDraft returns a draft as plain text. The page puts it into the exercise
 // like something that was typed.
 func (s *Server) aiDraft(w http.ResponseWriter, r *http.Request) {
-	var body struct{ Topic string }
+	var body struct{ Topic, Kind string }
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<18)).Decode(&body); err != nil || strings.TrimSpace(body.Topic) == "" {
 		fail(w, http.StatusBadRequest, errors.New("no topic"))
 		return
 	}
 	s.mu.RLock()
 	request, provider := ai.Request{Topic: body.Topic}, s.settings.AI
+	if body.Kind != "" { // an exercise inside a video
+		request.Kind = ai.Kind(body.Kind)
+	}
 	if s.pkg != nil {
 		request.Kind = ai.Kind(s.pkg.Manifest.MainLibrary)
 		if main := s.mainLibrary(); main != nil {

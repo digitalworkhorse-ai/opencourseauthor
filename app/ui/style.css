@@ -98,7 +98,7 @@ textarea::placeholder { color: var(--soft); opacity: 1; }
 .type span { color: var(--soft); }
 .type:hover:not(:disabled) strong { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .chooser { max-width: 1040px; }
-.buttons { display: flex; gap: 10px; }
+.buttons { display: flex; flex-wrap: wrap; gap: 10px; }
 .buttons button { min-height: 38px; padding: 0 16px; }
 
 .behaviour { margin-top: 36px; }
@@ -116,9 +116,6 @@ select { height: 32px; max-width: 220px; padding: 0 8px; border: 1px solid light
 .start { max-width: 500px; margin-left: 20px; }
 .start h2 { font-size: 26px; font-weight: 650; line-height: 1.2; letter-spacing: -.015em; text-wrap: balance; }
 .start p { margin: 12px 0 22px; font-size: 16px; color: var(--soft); }
-.fact { align-items: center; min-height: 44px; border-bottom: 1px solid var(--rule); font-size: 16px; }
-.line:has(.start) + .fact { margin-top: 44px; border-top: 1px solid var(--rule); }
-.fact svg { justify-self: center; width: 24px; height: 24px; stroke-width: 2.2; color: var(--tick); }
 .primary, .primary:hover:not(:disabled) { min-height: 38px; padding: 0 16px; background: var(--cover); border-color: var(--cover); color: #fff; font-weight: 600; }
 .primary:hover:not(:disabled) { background: light-dark(#084a3b, #10594a); }
 
@@ -141,6 +138,49 @@ dialog .note .all { margin-left: 10px; }
 .provider .buttons { margin: 10px 0; }
 .chatgpt, .chatgpt:hover:not(:disabled) { min-height: 38px; margin-top: 10px; padding: 0 16px; border-color: #000; background: #000; color: #fff; font-weight: 600; }
 
+/* Pictures of the content types */
+.pic { width: 80px; height: 60px; stroke-width: 2; color: var(--soft); }
+.pic .tick { color: var(--tick); stroke-width: 3; }
+.pic .solid { fill: var(--tick); stroke: none; }
+.pic .wash { fill: color-mix(in srgb, var(--tick) 30%, transparent); stroke: none; }
+.pic .draw, .pic .write { stroke-dasharray: 1; }
+.pic * { transform-box: fill-box; transform-origin: left; }
+.pictured { flex-direction: row; align-items: center; gap: 16px; }
+
+/* Interactive video */
+.source { margin-top: 24px; }
+.source .buttons + .note { margin-top: 8px; }
+.source form { margin-top: 26px; max-width: 520px; }
+.source input { flex: 1; min-width: 0; }
+.source input, .time { height: 38px; padding: 0 10px; border: 1px solid light-dark(#a9b8b2, #45544e); border-radius: 5px; background: none; color: inherit; font: inherit; }
+.time { width: 68px; height: 32px; padding: 0 4px; text-align: center; font-variant-numeric: tabular-nums; }
+.jump { justify-self: center; justify-content: center; min-width: 56px; margin-top: 10px; padding: 0 6px; font-variant-numeric: tabular-nums; }
+.point { flex-direction: column; align-items: flex-start; gap: 0; min-width: 0; padding: 8px 0; border: 0; border-radius: 0; text-align: left; white-space: normal; }
+.point strong { font-size: 16px; font-weight: 400; }
+.point span { color: var(--soft); }
+.point:hover:not(:disabled) { background: none; }
+.point:hover strong { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.insert { padding-top: 14px; }
+.insert .time { justify-self: center; }
+.insert .note { padding-top: 6px; }
+.kinds { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.pointbar { margin-bottom: 26px; }
+.pointbar > div { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.pointbar label { display: flex; align-items: center; gap: 10px; }
+.offline { margin-top: 26px; }
+.showall { margin-top: 26px; }
+
+/* Introduction */
+.welcome .pic { width: 100%; height: auto; margin-bottom: 18px; }
+.pic .paper { stroke: var(--rule); }
+.pic .margin { color: var(--margin); stroke-width: 1; }
+.pic .bold { stroke-width: 5; color: var(--ink); }
+.ring { position: fixed; z-index: 2; border-radius: 5px; outline: 2px solid var(--focus); box-shadow: 0 0 0 200vmax rgb(10 20 16 / .38); pointer-events: none; }
+.bubble { position: fixed; z-index: 3; width: 320px; padding: 16px 18px; border: 1px solid var(--rule); border-radius: 5px; background: var(--sheet); }
+.bubble h2 { margin: 2px 0 4px; font-size: 18px; font-weight: 650; }
+.bubble .buttons { align-items: center; gap: 18px; margin-top: 14px; }
+.bubble .all { margin: 0; }
+
 /* Preview */
 #preview { flex: 1 1 46%; min-width: 0; display: flex; flex-direction: column; background: var(--desk); }
 #previewbar { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 16px; }
@@ -157,6 +197,31 @@ dialog .note .all { margin-left: 10px; }
   #status { overflow: hidden; }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .enter { animation: enter 200ms cubic-bezier(.2, .8, .2, 1); }
+  .ring, .bubble { transition: left 260ms cubic-bezier(.2, .8, .2, 1), top 260ms cubic-bezier(.2, .8, .2, 1), width 260ms, height 260ms; }
+  dialog[open] { animation: enter 200ms cubic-bezier(.2, .8, .2, 1); }
+  dialog[open]::backdrop { animation: fade 200ms; }
+  :is(.enter, .type:hover, .type:focus-visible) .pic {
+    .draw { animation: draw 500ms 250ms backwards ease-out; }
+    .type-in { animation: type-in 450ms 250ms backwards steps(6); }
+    .drop { animation: drop 600ms 200ms backwards cubic-bezier(.3, .7, .2, 1); }
+    .travel { animation: travel 700ms 100ms backwards ease-in-out; }
+    .pop { animation: pop 260ms 750ms backwards cubic-bezier(.2, .8, .2, 1); }
+  }
+  .welcome .write { animation: write 7s infinite ease-out; }
+  .welcome .show { animation: show 7s infinite ease-out; }
+  .welcome .two { animation-delay: 700ms; }
+  .welcome .three { animation-delay: 1.4s; }
+  .welcome .four { animation-delay: 2.1s; }
   .tick input::before { transition: clip-path 160ms cubic-bezier(.2, .8, .2, 1); }
   .setting input, .setting input::before { transition: background 140ms, translate 140ms cubic-bezier(.2, .8, .2, 1); }
 }
+@keyframes enter { from { opacity: 0; translate: 0 8px; } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes draw { from { stroke-dashoffset: 1; } }
+@keyframes type-in { from { transform: scaleX(0); } }
+@keyframes drop { from { transform: translateY(24px); } }
+@keyframes travel { from { transform: translateX(-30px); } }
+@keyframes pop { from { opacity: 0; transform: translateY(5px); } }
+@keyframes write { 0% { stroke-dashoffset: 1; } 9%, 82% { stroke-dashoffset: 0; opacity: 1; } 88%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes show { 0%, 9% { opacity: 0; } 14%, 82% { opacity: 1; } 88%, 100% { opacity: 0; } }

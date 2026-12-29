@@ -35,12 +35,17 @@ The system font, one family. Question 22 px, answers 16 px, everything else 14 p
 
 ## Motion
 
-Only feedback, at most 160 ms: the tick is drawn, switches slide. None with "reduce motion".
+Motion explains, it does not decorate. All of it is off with "reduce motion".
+
+- A new view, a new row: 200 ms, from 8 px below. While somebody types, nothing moves.
+- The pictures of the six simple types show once what learners do: tick, drag, fill in. Again when the pointer is on them.
+- Introduction: the frame glides from one field to the next, 260 ms. Only the welcome picture repeats.
 
 ## Behavior
 
 - Enter in the question goes to the first answer. Enter in the last answer adds one.
 - What the simple editor cannot keep, it does not touch. It says so next to the field.
 - The H5P editor keeps its own look, so people recognise it.
-- The list of content types is text on ruled lines, grouped by purpose. No pictures or colours for the types.
+- The six types with a simple editor come first and have a line drawing in our own colours. All others are text on ruled lines behind "Show all".
+- The introduction lets people build a real exercise. It goes on when they have done the step, and can be left at any time.
 - AI is one quiet link next to the settings. No sparkles, no colour of its own. The dialog says where the text goes before it is sent.

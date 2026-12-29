@@ -15,6 +15,7 @@ import (
 type settings struct {
 	Language string `json:"language,omitempty"` // empty: as on the computer
 	AI       string `json:"ai,omitempty"`       // connected provider
+	Toured   bool   `json:"toured,omitempty"`   // the introduction was shown
 }
 
 func (s *Server) loadSettings() {
@@ -51,12 +52,12 @@ func (s *Server) texts(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()
 	s.system = strings.Split(r.URL.Query().Get("system"), ",")
 	s.language = lang.Pick(append([]string{s.settings.Language}, s.system...)...)
-	language, chosen := s.language, s.settings.Language
+	language, chosen, toured := s.language, s.settings.Language, s.settings.Toured
 	s.mu.Unlock()
 	if s.LanguageChanged != nil {
 		s.LanguageChanged()
 	}
-	reply(w, map[string]any{"language": language, "chosen": chosen, "languages": lang.All(), "texts": lang.Get(language)})
+	reply(w, map[string]any{"language": language, "chosen": chosen, "toured": toured, "languages": lang.All(), "texts": lang.Get(language)})
 }
 
 func (s *Server) setLanguage(w http.ResponseWriter, r *http.Request) {

@@ -59,7 +59,7 @@ var pages = template.Must(template.New("").Parse(`
 {{range .Styles}}<link rel="stylesheet" href="{{.}}">{{end}}
 <script>window.H5PIntegration = {{.Integration}};</script>
 {{range .Scripts}}<script src="{{.}}"></script>{{end}}</head>{{end}}
-{{define "play"}}{{template "head" .}}<body style="margin:20px;font-family:system-ui,sans-serif"><div class="h5p-content" data-content-id="1"></div></body></html>{{end}}
+{{define "play"}}{{template "head" .}}<body style="margin:20px;font-family:system-ui,sans-serif"><div class="h5p-content" data-content-id="1"></div><script src="{{.Base}}/frame/player.js"></script></body></html>{{end}}
 {{define "edit"}}{{template "head" .}}<body style="margin:0"><div id="editor"></div>
 <script>window.initial = {{.Initial}};</script><script src="{{.Base}}/frame/h5p-editor.js"></script></body></html>{{end}}
 `))
@@ -116,8 +116,14 @@ func (s *Server) play(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, errNoPackage.Error(), http.StatusConflict)
 		return
 	}
-	main := s.mainLibrary()
+	main, content := s.mainLibrary(), s.pkg.Content()
 	deps, err := s.pkg.Dependencies()
+	if part := r.FormValue("part"); part != "" && err == nil {
+		// One exercise of a video on its own.
+		if main, content = s.videoPart(part); main != nil {
+			deps = []h5p.Dependency{main.Dependency}
+		}
+	}
 	if err != nil || main == nil {
 		http.Error(w, "the main content type is missing in this file", http.StatusUnprocessableEntity)
 		return
@@ -128,7 +134,7 @@ func (s *Server) play(w http.ResponseWriter, r *http.Request) {
 	integration["loadedJs"], integration["loadedCss"] = scripts, styles
 	integration["contents"] = map[string]any{"cid-1": map[string]any{
 		"library":         main.String(),
-		"jsonContent":     string(s.pkg.Content()),
+		"jsonContent":     string(content),
 		"contentUrl":      s.frames.path + "/h5p/content/1",
 		"url":             "urn:opencourseauthor:preview",
 		"metadata":        map[string]string{"title": s.pkg.Manifest.Title},
@@ -137,7 +143,7 @@ func (s *Server) play(w http.ResponseWriter, r *http.Request) {
 		"scripts":         []string{}, "styles": []string{},
 	}}
 	pages.ExecuteTemplate(w, "play", map[string]any{
-		"Lang": s.language, "Integration": integration,
+		"Lang": s.language, "Base": s.frames.path, "Integration": integration,
 		"Styles": append(append([]string{}, s.frames.coreStyles...), styles...), "Scripts": append(append([]string{}, s.frames.coreScripts...), scripts...),
 	})
 }

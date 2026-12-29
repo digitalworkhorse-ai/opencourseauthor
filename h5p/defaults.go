@@ -1,6 +1,9 @@
 package h5p
 
-import "encoding/json"
+import (
+	"encoding/json"
+	"fmt"
+)
 
 // field is one entry of semantics.json, the form of a content type.
 type field struct {
@@ -12,6 +15,7 @@ type field struct {
 	Min          *float64        `json:"min"`
 	DefaultNum   *float64        `json:"defaultNum"`
 	IsSubContent bool            `json:"isSubContent"`
+	Options      json.RawMessage `json:"options"` // names of libraries, if the type is library
 }
 
 // translated is the part of a translation that changes default values. It has
@@ -38,6 +42,42 @@ func Defaults(semantics, translation []byte) (json.RawMessage, error) {
 		}
 	}
 	return json.Marshal(object(fields, texts.Semantics))
+}
+
+// Defaults returns the content of a new exercise of this type.
+func (l *Library) Defaults(language string) (json.RawMessage, error) {
+	fields, ok := l.ReadText("semantics.json")
+	if !ok {
+		return nil, fmt.Errorf("%s has no form", l)
+	}
+	translation, _ := l.ReadText("language/" + language + ".json")
+	content, err := Defaults([]byte(fields), []byte(translation))
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", l, err)
+	}
+	return content, nil
+}
+
+// Parts returns the libraries that exercises of this type may contain.
+func (l *Library) Parts() []string {
+	var names []string
+	var visit func(field)
+	visit = func(f field) {
+		var options []string
+		if f.Type == "library" && json.Unmarshal(f.Options, &options) == nil {
+			names = append(names, options...)
+		}
+		for _, inner := range f.Fields {
+			visit(inner)
+		}
+		if f.Field != nil {
+			visit(*f.Field)
+		}
+	}
+	for _, f := range l.translations().fields {
+		visit(f)
+	}
+	return names
 }
 
 func object(fields []field, texts []translated) map[string]any {

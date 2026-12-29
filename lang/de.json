@@ -28,11 +28,6 @@
     "markHint": "Wähle ein Wort aus, das gefunden werden soll, dann „Als richtig markieren“. Es bekommt links und rechts einen Stern.",
     "noWords": "Es gibt noch kein Wort mit Sternen.",
     "caseSensitive": "Groß- und Kleinschreibung muss stimmen",
-    "facts": [
-      "Erst wenige Felder, der H5P-Editor ist einen Klick entfernt",
-      "Was du nicht änderst, bleibt, wie es ist",
-      "Deine Dateien bleiben auf deinem Computer"
-    ],
     "question": "Frage",
     "answers": "Antworten",
     "answer": "Antwort",
@@ -57,7 +52,154 @@
     "phone": "Handybreite",
     "exerciseLanguage": "Sprache der Übung",
     "appLanguage": "Sprache des Programms",
-    "system": "Wie auf diesem Computer"
+    "system": "Wie auf diesem Computer",
+    "allTypes": "Alle {count} Arten zeigen",
+    "offline": "Alles hier funktioniert ohne Internet. Deine Dateien bleiben auf deinem Computer.",
+    "video": {
+      "title": "Titel des Videos",
+      "choose": "Video auswählen",
+      "chooseHint": "MP4 oder WebM. Das Video wird Teil der Übung und läuft auch ohne Internet.",
+      "link": "YouTube- oder Vimeo-Link",
+      "linkHint": "Mit einem Link brauchen Lernende Internet.",
+      "useLink": "Link verwenden",
+      "badLink": "Das ist kein Link zu einem Video.",
+      "replace": "Anderes Video",
+      "points": "Im Video",
+      "insert": "Etwas einfügen",
+      "insertHint": "Spiel das Video in der Vorschau ab. Halte es an, wo etwas passieren soll, und wähle aus:",
+      "at": "Stelle im Video",
+      "badTime": "Schreib die Stelle zum Beispiel so: 1:05",
+      "note": "Hinweis",
+      "noteText": "Text des Hinweises",
+      "show": "Im Video ansehen",
+      "remove": "Aus dem Video entfernen",
+      "back": "Zurück zum Video",
+      "untitled": "Noch ohne Text",
+      "must": "Video geht erst weiter, wenn alles richtig ist"
+    },
+    "tour": {
+      "show": "Zeig mir, wie es geht",
+      "title": "Willkommen",
+      "text": "In einer Minute baust du deine erste Übung. Links schreibst du, rechts siehst du sofort, was Lernende sehen.",
+      "go": "Los geht’s",
+      "skip": "Überspringen",
+      "next": "Weiter",
+      "stop": "Einführung beenden",
+      "done": "Fertig",
+      "exercise": "Meine erste Übung",
+      "question": [
+        "Schreib eine Frage",
+        "Zum Beispiel: Welche Farbe hat eine Banane? Drück dann die Eingabetaste."
+      ],
+      "answers": [
+        "Schreib zwei Antworten",
+        "Eine richtige und eine falsche. Die Eingabetaste bringt dich weiter."
+      ],
+      "tick": [
+        "Hake die richtige ab",
+        "Der Haken kommt links an den Rand."
+      ],
+      "preview": [
+        "Das sehen Lernende",
+        "Probier deine Übung hier gleich aus."
+      ],
+      "save": [
+        "Speichern, fertig",
+        "Die Datei kannst du in Moodle und viele andere Lernplattformen hochladen."
+      ]
+    },
+    "examples": {
+      "title": "Beispiele zum Ausprobieren",
+      "InteractiveVideo": {
+        "title": "Der Kreislauf des Wassers",
+        "points": [
+          {
+            "kind": "MultiChoice",
+            "at": 7,
+            "question": "Was macht die Sonne mit dem Meerwasser?",
+            "answers": [
+              {
+                "text": "Es verdunstet und steigt auf.",
+                "correct": true
+              },
+              {
+                "text": "Es gefriert zu Eis.",
+                "correct": false
+              },
+              {
+                "text": "Es wird salziger und sinkt ab.",
+                "correct": false
+              }
+            ]
+          },
+          {
+            "kind": "TrueFalse",
+            "at": 12,
+            "question": "Wolken bestehen aus winzigen Wassertröpfchen.",
+            "correct": true
+          },
+          {
+            "kind": "Blanks",
+            "at": 22,
+            "question": "Ergänze den Satz.",
+            "sentences": [
+              "Der Regen fließt über den Fluss zurück ins *Meer*."
+            ]
+          }
+        ]
+      },
+      "MultiChoice": {
+        "title": "Säugetiere",
+        "question": "Welche Tiere sind Säugetiere?",
+        "answers": [
+          {
+            "text": "Wal",
+            "correct": true
+          },
+          {
+            "text": "Hai",
+            "correct": false
+          },
+          {
+            "text": "Fledermaus",
+            "correct": true
+          },
+          {
+            "text": "Pinguin",
+            "correct": false
+          }
+        ]
+      },
+      "TrueFalse": {
+        "title": "Die Erde",
+        "question": "Die Erde dreht sich an einem Tag einmal um sich selbst.",
+        "correct": true
+      },
+      "Blanks": {
+        "title": "Von der Blüte zum Honig",
+        "question": "Ergänze die fehlenden Wörter.",
+        "sentences": [
+          "Bienen sammeln *Nektar* aus Blüten.",
+          "Im Bienenstock machen sie daraus *Honig*."
+        ]
+      },
+      "DragText": {
+        "title": "Städte in Europa",
+        "question": "Zieh die Städte an die richtige Stelle.",
+        "sentences": [
+          "Der Eiffelturm steht in *Paris*.",
+          "Das Kolosseum steht in *Rom*.",
+          "Der Big Ben steht in *London*."
+        ]
+      },
+      "MarkTheWords": {
+        "title": "Obst finden",
+        "question": "Markiere alle Obstsorten.",
+        "sentences": [
+          "Auf dem Markt gibt es *Äpfel*, Kartoffeln, *Birnen*, Zwiebeln und *Kirschen*."
+        ]
+      }
+    }
   },
   "groups": {
     "simple": "Mit dem einfachen Editor",
@@ -68,44 +210,158 @@
     "show": "Etwas zeigen"
   },
   "types": {
-    "MultiChoice": ["Multiple Choice", "Eine Frage, eine oder mehrere richtige Antworten"],
-    "TrueFalse": ["Wahr oder falsch", "Entscheiden, ob eine Aussage stimmt"],
-    "Blanks": ["Lückentext", "Fehlende Wörter eintippen"],
-    "DragText": ["Wörter ziehen", "Wörter in die Lücken eines Textes ziehen"],
-    "MarkTheWords": ["Wörter markieren", "Die richtigen Wörter in einem Text finden"],
-    "QuestionSet": ["Quiz", "Mehrere Fragen verschiedener Art hintereinander"],
-    "SingleChoiceSet": ["Schnelle Auswahlfragen", "Kurze Fragen mit je einer richtigen Antwort"],
-    "Summary": ["Zusammenfassung", "Aus Aussagen die richtigen auswählen"],
-    "Essay": ["Freitext", "Antwort schreiben und Rückmeldung zu Stichwörtern bekommen"],
-    "SortParagraphs": ["Absätze sortieren", "Absätze in die richtige Reihenfolge bringen"],
-    "Dictation": ["Diktat", "Sätze anhören und aufschreiben"],
-    "ArithmeticQuiz": ["Rechenquiz", "Rechnen auf Zeit"],
-    "GuessTheAnswer": ["Antwort erraten", "Bild ansehen, raten, aufdecken"],
-    "DragQuestion": ["Ziehen und ablegen", "Texte und Bilder an die richtige Stelle ziehen"],
-    "ImageHotspots": ["Bild mit Infopunkten", "Punkte im Bild öffnen Texte oder Videos"],
-    "ImageHotspotQuestion": ["Stelle finden", "Die richtige Stelle im Bild anklicken"],
-    "ImagePair": ["Bilder zuordnen", "Zusammengehörige Bilder verbinden"],
-    "ImageSequencing": ["Bilder sortieren", "Bilder in die richtige Reihenfolge bringen"],
-    "ImageSlider": ["Bildergalerie", "Durch mehrere Bilder blättern"],
-    "ImageJuxtaposition": ["Vorher und nachher", "Zwei Bilder mit einem Regler vergleichen"],
-    "Agamotto": ["Bildwechsel", "Eine Bilderreihe mit einem Regler überblenden"],
-    "Collage": ["Collage", "Mehrere Bilder anordnen"],
-    "Dialogcards": ["Karten zum Umdrehen", "Zum Beispiel für Vokabeln"],
-    "Flashcards": ["Lernkarten", "Bild und Frage, Antwort eintippen"],
-    "MemoryGame": ["Paare finden", "Zusammengehörige Bilder aufdecken"],
-    "Crossword": ["Kreuzworträtsel", "Entsteht aus deinen Wörtern und Hinweisen"],
-    "FindTheWords": ["Wortsuche", "Versteckte Wörter im Buchstabengitter finden"],
-    "GameMap": ["Spielkarte", "Übungen als Stationen auf einer Karte"],
-    "InteractiveVideo": ["Interaktives Video", "Fragen und Hinweise an Stellen im Video"],
-    "CoursePresentation": ["Präsentation", "Folien mit Übungen"],
-    "InteractiveBook": ["Interaktives Buch", "Mehrere Kapitel mit Texten, Videos und Übungen"],
-    "Column": ["Seite", "Texte, Medien und Übungen untereinander"],
-    "BranchingScenario": ["Szenario mit Entscheidungen", "Jede Entscheidung führt auf einen anderen Weg"],
-    "DocumentationTool": ["Dokumentationswerkzeug", "Geführtes Formular für Ziele und Rückblick"],
-    "Accordion": ["Aufklapptexte", "Texte zum Ausklappen"],
-    "Timeline": ["Zeitstrahl", "Ereignisse in zeitlicher Reihenfolge"],
-    "Chart": ["Diagramm", "Balken oder Kreis aus deinen Zahlen"],
-    "Audio": ["Ton", "Eine Aufnahme abspielen"]
+    "MultiChoice": [
+      "Multiple Choice",
+      "Eine Frage, eine oder mehrere richtige Antworten"
+    ],
+    "TrueFalse": [
+      "Wahr oder falsch",
+      "Entscheiden, ob eine Aussage stimmt"
+    ],
+    "Blanks": [
+      "Lückentext",
+      "Fehlende Wörter eintippen"
+    ],
+    "DragText": [
+      "Wörter ziehen",
+      "Wörter in die Lücken eines Textes ziehen"
+    ],
+    "MarkTheWords": [
+      "Wörter markieren",
+      "Die richtigen Wörter in einem Text finden"
+    ],
+    "QuestionSet": [
+      "Quiz",
+      "Mehrere Fragen verschiedener Art hintereinander"
+    ],
+    "SingleChoiceSet": [
+      "Schnelle Auswahlfragen",
+      "Kurze Fragen mit je einer richtigen Antwort"
+    ],
+    "Summary": [
+      "Zusammenfassung",
+      "Aus Aussagen die richtigen auswählen"
+    ],
+    "Essay": [
+      "Freitext",
+      "Antwort schreiben und Rückmeldung zu Stichwörtern bekommen"
+    ],
+    "SortParagraphs": [
+      "Absätze sortieren",
+      "Absätze in die richtige Reihenfolge bringen"
+    ],
+    "Dictation": [
+      "Diktat",
+      "Sätze anhören und aufschreiben"
+    ],
+    "ArithmeticQuiz": [
+      "Rechenquiz",
+      "Rechnen auf Zeit"
+    ],
+    "GuessTheAnswer": [
+      "Antwort erraten",
+      "Bild ansehen, raten, aufdecken"
+    ],
+    "DragQuestion": [
+      "Ziehen und ablegen",
+      "Texte und Bilder an die richtige Stelle ziehen"
+    ],
+    "ImageHotspots": [
+      "Bild mit Infopunkten",
+      "Punkte im Bild öffnen Texte oder Videos"
+    ],
+    "ImageHotspotQuestion": [
+      "Stelle finden",
+      "Die richtige Stelle im Bild anklicken"
+    ],
+    "ImagePair": [
+      "Bilder zuordnen",
+      "Zusammengehörige Bilder verbinden"
+    ],
+    "ImageSequencing": [
+      "Bilder sortieren",
+      "Bilder in die richtige Reihenfolge bringen"
+    ],
+    "ImageSlider": [
+      "Bildergalerie",
+      "Durch mehrere Bilder blättern"
+    ],
+    "ImageJuxtaposition": [
+      "Vorher und nachher",
+      "Zwei Bilder mit einem Regler vergleichen"
+    ],
+    "Agamotto": [
+      "Bildwechsel",
+      "Eine Bilderreihe mit einem Regler überblenden"
+    ],
+    "Collage": [
+      "Collage",
+      "Mehrere Bilder anordnen"
+    ],
+    "Dialogcards": [
+      "Karten zum Umdrehen",
+      "Zum Beispiel für Vokabeln"
+    ],
+    "Flashcards": [
+      "Lernkarten",
+      "Bild und Frage, Antwort eintippen"
+    ],
+    "MemoryGame": [
+      "Paare finden",
+      "Zusammengehörige Bilder aufdecken"
+    ],
+    "Crossword": [
+      "Kreuzworträtsel",
+      "Entsteht aus deinen Wörtern und Hinweisen"
+    ],
+    "FindTheWords": [
+      "Wortsuche",
+      "Versteckte Wörter im Buchstabengitter finden"
+    ],
+    "GameMap": [
+      "Spielkarte",
+      "Übungen als Stationen auf einer Karte"
+    ],
+    "InteractiveVideo": [
+      "Interaktives Video",
+      "Fragen und Hinweise an Stellen im Video"
+    ],
+    "CoursePresentation": [
+      "Präsentation",
+      "Folien mit Übungen"
+    ],
+    "InteractiveBook": [
+      "Interaktives Buch",
+      "Mehrere Kapitel mit Texten, Videos und Übungen"
+    ],
+    "Column": [
+      "Seite",
+      "Texte, Medien und Übungen untereinander"
+    ],
+    "BranchingScenario": [
+      "Szenario mit Entscheidungen",
+      "Jede Entscheidung führt auf einen anderen Weg"
+    ],
+    "DocumentationTool": [
+      "Dokumentationswerkzeug",
+      "Geführtes Formular für Ziele und Rückblick"
+    ],
+    "Accordion": [
+      "Aufklapptexte",
+      "Texte zum Ausklappen"
+    ],
+    "Timeline": [
+      "Zeitstrahl",
+      "Ereignisse in zeitlicher Reihenfolge"
+    ],
+    "Chart": [
+      "Diagramm",
+      "Balken oder Kreis aus deinen Zahlen"
+    ],
+    "Audio": [
+      "Ton",
+      "Eine Aufnahme abspielen"
+    ]
   },
   "menu": {
     "file": "Ablage",
@@ -113,7 +369,9 @@
     "new": "Neu",
     "open": "Öffnen …",
     "save": "Sichern",
-    "updates": "Nach Updates suchen …"
+    "updates": "Nach Updates suchen …",
+    "help": "Hilfe",
+    "tour": "Einführung"
   },
   "dialogs": {
     "unsaved": "Nicht gespeicherte Änderungen",

@@ -6,7 +6,8 @@
 | --- | --- |
 | `h5p/` | Reads and writes `.h5p` files. Knows nothing about windows or HTTP. |
 | `app/` | One `http.Handler`: our page, the opened package, and the answers the H5P editor expects. |
-| `app/ui/` | Our own page: plain HTML, CSS and JavaScript, no build step. `app.js` holds the simple editors, `ai.js` the drafts. |
+| `app/ui/` | Our own page: plain HTML, CSS and JavaScript, no build step. `app.js` holds the simple editors, `video.js` the one for videos, `start.js` the start page and examples, `tour.js` the introduction, `ai.js` the drafts. |
+| `app/example/` | The video of the example. `scripts/example-video.swift` draws it. |
 | `app/frame/` | What we add to the frame with the H5P editor. |
 | `lang/` | All texts of the program, one file for each language. |
 | `ai/` | Drafts: Claude and OpenAI with an API key, ChatGPT with a sign-in. |
@@ -35,6 +36,16 @@ Show few fields. Everything else stays reachable in the H5P editor.
 - The page never decides which path is opened or written. Only the file dialog, a double click or the command line does.
 - No personal data or local paths in saved files.
 - Every fixed bug gets a test.
+
+## Interactive video
+
+The simple editor shows the points in a video as a list. Each point holds a complete exercise, so `pointEditor` in `video.js` opens it in the simple editor of its type. `edit` puts the path of the open point in front, `here()` is its content. The preview then shows only this exercise (`/play?part=2`).
+
+There is one player, the preview. `app/frame/player.js` tells our page where the video stands and jumps to a point.
+
+## Offline
+
+Everything the program needs is inside it. Do not load anything from the internet, neither scripts nor fonts. Allowed exceptions, each only after the user asked for it: video links, AI drafts. The search for updates may fail silently.
 
 ## Languages
 

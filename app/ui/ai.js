@@ -106,10 +106,10 @@ async function showAI() {
     const topic = el('textarea', { rows: 5, placeholder: a.topic });
     topic.setAttribute('aria-label', a.topic);
     const make = button({ className: 'primary', textContent: a.make }, () => {
-      const kind = state.library.split(' ')[0];
+      const kind = kindOf();
       if (!topic.value.trim()) { topic.focus(); return; }
       busy(a.working, async () => {
-        const draft = await callAI('draft', { topic: topic.value });
+        const draft = await callAI('draft', { topic: topic.value, kind });
         await edit(...fromDraft[kind](draft));
         dialog.close();
         render();

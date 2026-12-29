@@ -80,6 +80,9 @@ func window(server *app.Server) error {
 		}
 		return desktop.Dialog.OpenFile().AddFilter("H5P", "*.h5p").AttachToWindow(win).PromptForSingleSelection()
 	}
+	server.AskVideo = func() (string, error) {
+		return desktop.Dialog.OpenFile().AddFilter("Video", "*.mp4;*.webm").AttachToWindow(win).PromptForSingleSelection()
+	}
 	server.MayDiscard = discard
 	server.AskTarget = func(name string) (string, error) {
 		return desktop.Dialog.SaveFile().SetFilename(name).AddFilter("H5P", "*.h5p").AttachToWindow(win).PromptForSingleSelection()
@@ -121,6 +124,7 @@ func window(server *app.Server) error {
 			languages.AddRadio(l.Name, l.Name == server.Texts().Name).OnClick(run("setLanguage('" + l.Code + "')"))
 		}
 		menu.AddRole(application.WindowMenu)
+		menu.AddSubmenu(text["help"]).Add(text["tour"]).OnClick(run("startTour()"))
 		desktop.Menu.SetApplicationMenu(menu)
 	}
 	setMenu()

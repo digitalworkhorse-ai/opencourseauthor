@@ -13,14 +13,9 @@ import (
 // values of the type in the given language. all must contain main and
 // everything it needs.
 func Create(title, language string, main *Library, all Libraries) (*Package, error) {
-	fields, ok := main.ReadText("semantics.json")
-	if !ok {
-		return nil, fmt.Errorf("%s has no form", main)
-	}
-	translation, _ := main.ReadText("language/" + language + ".json")
-	content, err := Defaults([]byte(fields), []byte(translation))
+	content, err := main.Defaults(language)
 	if err != nil {
-		return nil, fmt.Errorf("%s: %w", main, err)
+		return nil, err
 	}
 	manifest, err := json.Marshal(map[string]any{
 		"title": title, "language": "und", "defaultLanguage": language, "license": "U",

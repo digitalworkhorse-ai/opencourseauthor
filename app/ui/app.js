@@ -12,6 +12,7 @@ let choosing = false; // the list of content types is shown
 let mode = 'simple';
 let queue = Promise.resolve(); // changes reach the program in order
 let previewTimer;
+let previewReady = false; // what the preview says is about the open content
 
 // Content is set as text only, never as HTML.
 function el(tag, props = {}, ...children) {
@@ -83,14 +84,23 @@ function showStatus(saved) {
 
 function refreshPreview() {
   clearTimeout(previewTimer);
-  previewTimer = setTimeout(() => { $('player').src = state.frames + '/play'; }, 400);
+  previewReady = false;
+  previewTimer = setTimeout(() => {
+    $('player').src = `${state.frames}/play?` + (inside === null ? `at=${at}` : `part=${inside}`);
+  }, 400);
 }
 
-const edit = (...edits) => run(async () => {
+// Paths start at the exercise. edit starts at the open point of a video.
+const editWhole = (...edits) => run(async () => {
   state = await call('/api/edits', edits);
   showStatus();
   refreshPreview();
+  tourProgress();
 });
+const edit = (...edits) => {
+  const base = pointPath();
+  return editWhole(...edits.map(({ path, value }) => ({ path: [...base, ...path], value })));
+};
 
 // Returns the plain text of simple HTML such as "<p>Text</p>", else null.
 function plainText(html) {
@@ -121,15 +131,20 @@ function textField(html, tag, path, name, onEnter) {
     const text = new DOMParser().parseFromString(html, 'text/html').body.textContent.trim();
     return el('div', { className: 'locked' }, text, el('small', { textContent: t.formatted }));
   }
-  const field = el('textarea', { value: plain, rows: 1, placeholder: name });
+  return plainField({ value: plain, name, save: (text) => edit({ path, value: toHTML(text, tag) }), enter: onEnter });
+}
+
+// lines: Enter starts a new line
+function plainField({ value, name, save, enter, lines }) {
+  const field = el('textarea', { value, rows: 1, placeholder: name });
   field.setAttribute('aria-label', name);
   field.addEventListener('input', () => fitHeight(field));
-  field.addEventListener('change', () => edit({ path, value: toHTML(field.value, tag) }));
+  field.addEventListener('change', () => save(field.value));
   field.addEventListener('keydown', (event) => {
-    if (event.key !== 'Enter' || event.isComposing) return;
+    if (lines || event.key !== 'Enter' || event.isComposing) return;
     event.preventDefault();
     field.blur(); // takes over the text
-    onEnter();
+    enter();
   });
   return field;
 }
@@ -139,6 +154,8 @@ function checkbox(checked, path, onChange = () => {}) {
   box.addEventListener('change', () => { edit({ path, value: box.checked }); onChange(); });
   return box;
 }
+
+const animateRow = (i) => document.querySelectorAll('.answer')[i]?.classList.add('enter');
 
 const newAnswer = (text, correct) => ({
   correct, text: toHTML(text, 'div'),
@@ -154,11 +171,11 @@ function multipleChoice(content) {
   };
   // Earlier changes are applied by the time the queue is empty.
   const setAnswers = (change, focus) => queue.then(async () => {
-    await edit({ path: ['answers'], value: change(state.content.answers || []) });
+    await edit({ path: ['answers'], value: change(here().answers || []) });
     render();
     focusAnswer(focus);
   });
-  const add = () => setAnswers((all) => [...all, newAnswer('', false)], answers.length);
+  const add = () => setAnswers((all) => [...all, newAnswer('', false)], answers.length).then(() => animateRow(answers.length));
 
   const warning = el('p', { className: 'warn', textContent: t.noCorrect });
   const check = () => { warning.hidden = !!document.querySelector('.tick input:checked'); };
@@ -172,7 +189,7 @@ function multipleChoice(content) {
       () => setAnswers((all) => all.filter((_, n) => n !== i), Math.max(0, i - 1)));
     return el('div', { className: 'line answer' },
       el('label', { className: 'tick' }, box),
-      textField(answer.text, 'div', ['answers', i, 'text'], name, () => (i + 1 < answers.length ? focusAnswer(i + 1) : add())),
+      textField(answer.text, 'div', ['answers', i, 'text'], name, () => (i + 1 < answers.length ? focusAnswer(i + 1) : tour || add())),
       iconButton(remove, 'remove', `${t.remove} ${i + 1}`));
   });
   return el('div', { className: 'sheet' },
@@ -184,11 +201,10 @@ function multipleChoice(content) {
     settings(content, ['enableRetry', 'enableSolutionsButton', 'randomAnswers']));
 }
 
-function message(title, text, buttons, facts = []) {
+function message(title, text, buttons) {
   return el('div', { className: 'sheet' }, el('div', { className: 'line' }, el('span'), el('div', { className: 'start' },
     el('h2', { textContent: title }), el('p', { textContent: text }),
-    el('div', { className: 'buttons' }, ...buttons.map(([label, onClick], i) => button({ className: i ? '' : 'primary', textContent: label }, onClick))))),
-  ...facts.map((fact) => el('div', { className: 'line fact' }, icon('tick'), el('span', { textContent: fact }))));
+    el('div', { className: 'buttons' }, ...buttons.map(([label, onClick], i) => button({ className: i ? '' : 'primary', textContent: label }, onClick))))));
 }
 
 function settings(content, keys) {
@@ -277,11 +293,11 @@ function blanks(content) {
   const questions = content.questions || [];
   const warning = el('p', { className: 'warn', textContent: t.noWords, hidden: !missingWords(questions) });
   const setAll = (change, focus) => queue.then(async () => {
-    await edit({ path: ['questions'], value: change(state.content.questions || []) });
+    await edit({ path: ['questions'], value: change(here().questions || []) });
     render();
     document.querySelectorAll('.answer')[focus]?.querySelector('textarea')?.focus();
   });
-  const add = () => setAll((all) => [...all, ''], questions.length);
+  const add = () => setAll((all) => [...all, ''], questions.length).then(() => animateRow(questions.length));
   const rows = questions.map((html, i) => {
     const name = `${t.sentence} ${i + 1}`;
     const value = plainLines(html);
@@ -291,7 +307,7 @@ function blanks(content) {
       value === null ? lockedText(html) : wordField({
         value, name, action: t.makeGap,
         save: (text) => edit({ path: ['questions', i], value: toParagraphs(text) }).then(() => {
-          warning.hidden = !missingWords(state.content.questions || []);
+          warning.hidden = !missingWords(here().questions || []);
         }),
         enter: () => (i + 1 < questions.length ? document.querySelectorAll('.answer')[i + 1].querySelector('textarea')?.focus() : add()),
       }),
@@ -331,6 +347,7 @@ const wordTask = (action, note, html) => (content) => {
 const simpleEditors = {
   'H5P.MultiChoice': multipleChoice, 'H5P.TrueFalse': trueFalse, 'H5P.Blanks': blanks,
   'H5P.DragText': wordTask('makeDrag', 'dragHint', false), 'H5P.MarkTheWords': wordTask('makeMark', 'markHint', true),
+  'H5P.InteractiveVideo': interactiveVideo, 'H5P.Text': noteText,
 };
 
 const languageNames = {};
@@ -348,28 +365,11 @@ function languageSelect(codes, value) {
   return el('select', {}, ...names.map(([code, name]) => el('option', { value: code, textContent: name, selected: code === value })));
 }
 
-function chooser() {
-  const language = languageSelect(typeLanguages, typeLanguages.includes(lang) ? lang : 'en');
-  const title = el('textarea', { rows: 1, placeholder: t.newTitle });
-  title.setAttribute('aria-label', t.newTitle);
-  title.addEventListener('keydown', (event) => { if (event.key === 'Enter') { event.preventDefault(); nextType(); } });
-  const nextType = () => document.querySelector('.type')?.focus();
-  const known = (name) => types.find((full) => full.split(' ')[0] === 'H5P.' + name);
-  const type = (name) => {
-    const [label, about] = texts.types[name];
-    return button({ className: 'type' }, () => createFile(known(name), title.value.trim() || label, language.value),
-      el('strong', { textContent: label }), el('span', { textContent: about }));
-  };
-  const group = (label, names) => el('div', { className: 'line group' }, el('span'), el('div', {},
-    el('h2', { textContent: label }), el('div', { className: 'types' }, ...names.filter(known).map(type))));
-  return el('div', { className: 'sheet chooser' },
-    el('div', { className: 'line question' }, el('span'), title),
-    el('div', { className: 'line' }, el('span'), el('label', { className: 'setting' }, t.exerciseLanguage, language)),
-    ...Object.entries(typeGroups).map(([name, names]) => group(texts.groups[name], names)));
-}
+let shown; // the view that is on the screen
 
 function render() {
   const work = $('work');
+  if (state.open && inside !== null && !pointsOf(state.content)[inside]) inside = null;
   $('modes').hidden = $('preview').hidden = $('save').hidden = !state.open || choosing;
   $('open').hidden = !state.open && !choosing;
   $('new').hidden = !state.open && !choosing;
@@ -385,11 +385,7 @@ function render() {
     fitAll();
     work.querySelector('textarea').focus();
   } else if (!state.open) {
-    work.replaceChildren(message(t.startTitle, t.start, [[t.startNew, newFile], [t.startOpen, openFile]], t.facts));
-    const choice = el('select', {}, el('option', { value: '', textContent: t.system }),
-      ...setup.languages.map(({ code, name }) => el('option', { value: code, textContent: name, selected: code === setup.chosen })));
-    choice.addEventListener('change', () => setLanguage(choice.value));
-    work.firstChild.append(el('div', { className: 'line' }, el('span'), el('label', { className: 'setting program' }, t.appLanguage, choice)));
+    work.replaceChildren(startPage());
   } else if (mode === 'full') {
     const frame = el('iframe', { id: 'h5p', title: t.full, allow: 'fullscreen' });
     frame.sandbox = $('player').sandbox.value;
@@ -397,10 +393,17 @@ function render() {
     work.replaceChildren(frame);
   } else {
     const editor = simpleEditors[state.library.split(' ')[0]];
-    work.replaceChildren(editor ? editor(state.content)
-      : message(t.noSimpleTitle, t.noSimple, [[t.useFull, () => setMode('full')]]));
+    work.replaceChildren(!editor ? message(t.noSimpleTitle, t.noSimple, [[t.useFull, () => setMode('full')]])
+      : inside === null ? editor(state.content) : pointEditor());
     fitAll();
   }
+  // Only a change of the view moves. While typing everything stands still.
+  const view = JSON.stringify([choosing, state.open, mode, inside, state.file, state.library]);
+  if (view !== shown) {
+    work.scrollTop = 0;
+    work.querySelector('.sheet')?.classList.add('enter');
+  }
+  shown = view;
 }
 
 // Asks the frame with the H5P editor for its content.
@@ -432,12 +435,14 @@ async function collect(done) {
 
 const setMode = (next) => run(async () => {
   if (next === mode) return;
+  inside = null;
   if (mode === 'full') await collect(true);
   mode = next;
   render();
 });
 
 function load(next) {
+  resetVideo();
   state = next;
   choosing = false;
   mode = state.open && !simpleEditors[state.library.split(' ')[0]] ? 'full' : 'simple';
@@ -445,6 +450,7 @@ function load(next) {
   if (state.open) refreshPreview();
 }
 
+$('player').addEventListener('load', () => { previewReady = true; });
 $('simple').addEventListener('click', () => setMode('simple'));
 $('full').addEventListener('click', () => setMode('full'));
 // openFile and save are also called by the menu of the program.
@@ -467,7 +473,12 @@ window.newFile = newFile;
 const createFile = (library, title, language) => run(async () => {
   const before = JSON.stringify(state);
   const next = await call('/api/new', { library, title, language });
-  if (next.open && JSON.stringify(next) !== before) load(next);
+  if (!next.open || JSON.stringify(next) === before) return;
+  if (library.startsWith('H5P.InteractiveVideo ')) { // the title is also on the first picture
+    Object.assign(next, await call('/api/edits', startVideo(title)));
+    await call('/api/fresh', {});
+  }
+  load(next);
 });
 $('new').addEventListener('click', () => {
   if (!choosing) { newFile(); return; }
@@ -539,5 +550,6 @@ async function start() {
   iconButton($('wide'), 'wide', t.wide);
   iconButton($('phone'), 'phone', t.phone);
   load(await call('/api/state'));
+  if (!setup.toured && !state.open) startTour();
 }
 run(start);

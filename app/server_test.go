@@ -18,6 +18,7 @@ import (
 	"testing/fstest"
 
 	"github.com/digitalworkhorse-ai/opencourseauthor/ai"
+	"github.com/digitalworkhorse-ai/opencourseauthor/h5p"
 )
 
 const quiz = `{"question":"<p>Old</p>","answers":[{"text":"<div>A</div>","correct":true}],"other":  1.50}`
@@ -293,7 +294,7 @@ func TestNewFileWithPicture(t *testing.T) {
 	_, used := upload(`{"type":"image"}`, "A.PNG", picture.Bytes())
 	_, unused := upload(`{"type":"image"}`, "b.png", picture.Bytes())
 	for name, data := range map[string][]byte{"a.html": picture.Bytes(), "a.svg": []byte("<svg/>"), "a.png": []byte("text")} {
-		if code, _ := upload(`{"type":"image"}`, name, data); code != http.StatusUnsupportedMediaType {
+		if code, _ := upload(`{"type":"image"}`, name, data); code != http.StatusUnsupportedMediaType && code != http.StatusUnprocessableEntity {
 			t.Errorf("%s: %d", name, code)
 		}
 	}
@@ -463,5 +464,71 @@ func TestAI(t *testing.T) {
 	}
 	if w := draft(); w.Code != 502 {
 		t.Errorf("after disconnecting: %d", w.Code)
+	}
+}
+
+func TestVideo(t *testing.T) {
+	s, _ := opened(t)
+	pkg, err := h5p.Create("Tom &quot;&amp; Co&quot;", "de", s.types["H5P.Set 1.0"], s.types)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s.use(pkg); s.Unsaved() || fileName(pkg) != "Tom & Co.h5p" {
+		t.Errorf("a new exercise: unsaved %v, name %q", s.Unsaved(), fileName(pkg))
+	}
+
+	// Only what the content type allows can be put in.
+	if w := request(s, "POST", "/api/part", `{"library":"H5P.Base 1.0"}`); w.Code != 404 {
+		t.Errorf("not allowed: %d", w.Code)
+	}
+	s.libs["H5P.Extra 1.0"] = s.libs["H5P.Set 1.0"] // it has a form
+	if w := request(s, "POST", "/api/part", `{"library":"H5P.Extra 1.0"}`); w.Code != 200 || !strings.Contains(w.Body.String(), "Hallo") {
+		t.Errorf("part: %d %s", w.Code, w.Body)
+	}
+
+	add := func(body string) string {
+		var result struct{ Path, Mime string }
+		w := request(s, "POST", "/api/video", body)
+		json.Unmarshal(w.Body.Bytes(), &result)
+		if result.Path != "" && result.Mime != "video/mp4" {
+			t.Errorf("video: %s", w.Body)
+		}
+		return result.Path
+	}
+	folder := t.TempDir()
+	picked := ""
+	s.AskVideo = func() (string, error) { return picked, nil }
+	if add(`{}`) != "" {
+		t.Error("cancelling added a video")
+	}
+	for _, name := range []string{"a.MP4", "a.txt"} {
+		picked = filepath.Join(folder, name)
+		os.WriteFile(picked, []byte("video"), 0o600)
+		if got := add(`{}`); (got != "") != (name == "a.MP4") {
+			t.Errorf("%s: %q", name, got)
+		}
+	}
+	path := add(`{"example":true}`)
+	if w := request(s, "GET", "/h5p/content/1/"+path, ""); w.Code != 200 || w.Body.Len() < 100000 {
+		t.Errorf("example: %d, %d bytes", w.Code, w.Body.Len())
+	}
+
+	// One exercise inside a video is shown on its own.
+	if w := request(s, "POST", "/api/edits", `[{"path":["interactiveVideo"],"value":{"assets":{"interactions":[{"action":{"library":"H5P.Set 1.0","params":{"intro":"inner"}}}]}}}]`); w.Code != 200 {
+		t.Fatal(w.Body)
+	}
+	if !s.Unsaved() {
+		t.Error("the change is not noticed")
+	}
+	if request(s, "POST", "/api/fresh", `{}`); s.Unsaved() {
+		t.Error("an example must not ask before it goes away")
+	}
+	if w := request(s, "GET", "/play?part=0", ""); w.Code != 200 || !strings.Contains(w.Body.String(), "inner") || strings.Contains(w.Body.String(), "interactiveVideo") {
+		t.Errorf("part: %d", w.Code)
+	}
+	for _, number := range []string{"1", "-1", "x"} {
+		if w := request(s, "GET", "/play?part="+number, ""); w.Code != 422 {
+			t.Errorf("part %s: %d", number, w.Code)
+		}
 	}
 }
