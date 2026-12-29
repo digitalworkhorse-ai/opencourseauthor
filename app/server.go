@@ -410,7 +410,11 @@ func (s *Server) save(w http.ResponseWriter, r *http.Request) {
 		if s.pkg != pkg {
 			return errors.New("another file was opened")
 		}
-		return pkg.Save(target)
+		err := pkg.Save(target)
+		// Saving opens the file again, so the libraries in it have to be found again.
+		own, findErr := pkg.Libraries()
+		maps.Copy(s.libs, own)
+		return errors.Join(err, findErr)
 	})
 }
 

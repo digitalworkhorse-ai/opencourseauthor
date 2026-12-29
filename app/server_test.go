@@ -148,6 +148,10 @@ func TestSwitchingEditorsKeepsEverything(t *testing.T) {
 	if s.Unsaved() {
 		t.Error("still unsaved")
 	}
+	// Saving opens the file again. Its own libraries must still be readable.
+	if w := request(s, "GET", "/h5p/libraries/H5P.Quiz-1.2.7/quiz.js", ""); w.Code != 200 || w.Body.String() != "let quiz;" {
+		t.Errorf("library after saving: %d %s", w.Code, w.Body)
+	}
 	want := `{"answers":[{"correct":false,"text":"<div>B</div>"}],"other":1.5,"question":"<p>New</p>"}`
 	var a, b any
 	json.Unmarshal([]byte(entry(t, path, "content/content.json")), &a)
