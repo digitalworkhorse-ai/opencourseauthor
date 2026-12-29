@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"log"
+	"runtime"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -51,8 +52,13 @@ func window(server *app.Server) error {
 		ShouldQuit:       mayQuit,
 		Mac:              application.MacOptions{ApplicationShouldTerminateAfterLastWindowClosed: true},
 	})
+	page := "/"
+	if runtime.GOOS == "darwin" {
+		page = "/?titlebar" // the green bar is the title bar
+	}
 	win := desktop.Window.NewWithOptions(application.WebviewWindowOptions{
-		Title: "OpenCourseAuthor", Width: 1280, Height: 820, URL: "/",
+		Title: "OpenCourseAuthor", Width: 1280, Height: 820, MinWidth: 900, MinHeight: 560, URL: page,
+		Mac: application.MacWindow{TitleBar: application.MacTitleBarHiddenInset, InvisibleTitleBarHeight: 56},
 	})
 	win.RegisterHook(events.Common.WindowClosing, func(e *application.WindowEvent) {
 		if !mayQuit() {
@@ -76,7 +82,7 @@ func window(server *app.Server) error {
 				desktop.Dialog.Error().SetTitle("Cannot open this file").SetMessage(err.Error()).Show()
 				return
 			}
-			win.SetURL("/")
+			win.SetURL(page)
 		}()
 	})
 

@@ -58,7 +58,7 @@ var pages = template.Must(template.New("").Parse(`
 {{range .Styles}}<link rel="stylesheet" href="{{.}}">{{end}}
 <script>window.H5PIntegration = {{.Integration}};</script>
 {{range .Scripts}}<script src="{{.}}"></script>{{end}}</head>{{end}}
-{{define "play"}}{{template "head" .}}<body style="margin:0"><div class="h5p-content" data-content-id="1"></div></body></html>{{end}}
+{{define "play"}}{{template "head" .}}<body style="margin:20px;font-family:system-ui,sans-serif"><div class="h5p-content" data-content-id="1"></div></body></html>{{end}}
 {{define "edit"}}{{template "head" .}}<body style="margin:0"><div id="editor"></div>
 <script>window.initial = {{.Initial}};</script><script src="/h5p-editor.js"></script></body></html>{{end}}
 `))

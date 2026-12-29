@@ -47,4 +47,3 @@ To try it without publishing, build two versions with `UPDATE_URL=http://127.0.0
 - Apple Developer ID certificate of the publisher, and notarization
 - Update key
 - Windows installer and code signing, Linux package
-- App icon

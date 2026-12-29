@@ -51,7 +51,7 @@ go test ./app ./h5p              # tests
 scripts/build-mac.sh             # Mac program and disk image in dist/
 ```
 
-More: [architecture and rules](docs/ARCHITECTURE.md), [releasing](docs/RELEASING.md).
+More: [architecture and rules](docs/ARCHITECTURE.md), [design](DESIGN.md), [releasing](docs/RELEASING.md).
 
 ## Licence
 

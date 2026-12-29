@@ -7,11 +7,22 @@
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
+<svg hidden>
+  <defs>
+    <symbol id="i-open" viewBox="0 0 20 20"><path d="M2.5 15.5v-11h5l2 2.5h8v8.5z"/></symbol>
+    <symbol id="i-tick" viewBox="0 0 20 20"><path d="M3.5 10.5l4.5 4.5 8.5-10"/></symbol>
+    <symbol id="i-add" viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></symbol>
+    <symbol id="i-remove" viewBox="0 0 20 20"><path d="M3.5 5.5h13M8 5.5v-2h4v2M5 5.5l.8 11h8.4l.8-11M8.4 8.5v5M11.6 8.5v5"/></symbol>
+    <symbol id="i-again" viewBox="0 0 20 20"><path d="M15.8 12.5a6.3 6.3 0 1 1-.6-5.9M15.7 3v4h-4"/></symbol>
+    <symbol id="i-wide" viewBox="0 0 20 20"><path d="M2.5 4h15v9.5h-15zM7 17h6"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 20 20"><path d="M6 2.5h8v15H6zM9 15h2"/></symbol>
+  </defs>
+</svg>
 <header>
   <button id="open"></button>
-  <strong id="file"></strong>
+  <h1 id="file"></h1>
   <span id="status" role="status"></span>
-  <div id="modes" role="group" hidden>
+  <div id="modes" class="switcher" role="group" hidden>
     <button id="simple" aria-pressed="true"></button>
     <button id="full" aria-pressed="false"></button>
   </div>
@@ -20,7 +31,17 @@
 <p id="error" role="alert" hidden></p>
 <main>
   <section id="work"></section>
-  <section id="preview" hidden><iframe id="player"></iframe></section>
+  <section id="preview" hidden>
+    <div id="previewbar">
+      <h2 id="previewtitle"></h2>
+      <button id="again" class="icon"></button>
+      <div class="switcher" role="group">
+        <button id="wide" class="icon" aria-pressed="true"></button>
+        <button id="phone" class="icon" aria-pressed="false"></button>
+      </div>
+    </div>
+    <iframe id="player"></iframe>
+  </section>
 </main>
 <!-- Lets the menu of the program call the page. Wails serves it. -->
 <script type="module" src="/wails/runtime.js"></script>

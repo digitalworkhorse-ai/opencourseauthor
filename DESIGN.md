@@ -1,0 +1,44 @@
+# Design
+
+## Idea
+
+A page in an exercise book. The bar at the top is the cover. The editor is one white sheet with a red margin line. Teachers tick correct answers in the margin, and so do our users.
+
+## Color
+
+Set as variables in `app/ui/style.css`. Light and dark follow the system.
+
+| Variable | Light | Dark | Use |
+| --- | --- | --- | --- |
+| `--cover` | `#0a5a48` | `#0b4639` | Top bar |
+| `--desk` | `#e3e9e7` | `#0f1513` | Around the preview |
+| `--sheet` | `#ffffff` | `#19211e` | Editor |
+| `--ink` | `#14201c` | `#e8efec` | Text |
+| `--soft` | `#50605a` | `#a3b3ad` | Secondary text |
+| `--rule` | `#d5dedb` | `#33403b` | Ruled lines |
+| `--margin` | `#d8344a` | `#e2596b` | Margin line, errors. Nothing else |
+| `--tick` | `#0a7a5c` | `#3fbf98` | Correct answers, switches that are on |
+| `--focus` | `#1456d9` | `#8ab4ff` | Keyboard focus, text selection |
+
+The preview stays white in dark mode, because learners see it like that.
+
+## Type
+
+The system font, one family. Question 22 px, answers 16 px, everything else 14 px. No capitals for labels.
+
+## Shape
+
+- Lines instead of boxes: fields sit on ruled lines and have no frame.
+- No cards, shadows, gradients, pills or emoji.
+- Corners 5 px on buttons, 0 on surfaces.
+- Icons: own SVG, 20 px grid, 1.6 px stroke.
+
+## Motion
+
+Only feedback, at most 160 ms: the tick is drawn, switches slide. None with "reduce motion".
+
+## Behavior
+
+- Enter in the question goes to the first answer. Enter in the last answer adds one.
+- What the simple editor cannot keep, it does not touch. It says so next to the field.
+- The H5P editor keeps its own look, so people recognise it.
