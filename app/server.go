@@ -42,6 +42,10 @@ type Server struct {
 	AskTarget func(name string) (string, error)
 	// AskVideo lets the user pick a video. It returns "" when cancelled.
 	AskVideo func() (string, error)
+	// AskPage lets the user pick where to save a web page, AskAsset a logo
+	// ("logo") or a font file ("font"). Both return "" when cancelled.
+	AskPage  func(name string) (string, error)
+	AskAsset func(kind string) (string, error)
 	// MayDiscard asks before unsaved changes are lost.
 	MayDiscard func() bool
 	// LanguageChanged is called when the language of the program is known or
@@ -62,6 +66,7 @@ type Server struct {
 
 	unpacked unpacked
 	settings settings
+	design   design
 	system   []string // languages of the computer
 	language string   // of the program
 
@@ -72,6 +77,7 @@ type Server struct {
 func (s *Server) UseSettings(file string) {
 	s.SettingsFile = file
 	s.loadSettings()
+	s.loadDesign()
 }
 
 // New creates a server. vendor contains the folders "core" and "editor", types
@@ -105,6 +111,10 @@ func New(vendor fs.FS, types []byte) (*Server, error) {
 	s.mux.HandleFunc("POST /api/video", s.addVideo)
 	s.mux.HandleFunc("POST /api/fresh", s.markFresh)
 	s.mux.HandleFunc("POST /api/toured", s.toured)
+	s.mux.HandleFunc("GET /api/design", s.getDesign)
+	s.mux.HandleFunc("POST /api/design", s.setDesign)
+	s.mux.HandleFunc("POST /api/design/pick", s.pickAsset)
+	s.mux.HandleFunc("POST /api/page", s.exportPage)
 	s.frames.init(s, vendor)
 	return s, nil
 }

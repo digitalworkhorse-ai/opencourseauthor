@@ -127,7 +127,7 @@
                 "correct": false
               },
               {
-                "text": "Es wird salziger und sinkt ab.",
+                "text": "Es wird zu Sand.",
                 "correct": false
               }
             ]
@@ -199,6 +199,26 @@
           "Auf dem Markt gibt es *Äpfel*, Kartoffeln, *Birnen*, Zwiebeln und *Kirschen*."
         ]
       }
+    },
+    "savePage": "Als Webseite speichern",
+    "savingPage": "Die Webseite wird erstellt …",
+    "savedPage": "{file} ist gespeichert. Ein Doppelklick öffnet sie, auch ohne Internet.",
+    "pageYouTube": "Das YouTube-Video spielt nur, wenn die Seite auf einem Webserver liegt.",
+    "design": {
+      "title": "Design",
+      "about": "Gilt für alle deine Übungen, in der Vorschau und auf gespeicherten Webseiten.",
+      "color": "Farbe",
+      "code": "Farbwert",
+      "badColor": "Ein Farbwert sieht so aus: #1a6b8f",
+      "darker": "Weiße Schrift wäre auf deiner Farbe schwer zu lesen. Knöpfe bekommen deshalb das dunklere {color}.",
+      "font": "Schrift",
+      "standard": "Wie in H5P",
+      "ownFont": "Eigene Schriftdatei …",
+      "logo": "Logo",
+      "pick": "Auswählen",
+      "removeLogo": "Logo entfernen",
+      "moodle": "Lädst du eine .h5p-Datei in Moodle hoch, bestimmt Moodle das Aussehen.",
+      "done": "Fertig"
     }
   },
   "groups": {
@@ -371,7 +391,8 @@
     "save": "Sichern",
     "updates": "Nach Updates suchen …",
     "help": "Hilfe",
-    "tour": "Einführung"
+    "tour": "Einführung",
+    "page": "Als Webseite sichern …"
   },
   "dialogs": {
     "unsaved": "Nicht gespeicherte Änderungen",
@@ -385,7 +406,10 @@
     "later": "Später",
     "updateLatest": "Du hast die neueste Version, {version}.",
     "updateOffline": "Die Suche nach Updates hat nicht geklappt. Bitte versuche es später noch einmal.",
-    "updateFailed": "Das Update ließ sich nicht installieren. Du kannst mit dieser Version weiterarbeiten."
+    "updateFailed": "Das Update ließ sich nicht installieren. Du kannst mit dieser Version weiterarbeiten.",
+    "pageTooLarge": "Die Übung ist zu groß für eine einzelne Webseite. Kleinere Videos oder Bilder helfen.",
+    "logo": "Logo",
+    "font": "Schriften"
   },
   "ai": {
     "draft": "Entwurf mit KI",

@@ -15,15 +15,16 @@ var frameFiles embed.FS
 // opened file, so they get an address of their own: the browser then keeps
 // them away from our page and from /api.
 type frames struct {
-	mux  *http.ServeMux
-	path string // random, so that other programs and users cannot guess it
-	base string // address with path, empty until ServeFrames
+	mux    *http.ServeMux
+	path   string // random, so that other programs and users cannot guess it
+	base   string // address with path, empty until ServeFrames
+	vendor fs.FS
 
 	coreStyles, coreScripts, editorStyles, editorScripts []string
 }
 
 func (f *frames) init(s *Server, vendor fs.FS) {
-	f.path = "/" + rand.Text()
+	f.path, f.vendor = "/"+rand.Text(), vendor
 	f.coreStyles = prefix(f.path+"/h5p/core/styles/", coreStyles)
 	f.coreScripts = prefix(f.path+"/h5p/core/js/", coreScripts)
 	f.editorStyles = append(prefix(f.path+"/h5p/editor/", editorStyles), f.path+"/frame/h5p-editor.css")

@@ -83,6 +83,12 @@ func window(server *app.Server) error {
 	server.AskVideo = func() (string, error) {
 		return desktop.Dialog.OpenFile().AddFilter("Video", "*.mp4;*.webm").AttachToWindow(win).PromptForSingleSelection()
 	}
+	server.AskPage = func(name string) (string, error) {
+		return desktop.Dialog.SaveFile().SetFilename(name).AddFilter("HTML", "*.html").AttachToWindow(win).PromptForSingleSelection()
+	}
+	server.AskAsset = func(kind string) (string, error) {
+		return desktop.Dialog.OpenFile().AddFilter(server.Texts().Dialogs[kind], app.AssetEndings(kind)).AttachToWindow(win).PromptForSingleSelection()
+	}
 	server.MayDiscard = discard
 	server.AskTarget = func(name string) (string, error) {
 		return desktop.Dialog.SaveFile().SetFilename(name).AddFilter("H5P", "*.h5p").AttachToWindow(win).PromptForSingleSelection()
@@ -114,6 +120,7 @@ func window(server *app.Server) error {
 		file.Add(text["new"]).SetAccelerator("CmdOrCtrl+N").OnClick(run("newFile()"))
 		file.Add(text["open"]).SetAccelerator("CmdOrCtrl+O").OnClick(run("openFile()"))
 		file.Add(text["save"]).SetAccelerator("CmdOrCtrl+S").OnClick(run("save()"))
+		file.Add(text["page"]).OnClick(run("savePage()"))
 		if checkForUpdates != nil {
 			file.AddSeparator()
 			file.Add(text["updates"]).OnClick(func(*application.Context) { go checkForUpdates() })

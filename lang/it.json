@@ -44,7 +44,7 @@
     "noSimpleTitle": "Questo esercizio si apre nell’editor H5P",
     "noSimple": "Per questo tipo non c’è ancora un editor semplice.",
     "useFull": "Apri l’editor H5P",
-    "stay": "Compila prima il titolo. La modifica non è ancora stata ripresa.",
+    "stay": "Compila prima il titolo. La modifica non è ancora stata applicata.",
     "noAnswer": "L’editor H5P non risponde. Riprova.",
     "preview": "Anteprima",
     "again": "Ricomincia",
@@ -60,7 +60,7 @@
       "choose": "Scegli un video",
       "chooseHint": "MP4 o WebM. Il video diventa parte dell’esercizio e funziona anche senza internet.",
       "link": "Link di YouTube o Vimeo",
-      "linkHint": "Con un link, per imparare serve internet.",
+      "linkHint": "Con un link, chi impara ha bisogno di internet.",
       "useLink": "Usa il link",
       "badLink": "Questo non è un link a un video.",
       "replace": "Altro video",
@@ -127,7 +127,7 @@
                 "correct": false
               },
               {
-                "text": "Diventa più salata e scende.",
+                "text": "Diventa sabbia.",
                 "correct": false
               }
             ]
@@ -143,7 +143,7 @@
             "at": 22,
             "question": "Completa la frase.",
             "sentences": [
-              "La pioggia torna con il fiume nel *mare*."
+              "L’acqua piovana torna al *mare* attraverso i fiumi."
             ]
           }
         ]
@@ -177,7 +177,7 @@
       },
       "Blanks": {
         "title": "Dal fiore al miele",
-        "question": "Completa le parole che mancano.",
+        "question": "Inserisci le parole mancanti.",
         "sentences": [
           "Le api raccolgono il *nettare* dai fiori.",
           "Nell’alveare lo trasformano in *miele*."
@@ -199,6 +199,26 @@
           "Al mercato ci sono *mele*, patate, *pere*, cipolle e *ciliegie*."
         ]
       }
+    },
+    "savePage": "Salva come pagina web",
+    "savingPage": "Creazione della pagina web…",
+    "savedPage": "{file} è stato salvato. Si apre con un doppio clic, anche senza internet.",
+    "pageYouTube": "Il video di YouTube funziona solo se la pagina è su un server web.",
+    "design": {
+      "title": "Design",
+      "about": "Vale per tutti i tuoi esercizi, nell’anteprima e nelle pagine web salvate.",
+      "color": "Colore",
+      "code": "Codice colore",
+      "badColor": "Un codice colore è fatto così: #1a6b8f",
+      "darker": "Il testo bianco sarebbe difficile da leggere sul tuo colore. Per questo i pulsanti usano {color}, più scuro.",
+      "font": "Carattere",
+      "standard": "Come in H5P",
+      "ownFont": "Il tuo file di caratteri…",
+      "logo": "Logo",
+      "pick": "Scegli",
+      "removeLogo": "Rimuovi il logo",
+      "moodle": "Se carichi un file .h5p su Moodle, è Moodle a deciderne l’aspetto.",
+      "done": "Fine"
     }
   },
   "groups": {
@@ -224,7 +244,7 @@
     ],
     "DragText": [
       "Trascina le parole",
-      "Trascinare parole negli spazi di un testo"
+      "Trascinare parole negli spazi vuoti di un testo"
     ],
     "MarkTheWords": [
       "Segna le parole",
@@ -292,7 +312,7 @@
     ],
     "Agamotto": [
       "Immagine che cambia",
-      "Sfumare una serie di immagini con un cursore"
+      "Passare da un’immagine all’altra con un cursore"
     ],
     "Collage": [
       "Collage",
@@ -303,7 +323,7 @@
       "Per esempio per il vocabolario"
     ],
     "Flashcards": [
-      "Carte di studio",
+      "Flashcard",
       "Immagine e domanda, scrivere la risposta"
     ],
     "MemoryGame": [
@@ -324,7 +344,7 @@
     ],
     "InteractiveVideo": [
       "Video interattivo",
-      "Domande e note in punti di un video"
+      "Domande e note in vari punti di un video"
     ],
     "CoursePresentation": [
       "Presentazione",
@@ -347,7 +367,7 @@
       "Modulo guidato per obiettivi e riflessione"
     ],
     "Accordion": [
-      "Fisarmonica",
+      "Testi a fisarmonica",
       "Testi da aprire"
     ],
     "Timeline": [
@@ -371,7 +391,8 @@
     "save": "Salva",
     "updates": "Cerca aggiornamenti…",
     "help": "Aiuto",
-    "tour": "Introduzione"
+    "tour": "Introduzione",
+    "page": "Salva come pagina web…"
   },
   "dialogs": {
     "unsaved": "Modifiche non salvate",
@@ -385,7 +406,10 @@
     "later": "Più tardi",
     "updateLatest": "Hai l’ultima versione, {version}.",
     "updateOffline": "La ricerca di aggiornamenti non è riuscita. Riprova più tardi.",
-    "updateFailed": "Non è stato possibile installare l’aggiornamento. Puoi continuare con questa versione."
+    "updateFailed": "Non è stato possibile installare l’aggiornamento. Puoi continuare con questa versione.",
+    "pageTooLarge": "L’esercizio è troppo grande per una sola pagina web. Prova con video o immagini più piccoli.",
+    "logo": "Logo",
+    "font": "Caratteri"
   },
   "ai": {
     "draft": "Bozza con l’IA",
@@ -405,7 +429,7 @@
     "manageUsage": "Gestisci l’utilizzo",
     "gotIt": "Ho capito",
     "planTitle": "Stai usando il tuo piano ChatGPT",
-    "planText": "Le bozze di OpenCourseAuthor contano nell’utilizzo del tuo piano ChatGPT. Puoi gestirlo nelle impostazioni di ChatGPT.",
+    "planText": "Le bozze di OpenCourseAuthor rientrano nell’utilizzo del tuo piano ChatGPT. Puoi gestirlo nelle impostazioni di ChatGPT.",
     "claudeText": "Serve una chiave API della Claude Console. In altri programmi non si può accedere con un piano Claude, ma Max, Ultra e Team includono crediti mensili per l’API.",
     "openaiText": "Serve una chiave API della piattaforma OpenAI. Paghi in base all’uso.",
     "key": "Chiave API",
@@ -415,7 +439,7 @@
     "failed": "Non è arrivata una bozza utilizzabile. Riprova.",
     "refused": "Il fornitore ha rifiutato questa richiesta.",
     "badKey": "Il fornitore non accetta questa chiave o questo accesso.",
-    "limit": "Al momento il tuo account non ha più utilizzo disponibile.",
+    "limit": "Al momento il tuo account ha esaurito l’utilizzo disponibile.",
     "offline": "Il fornitore non è raggiungibile.",
     "notConnected": "Nessuna IA collegata."
   },

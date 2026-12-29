@@ -127,7 +127,7 @@
                 "correct": false
               },
               {
-                "text": "It gets saltier and sinks.",
+                "text": "It turns into sand.",
                 "correct": false
               }
             ]
@@ -199,6 +199,26 @@
           "The market sells *apples*, potatoes, *pears*, onions and *cherries*."
         ]
       }
+    },
+    "savePage": "Save as web page",
+    "savingPage": "Creating the web page …",
+    "savedPage": "{file} is saved. Double-click to open it, even without internet.",
+    "pageYouTube": "The YouTube video only plays when the page is on a web server.",
+    "design": {
+      "title": "Design",
+      "about": "Used for all your exercises, in the preview and in saved web pages.",
+      "color": "Colour",
+      "code": "Colour code",
+      "badColor": "A colour code looks like this: #1a6b8f",
+      "darker": "White text would be hard to read on your colour. Buttons use the darker {color} instead.",
+      "font": "Font",
+      "standard": "As in H5P",
+      "ownFont": "Your own font file …",
+      "logo": "Logo",
+      "pick": "Choose",
+      "removeLogo": "Remove logo",
+      "moodle": "When you upload an .h5p file to Moodle, Moodle decides how it looks.",
+      "done": "Done"
     }
   },
   "groups": {
@@ -371,7 +391,8 @@
     "save": "Save",
     "updates": "Check for Updates…",
     "help": "Help",
-    "tour": "Introduction"
+    "tour": "Introduction",
+    "page": "Save as Web Page …"
   },
   "dialogs": {
     "unsaved": "Unsaved changes",
@@ -385,7 +406,10 @@
     "later": "Later",
     "updateLatest": "You have the latest version, {version}.",
     "updateOffline": "Looking for updates did not work. Please try again later.",
-    "updateFailed": "The update could not be installed. You can keep working with this version."
+    "updateFailed": "The update could not be installed. You can keep working with this version.",
+    "pageTooLarge": "The exercise is too large for a single web page. Smaller videos or pictures help.",
+    "logo": "Logo",
+    "font": "Fonts"
   },
   "ai": {
     "draft": "Draft with AI",

@@ -6,7 +6,7 @@
 | --- | --- |
 | `h5p/` | Reads and writes `.h5p` files. Knows nothing about windows or HTTP. |
 | `app/` | One `http.Handler`: our page, the opened package, and the answers the H5P editor expects. |
-| `app/ui/` | Our own page: plain HTML, CSS and JavaScript, no build step. `app.js` holds the simple editors, `video.js` the one for videos, `start.js` the start page and examples, `tour.js` the introduction, `ai.js` the drafts. |
+| `app/ui/` | Our own page: plain HTML, CSS and JavaScript, no build step. `app.js` holds the simple editors, `video.js` the one for videos, `start.js` the start page and examples, `tour.js` the introduction, `design.js` the corporate design and saved web pages, `ai.js` the drafts. |
 | `app/example/` | The video of the example. `scripts/example-video.swift` draws it. |
 | `app/frame/` | What we add to the frame with the H5P editor. |
 | `lang/` | All texts of the program, one file for each language. |
@@ -43,6 +43,12 @@ The simple editor shows the points in a video as a list. Each point holds a comp
 
 There is one player, the preview. `app/frame/player.js` tells our page where the video stands and jumps to a point.
 
+## Web pages and design
+
+`app/export.go` writes one HTML file with the exercise, the H5P core and all files as text. In the page, `app/frame/page.js` runs first. Scripts from H5P ask for files at an address that does not exist, and it hands out the files instead. A content type that loads files in a new way may need a line there. To test, open the page from the disk in Chrome and Safari, without internet.
+
+`app/design.go` sets the colour variables of the H5P core. The design is in `design.json` next to the settings, not in the exercise. Colours that are too light for white text become darker.
+
 ## Offline
 
 Everything the program needs is inside it. Do not load anything from the internet, neither scripts nor fonts. Allowed exceptions, each only after the user asked for it: video links, AI drafts. The search for updates may fail silently.
@@ -70,6 +76,9 @@ The H5P editor adds missing default values, for example button labels, when it r
 
 ## Known limits
 
+- YouTube does not play in a web page that is opened from the disk. The program says so after saving.
+- A web page can hold up to 200 MB of files.
+- Some older content types, for example the timeline and presentations, use fixed colours in places. The design does not reach these.
 - Changing the content type of an exercise is not supported yet.
 - Some messages from the file layer are only in English. So are a few texts that content types do not translate.
 - Tested on macOS, also with real videos and presentations from a learning platform. Windows and Linux windows are untested.

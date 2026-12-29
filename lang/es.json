@@ -60,7 +60,7 @@
       "choose": "Elegir un vídeo",
       "chooseHint": "MP4 o WebM. El vídeo pasa a formar parte del ejercicio y también funciona sin internet.",
       "link": "Enlace de YouTube o Vimeo",
-      "linkHint": "Con un enlace, hace falta internet para aprender.",
+      "linkHint": "Con un enlace, tu alumnado necesita internet.",
       "useLink": "Usar el enlace",
       "badLink": "Esto no es un enlace a un vídeo.",
       "replace": "Otro vídeo",
@@ -80,7 +80,7 @@
     "tour": {
       "show": "Enséñame cómo se hace",
       "title": "Te damos la bienvenida",
-      "text": "En un minuto creas tu primer ejercicio. Escribes a la izquierda y a la derecha ves enseguida lo que verán quienes aprenden.",
+      "text": "En un minuto creas tu primer ejercicio. Escribes a la izquierda y a la derecha ves enseguida lo que verá tu alumnado.",
       "go": "Vamos",
       "skip": "Saltar",
       "next": "Siguiente",
@@ -93,18 +93,18 @@
       ],
       "answers": [
         "Escribe dos respuestas",
-        "Una correcta y una falsa. Con Intro pasas a la siguiente."
+        "Una correcta y otra incorrecta. Con Intro pasas a la siguiente."
       ],
       "tick": [
         "Marca la correcta",
         "La marca va a la izquierda, en el margen."
       ],
       "preview": [
-        "Esto es lo que se ve al aprender",
+        "Esto es lo que ve tu alumnado",
         "Prueba tu ejercicio aquí mismo."
       ],
       "save": [
-        "Guardar y listo",
+        "Guarda y listo",
         "Puedes subir el archivo a Moodle y a muchas otras plataformas."
       ]
     },
@@ -127,7 +127,7 @@
                 "correct": false
               },
               {
-                "text": "Se vuelve más salada y baja.",
+                "text": "Se convierte en arena.",
                 "correct": false
               }
             ]
@@ -177,7 +177,7 @@
       },
       "Blanks": {
         "title": "De la flor a la miel",
-        "question": "Completa las palabras que faltan.",
+        "question": "Escribe las palabras que faltan.",
         "sentences": [
           "Las abejas recogen *néctar* de las flores.",
           "En la colmena lo convierten en *miel*."
@@ -199,6 +199,26 @@
           "En el mercado hay *manzanas*, patatas, *peras*, cebollas y *cerezas*."
         ]
       }
+    },
+    "savePage": "Guardar como página web",
+    "savingPage": "Creando la página web…",
+    "savedPage": "{file} se ha guardado. Ábrelo con doble clic, incluso sin internet.",
+    "pageYouTube": "El vídeo de YouTube solo se reproduce si la página está en un servidor web.",
+    "design": {
+      "title": "Diseño",
+      "about": "Se aplica a todos tus ejercicios, en la vista previa y en las páginas web guardadas.",
+      "color": "Color",
+      "code": "Código de color",
+      "badColor": "Un código de color tiene este aspecto: #1a6b8f",
+      "darker": "El texto blanco se leería mal sobre tu color. Por eso los botones usan {color}, más oscuro.",
+      "font": "Fuente",
+      "standard": "Como en H5P",
+      "ownFont": "Tu propio archivo de fuente…",
+      "logo": "Logotipo",
+      "pick": "Elegir",
+      "removeLogo": "Quitar logotipo",
+      "moodle": "Si subes un archivo .h5p a Moodle, Moodle decide su aspecto.",
+      "done": "Listo"
     }
   },
   "groups": {
@@ -292,7 +312,7 @@
     ],
     "Agamotto": [
       "Imagen cambiante",
-      "Fundir una serie de imágenes con un control deslizante"
+      "Pasar de una imagen a otra con un control deslizante"
     ],
     "Collage": [
       "Collage",
@@ -324,7 +344,7 @@
     ],
     "InteractiveVideo": [
       "Vídeo interactivo",
-      "Preguntas y notas en momentos de un vídeo"
+      "Preguntas y notas en distintos momentos de un vídeo"
     ],
     "CoursePresentation": [
       "Presentación",
@@ -352,7 +372,7 @@
     ],
     "Timeline": [
       "Línea de tiempo",
-      "Acontecimientos en orden temporal"
+      "Acontecimientos en orden cronológico"
     ],
     "Chart": [
       "Gráfico",
@@ -371,7 +391,8 @@
     "save": "Guardar",
     "updates": "Buscar actualizaciones…",
     "help": "Ayuda",
-    "tour": "Introducción"
+    "tour": "Introducción",
+    "page": "Guardar como página web…"
   },
   "dialogs": {
     "unsaved": "Cambios sin guardar",
@@ -385,7 +406,10 @@
     "later": "Más tarde",
     "updateLatest": "Tienes la última versión, {version}.",
     "updateOffline": "No se han podido buscar actualizaciones. Inténtalo más tarde.",
-    "updateFailed": "No se ha podido instalar la actualización. Puedes seguir con esta versión."
+    "updateFailed": "No se ha podido instalar la actualización. Puedes seguir con esta versión.",
+    "pageTooLarge": "El ejercicio es demasiado grande para una sola página web. Usa vídeos o imágenes más pequeños.",
+    "logo": "Logotipo",
+    "font": "Fuentes"
   },
   "ai": {
     "draft": "Borrador con IA",
@@ -412,10 +436,10 @@
     "useKey": "Conectar",
     "createKey": "Crear una clave",
     "kept": "La clave se queda en el almacén de contraseñas de este ordenador.",
-    "failed": "No llegó ningún borrador utilizable. Inténtalo de nuevo.",
+    "failed": "No ha llegado ningún borrador utilizable. Inténtalo de nuevo.",
     "refused": "El proveedor ha rechazado esta petición.",
     "badKey": "El proveedor no acepta esta clave o este inicio de sesión.",
-    "limit": "Tu cuenta no tiene más uso disponible por ahora.",
+    "limit": "Tu cuenta ha agotado el uso disponible por ahora.",
     "offline": "No se puede contactar con el proveedor.",
     "notConnected": "No hay ninguna IA conectada."
   },
@@ -433,7 +457,7 @@
     "Author's role": "Función",
     "Author comments": "Notas",
     "Changelog": "Cambios",
-    "Changed by": "Cambiado por",
+    "Changed by": "Modificado por",
     "Date": "Fecha",
     "Description of change": "Descripción del cambio",
     "Copyright information": "Información de derechos",

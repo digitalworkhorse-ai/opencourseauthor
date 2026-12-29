@@ -12,13 +12,15 @@ A free desktop authoring tool for interactive learning content.
 - A one-minute introduction and examples to try out
 - Everything works offline. Only video links and AI drafts need internet
 - Everything else in the H5P editor, for example presentations, with your own pictures, audio and video
+- Save an exercise as one web page. Learners open it with a double click, without a learning platform and without internet
+- Corporate design: set colour, font and logo once, for the preview and for saved web pages
 - Switch to the original H5P editor and back without losing changes
 - Save safely: everything you did not change stays as it was
 - The program speaks English, French, German, Italian and Spanish. The exercise has a language of its own, which you can change later
 - If you want: drafts from a topic or a text, with your own ChatGPT, Claude or OpenAI account
 - Updates that install themselves (tested on macOS, active from the first release)
 
-Not yet: corporate design, export to SCORM and HTML, simple editors for the other content types. See [known limits](docs/ARCHITECTURE.md#known-limits).
+Not yet: export to SCORM, simple editors for the other content types. See [known limits](docs/ARCHITECTURE.md#known-limits).
 
 ## Why
 
@@ -63,7 +65,7 @@ More: [architecture and rules](docs/ARCHITECTURE.md), [design](DESIGN.md), [rele
 
 ## Licence
 
-[AGPL-3.0](LICENSE). Third-party components keep their own licences. The H5P core and editor by H5P Group are GPL-3.0 and are part of the built program. So are the content types, which come from the official H5P Hub and have different open licences.
+[AGPL-3.0](LICENSE). Third-party components keep their own licences. The H5P core and editor by H5P Group are GPL-3.0 and are part of the built program. So are the content types, which come from the official H5P Hub and have different open licences, see [third-party components](docs/THIRD-PARTY.md).
 
 ## Who is behind this
 

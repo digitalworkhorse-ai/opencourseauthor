@@ -443,6 +443,7 @@ const setMode = (next) => run(async () => {
 
 function load(next) {
   resetVideo();
+  $('pagestatus').textContent = '';
   state = next;
   choosing = false;
   mode = state.open && !simpleEditors[state.library.split(' ')[0]] ? 'full' : 'simple';
@@ -516,6 +517,9 @@ $('again').addEventListener('click', () => {
   else refreshPreview();
 });
 
+$('design').addEventListener('click', () => run(openDesign));
+$('page').addEventListener('click', savePage);
+
 $('language').addEventListener('change', () => run(async () => {
   const language = $('language').value;
   if (mode === 'full') await collect(true);
@@ -546,6 +550,8 @@ async function start() {
   $('previewtitle').textContent = $('player').title = t.preview;
   $('language').title = t.exerciseLanguage;
   $('language').setAttribute('aria-label', t.exerciseLanguage);
+  $('design').textContent = t.design.title;
+  $('page').textContent = t.savePage;
   iconButton($('again'), 'again', t.again);
   iconButton($('wide'), 'wide', t.wide);
   iconButton($('phone'), 'phone', t.phone);
