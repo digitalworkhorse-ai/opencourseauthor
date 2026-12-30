@@ -1,6 +1,29 @@
 {
   "name": "Nederlands",
   "page": {
+    "formula": {
+      "title": "Formule",
+      "insert": "Invoegen",
+      "change": "Wijzigen",
+      "wrong": "De formule is nog niet compleet.",
+      "parts": [
+        "Breuk",
+        "Wortel",
+        "Superscript",
+        "Subscript",
+        "Keer",
+        "Gedeeld door",
+        "Plusminus",
+        "Kleiner dan of gelijk aan",
+        "Groter dan of gelijk aan",
+        "Niet gelijk aan",
+        "Pi",
+        "Som",
+        "Integraal",
+        "Pijl",
+        "Chemische formule"
+      ]
+    },
     "create": "Nieuw",
     "open": "Openen",
     "save": "Opslaan",
@@ -482,7 +505,8 @@
       },
       "choosePicture": "Afbeelding kiezen",
       "dictationTask": "Luister goed en schrijf op wat je hoort.",
-      "previewWaits": "Het voorbeeld verschijnt zodra alle benodigde afbeeldingen er zijn."
+      "previewWaits": "Het voorbeeld verschijnt zodra alle benodigde afbeeldingen er zijn.",
+      "stationNames": "Namen van de stations tonen"
     },
     "pictures": {
       "title": "Afbeelding invoegen",
@@ -540,7 +564,65 @@
     "forget": "Lijst wissen",
     "draft": "niet opgeslagen",
     "removeDraft": "Concept verwijderen",
-    "removeDraftText": "“{file}” is nooit opgeslagen en kan niet worden hersteld."
+    "removeDraftText": "“{file}” is nooit opgeslagen en kan niet worden hersteld.",
+    "saveScorm2004": "Opslaan als SCORM 2004-pakket",
+    "saveScorm2004About": "Alleen als je leeromgeving om deze versie vraagt",
+    "savedPacked": "{file} is opgeslagen. De oefening is groot, daarom zijn de video’s aparte bestanden. Pak het bestand uit en open daarna index.html.",
+    "paths": {
+      "stations": "Stations op de kaart",
+      "station": "Station {number}",
+      "stationName": "Naam van het station",
+      "mapHint": "Klik op de plek op de kaart waar een station moet komen. Sleep een station om het te verplaatsen.",
+      "connected": "Paden naar andere stations",
+      "backToMap": "Terug naar de kaart",
+      "allStations": "Alle stations",
+      "tasks": "Opdrachten bij dit station",
+      "addTask": "Aan het station toevoegen",
+      "order": "Volgorde van de stations",
+      "free": "Vrije keuze",
+      "complete": "Het volgende gaat open als alles is gedaan",
+      "success": "Het volgende gaat open als alles goed is opgelost",
+      "steps": "Stappen",
+      "addStep": "Stap toevoegen",
+      "stepsHint": "Leerlingen beginnen bij stap 1. Bij elke stap bepaal jij waar die naartoe leidt.",
+      "decision": "Beslissing",
+      "leads": "Leidt naar",
+      "end": "Einde",
+      "choice": "Keuze",
+      "addChoice": "Keuze toevoegen",
+      "endTitle": "Titel aan het einde",
+      "endText": "Tekst aan het einde",
+      "endDefault": "Je bent aan het einde gekomen",
+      "unreached": "Er leidt nog geen stap hierheen.",
+      "proceed": "Verder",
+      "backwards": "Teruggaan toestaan",
+      "backToSteps": "Terug naar de stappen",
+      "pages": "Pagina’s",
+      "addPage": "Pagina toevoegen",
+      "allPages": "Alle pagina’s",
+      "pageTitle": "Titel van de pagina",
+      "toolHint": "Leerlingen vullen de pagina’s in en kunnen hun antwoorden aan het einde als document opslaan.",
+      "StandardPage": "Pagina met vragen",
+      "GoalsPage": "Doelen stellen",
+      "GoalsAssessmentPage": "Doelen beoordelen",
+      "DocumentExportPage": "Document maken",
+      "field": "Vraag met tekstveld",
+      "fieldSize": "Grootte van het veld",
+      "oneLine": "Eén regel",
+      "fewLines": "Enkele regels",
+      "manyLines": "Veel regels",
+      "required": "Moet worden ingevuld",
+      "perRow": "Afbeeldingen per rij",
+      "shape": "Vorm",
+      "wide": "Breed",
+      "classic": "Klassiek",
+      "square": "Vierkant",
+      "frame": "Kader tonen",
+      "collageMax": "In een collage passen zes afbeeldingen.",
+      "turn": "Omzetten naar een ander type",
+      "turnAbout": "Van de inhoud wordt een nieuwe oefening gemaakt. Een opgeslagen bestand blijft zoals het is.",
+      "backToStation": "Terug naar het station"
+    }
   },
   "groups": {
     "simple": "Meest gebruikt",
@@ -702,6 +784,46 @@
     "Audio": [
       "Audio",
       "Een opname afspelen"
+    ],
+    "ThreeImage": [
+      "Virtuele rondleiding",
+      "Rondkijken in 360°-foto's en van scène naar scène gaan"
+    ],
+    "KewArCode": [
+      "QR-code",
+      "Een link, tekst of contact om te scannen"
+    ],
+    "PersonalityQuiz": [
+      "Persoonlijkheidstest",
+      "De antwoorden laten zien welk type past"
+    ],
+    "InfoWall": [
+      "Infowand",
+      "Een doorzoekbare verzameling foto's en teksten"
+    ],
+    "AdventCalendar": [
+      "Adventskalender",
+      "24 vakjes met teksten, foto's of video's"
+    ],
+    "StructureStrip": [
+      "Schrijfkader",
+      "Een tekst deel voor deel schrijven"
+    ],
+    "SpeakTheWords": [
+      "Antwoord uitspreken",
+      "Een vraag mondeling beantwoorden, vereist Chrome"
+    ],
+    "SpeakTheWordsSet": [
+      "Spreekoefening",
+      "Meerdere vragen mondeling beantwoorden"
+    ],
+    "ImageMultipleHotspotQuestion": [
+      "Meerdere plekken vinden",
+      "Alle juiste plekken in de afbeelding aanklikken"
+    ],
+    "ARScavenger": [
+      "AR-speurtocht",
+      "Geprinte markers vinden met de camera en opdrachten oplossen"
     ]
   },
   "menu": {
@@ -733,7 +855,7 @@
     "updateLatest": "Je hebt de nieuwste versie, {version}.",
     "updateOffline": "Het zoeken naar updates is niet gelukt. Probeer het later opnieuw.",
     "updateFailed": "De update kon niet worden geïnstalleerd. Je kunt met deze versie blijven werken.",
-    "pageTooLarge": "De oefening is te groot voor één bestand. Gebruik kleinere video’s of afbeeldingen.",
+    "pageTooLarge": "De oefening is te groot voor één bestand. Gebruik kleinere video’s of afbeeldingen. Of sla de oefening op als SCORM-pakket.",
     "logo": "Logo",
     "font": "Lettertypen",
     "design": "Ontwerp",
@@ -742,7 +864,11 @@
     "heading": "Lettertypen",
     "picture": "Afbeeldingen",
     "material": "Documenten, afbeeldingen en video’s",
-    "audio": "Opnamen"
+    "audio": "Opnamen",
+    "fileDamaged": "Dit bestand is beschadigd of geen H5P-bestand.",
+    "fileMissing": "Het bestand is niet gevonden. Misschien is het verplaatst of verwijderd.",
+    "diskFull": "Er is niet genoeg ruimte op de schijf.",
+    "noAccess": "Je hebt geen toestemming voor dit bestand of deze map."
   },
   "ai": {
     "newTask": "Waar gaat het over? Vul een onderwerp in of plak een tekst",

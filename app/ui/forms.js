@@ -137,7 +137,7 @@ function options(content, list) {
   });
   return el('div', { className: 'line behaviour' }, el('span'), el('div', {},
     ...(rows.length ? [el('h2', { textContent: t.behaviour }), ...rows] : []),
-    el('div', { className: 'links' }, button({ className: 'all', textContent: t.all }, () => setMode('full')))));
+    el('div', { className: 'links' }, button({ className: 'all', textContent: t.all }, () => setMode('full')), ...turnLink())));
 }
 const behaviour = (key, normal = true, name = key) => [name, ['behaviour', key], normal];
 

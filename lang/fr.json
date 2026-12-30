@@ -1,6 +1,29 @@
 {
   "name": "Français",
   "page": {
+    "formula": {
+      "title": "Formule",
+      "insert": "Insérer",
+      "change": "Modifier",
+      "wrong": "La formule n'est pas encore complète.",
+      "parts": [
+        "Fraction",
+        "Racine",
+        "Exposant",
+        "Indice",
+        "Fois",
+        "Divisé par",
+        "Plus ou moins",
+        "Inférieur ou égal",
+        "Supérieur ou égal",
+        "Différent",
+        "Pi",
+        "Somme",
+        "Intégrale",
+        "Flèche",
+        "Formule chimique"
+      ]
+    },
     "create": "Nouveau",
     "open": "Ouvrir",
     "save": "Enregistrer",
@@ -482,7 +505,8 @@
       },
       "choosePicture": "Choisir une image",
       "dictationTask": "Écoute bien et écris ce que tu entends.",
-      "previewWaits": "L’aperçu apparaît dès que toutes les images nécessaires sont là."
+      "previewWaits": "L’aperçu apparaît dès que toutes les images nécessaires sont là.",
+      "stationNames": "Afficher les noms des étapes"
     },
     "pictures": {
       "title": "Insérer une image",
@@ -540,7 +564,65 @@
     "forget": "Vider la liste",
     "draft": "non enregistré",
     "removeDraft": "Supprimer le brouillon",
-    "removeDraftText": "« {file} » n’a jamais été enregistré et ne pourra pas être récupéré."
+    "removeDraftText": "« {file} » n’a jamais été enregistré et ne pourra pas être récupéré.",
+    "saveScorm2004": "Enregistrer en paquet SCORM 2004",
+    "saveScorm2004About": "Seulement si ta plateforme demande cette version",
+    "savedPacked": "{file} est enregistré. L’exercice est volumineux, ses vidéos sont donc des fichiers séparés. Décompresse le fichier, puis ouvre index.html.",
+    "paths": {
+      "stations": "Étapes sur la carte",
+      "station": "Étape {number}",
+      "stationName": "Nom de l’étape",
+      "mapHint": "Clique sur la carte à l’endroit où tu veux placer une étape. Fais-la glisser pour la déplacer.",
+      "connected": "Chemins vers d’autres étapes",
+      "backToMap": "Retour à la carte",
+      "allStations": "Toutes les étapes",
+      "tasks": "Exercices de cette étape",
+      "addTask": "Ajouter à l’étape",
+      "order": "Ordre des étapes",
+      "free": "Choix libre",
+      "complete": "La suivante s’ouvre quand tout est fait",
+      "success": "La suivante s’ouvre quand tout est réussi",
+      "steps": "Étapes",
+      "addStep": "Ajouter une étape",
+      "stepsHint": "Les apprenants commencent à l’étape 1. Pour chaque étape, tu décides où elle mène.",
+      "decision": "Décision",
+      "leads": "Mène à",
+      "end": "Fin",
+      "choice": "Choix",
+      "addChoice": "Ajouter un choix",
+      "endTitle": "Titre à la fin",
+      "endText": "Texte à la fin",
+      "endDefault": "Tu es arrivé à la fin",
+      "unreached": "Aucun chemin ne mène encore à cette étape.",
+      "proceed": "Continuer",
+      "backwards": "Permettre de revenir en arrière",
+      "backToSteps": "Retour aux étapes",
+      "pages": "Pages",
+      "addPage": "Ajouter une page",
+      "allPages": "Toutes les pages",
+      "pageTitle": "Titre de la page",
+      "toolHint": "Les apprenants remplissent les pages et peuvent enregistrer leurs réponses dans un document à la fin.",
+      "StandardPage": "Page de questions",
+      "GoalsPage": "Fixer des objectifs",
+      "GoalsAssessmentPage": "Évaluer les objectifs",
+      "DocumentExportPage": "Créer le document",
+      "field": "Question avec champ de texte",
+      "fieldSize": "Taille du champ",
+      "oneLine": "Une ligne",
+      "fewLines": "Quelques lignes",
+      "manyLines": "Beaucoup de lignes",
+      "required": "Réponse obligatoire",
+      "perRow": "Images par rangée",
+      "shape": "Format",
+      "wide": "Large",
+      "classic": "Classique",
+      "square": "Carré",
+      "frame": "Afficher un cadre",
+      "collageMax": "Un collage peut contenir six images.",
+      "turn": "Convertir en un autre type",
+      "turnAbout": "Un nouvel exercice est créé à partir du contenu. Un fichier déjà enregistré ne change pas.",
+      "backToStation": "Retour à l’étape"
+    }
   },
   "groups": {
     "simple": "Les plus utilisés",
@@ -702,6 +784,46 @@
     "Audio": [
       "Audio",
       "Écouter un enregistrement"
+    ],
+    "ThreeImage": [
+      "Visite virtuelle",
+      "Explorer des images à 360° et passer d'une scène à l'autre"
+    ],
+    "KewArCode": [
+      "Code QR",
+      "Un lien, un texte ou un contact à scanner"
+    ],
+    "PersonalityQuiz": [
+      "Test de personnalité",
+      "Les réponses montrent quel type correspond"
+    ],
+    "InfoWall": [
+      "Mur d'informations",
+      "Une collection d'images et de textes à parcourir"
+    ],
+    "AdventCalendar": [
+      "Calendrier de l'Avent",
+      "24 fenêtres avec des textes, images ou vidéos"
+    ],
+    "StructureStrip": [
+      "Trame d'écriture",
+      "Écrire un texte section par section"
+    ],
+    "SpeakTheWords": [
+      "Dire la réponse",
+      "Répondre à une question à l'oral, nécessite Chrome"
+    ],
+    "SpeakTheWordsSet": [
+      "Exercice oral",
+      "Plusieurs questions à répondre à l'oral"
+    ],
+    "ImageMultipleHotspotQuestion": [
+      "Trouver plusieurs endroits",
+      "Cliquer sur tous les bons endroits de l'image"
+    ],
+    "ARScavenger": [
+      "Chasse au trésor en RA",
+      "Trouver des marqueurs imprimés avec la caméra et résoudre des tâches"
     ]
   },
   "menu": {
@@ -733,7 +855,7 @@
     "updateLatest": "Tu as la dernière version, {version}.",
     "updateOffline": "La recherche de mises à jour n’a pas fonctionné. Réessaie plus tard.",
     "updateFailed": "La mise à jour n’a pas pu être installée. Tu peux continuer avec cette version.",
-    "pageTooLarge": "L’exercice est trop volumineux pour un seul fichier. Des vidéos ou des images plus petites peuvent aider.",
+    "pageTooLarge": "L’exercice est trop volumineux pour un seul fichier. Des vidéos ou des images plus petites peuvent aider. Ou enregistre-le comme paquet SCORM.",
     "logo": "Logo",
     "font": "Polices",
     "design": "Design",
@@ -742,7 +864,11 @@
     "heading": "Polices",
     "picture": "Images",
     "material": "Documents, images et vidéos",
-    "audio": "Enregistrements"
+    "audio": "Enregistrements",
+    "fileDamaged": "Ce fichier est endommagé ou n’est pas un fichier H5P.",
+    "fileMissing": "Le fichier est introuvable. Il a peut-être été déplacé ou supprimé.",
+    "diskFull": "Il n’y a pas assez d’espace sur le disque.",
+    "noAccess": "Tu n’as pas l’autorisation d’utiliser ce fichier ou ce dossier."
   },
   "ai": {
     "newTask": "De quoi s’agit-il ? Saisis un sujet ou colle un texte",

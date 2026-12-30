@@ -1,6 +1,29 @@
 {
   "name": "Dansk",
   "page": {
+    "formula": {
+      "title": "Formel",
+      "insert": "Indsæt",
+      "change": "Ret",
+      "wrong": "Formlen er ikke færdig endnu.",
+      "parts": [
+        "Brøk",
+        "Rod",
+        "Hævet",
+        "Sænket",
+        "Gange",
+        "Divideret med",
+        "Plus-minus",
+        "Mindre end eller lig med",
+        "Større end eller lig med",
+        "Forskellig fra",
+        "Pi",
+        "Sum",
+        "Integral",
+        "Pil",
+        "Kemisk formel"
+      ]
+    },
     "create": "Ny",
     "open": "Åbn",
     "save": "Gem",
@@ -482,7 +505,8 @@
       },
       "choosePicture": "Vælg billede",
       "dictationTask": "Lyt godt efter, og skriv det, du hører.",
-      "previewWaits": "Forhåndsvisningen kommer frem, når alle de nødvendige billeder er på plads."
+      "previewWaits": "Forhåndsvisningen kommer frem, når alle de nødvendige billeder er på plads.",
+      "stationNames": "Vis stationernes navne"
     },
     "pictures": {
       "title": "Indsæt billede",
@@ -540,7 +564,65 @@
     "forget": "Ryd listen",
     "draft": "ikke gemt",
     "removeDraft": "Slet kladde",
-    "removeDraftText": "”{file}” er aldrig blevet gemt og kan ikke gendannes."
+    "removeDraftText": "”{file}” er aldrig blevet gemt og kan ikke gendannes.",
+    "saveScorm2004": "Gem som SCORM 2004-pakke",
+    "saveScorm2004About": "Kun hvis din læringsplatform kræver denne version",
+    "savedPacked": "{file} er gemt. Øvelsen er stor, så videoerne ligger som separate filer. Pak filen ud, og åbn derefter index.html.",
+    "paths": {
+      "stations": "Stationer på kortet",
+      "station": "Station {number}",
+      "stationName": "Stationens navn",
+      "mapHint": "Klik på kortet, hvor en station skal være. Træk en station for at flytte den.",
+      "connected": "Veje til andre stationer",
+      "backToMap": "Tilbage til kortet",
+      "allStations": "Alle stationer",
+      "tasks": "Opgaver på stationen",
+      "addTask": "Føj til stationen",
+      "order": "Stationernes rækkefølge",
+      "free": "Frit valg",
+      "complete": "Den næste åbner, når alt er lavet",
+      "success": "Den næste åbner, når alt er løst rigtigt",
+      "steps": "Trin",
+      "addStep": "Tilføj et trin",
+      "stepsHint": "Eleverne begynder ved trin 1. For hvert trin bestemmer du, hvor det fører hen.",
+      "decision": "Beslutning",
+      "leads": "Fører til",
+      "end": "Slut",
+      "choice": "Valg",
+      "addChoice": "Tilføj et valg",
+      "endTitle": "Overskrift til sidst",
+      "endText": "Tekst til sidst",
+      "endDefault": "Du er nået til slutningen",
+      "unreached": "Der er endnu ingen trin, der fører hertil.",
+      "proceed": "Fortsæt",
+      "backwards": "Tillad at gå tilbage",
+      "backToSteps": "Tilbage til trinnene",
+      "pages": "Sider",
+      "addPage": "Tilføj en side",
+      "allPages": "Alle sider",
+      "pageTitle": "Sidens titel",
+      "toolHint": "Eleverne udfylder siderne og kan til sidst gemme deres svar som et dokument.",
+      "StandardPage": "Side med spørgsmål",
+      "GoalsPage": "Sæt mål",
+      "GoalsAssessmentPage": "Vurdér mål",
+      "DocumentExportPage": "Opret dokumentet",
+      "field": "Spørgsmål med tekstfelt",
+      "fieldSize": "Feltets størrelse",
+      "oneLine": "Én linje",
+      "fewLines": "Nogle linjer",
+      "manyLines": "Mange linjer",
+      "required": "Skal udfyldes",
+      "perRow": "Billeder pr. række",
+      "shape": "Format",
+      "wide": "Bredt",
+      "classic": "Klassisk",
+      "square": "Kvadratisk",
+      "frame": "Vis en ramme",
+      "collageMax": "Der er plads til seks billeder i en collage.",
+      "turn": "Lav om til en anden type",
+      "turnAbout": "Der laves en ny øvelse af indholdet. En gemt fil ændres ikke.",
+      "backToStation": "Tilbage til stationen"
+    }
   },
   "groups": {
     "simple": "Mest brugt",
@@ -702,6 +784,46 @@
     "Audio": [
       "Lyd",
       "Afspil en optagelse"
+    ],
+    "ThreeImage": [
+      "Virtuel rundtur",
+      "Se dig omkring i 360°-billeder, og gå fra scene til scene"
+    ],
+    "KewArCode": [
+      "QR-kode",
+      "Et link, en tekst eller en kontakt til scanning"
+    ],
+    "PersonalityQuiz": [
+      "Personlighedstest",
+      "Svarene viser, hvilken type der passer"
+    ],
+    "InfoWall": [
+      "Infovæg",
+      "En samling af billeder og tekster, man kan søge i"
+    ],
+    "AdventCalendar": [
+      "Julekalender",
+      "24 låger med tekster, billeder eller videoer"
+    ],
+    "StructureStrip": [
+      "Skriveskabelon",
+      "Skriv en tekst afsnit for afsnit"
+    ],
+    "SpeakTheWords": [
+      "Sig svaret",
+      "Svar mundtligt på et spørgsmål, kræver Chrome"
+    ],
+    "SpeakTheWordsSet": [
+      "Taleøvelse",
+      "Flere spørgsmål, der besvares mundtligt"
+    ],
+    "ImageMultipleHotspotQuestion": [
+      "Find flere steder",
+      "Klik på alle de rigtige steder i billedet"
+    ],
+    "ARScavenger": [
+      "AR-skattejagt",
+      "Find trykte markører med kameraet, og løs opgaver"
     ]
   },
   "menu": {
@@ -733,7 +855,7 @@
     "updateLatest": "Du har den nyeste version ({version}).",
     "updateOffline": "Det lykkedes ikke at søge efter opdateringer. Prøv igen senere.",
     "updateFailed": "Opdateringen kunne ikke installeres. Du kan arbejde videre med denne version.",
-    "pageTooLarge": "Øvelsen er for stor til en enkelt fil. Brug mindre videoer eller billeder.",
+    "pageTooLarge": "Øvelsen er for stor til en enkelt fil. Brug mindre videoer eller billeder. Eller gem den som SCORM-pakke.",
     "logo": "Logo",
     "font": "Skrifttyper",
     "design": "Design",
@@ -742,7 +864,11 @@
     "heading": "Skrifttyper",
     "picture": "Billeder",
     "material": "Dokumenter, billeder og videoer",
-    "audio": "Optagelser"
+    "audio": "Optagelser",
+    "fileDamaged": "Filen er beskadiget eller er ikke en H5P-fil.",
+    "fileMissing": "Filen blev ikke fundet. Den er måske flyttet eller slettet.",
+    "diskFull": "Der er ikke plads nok på drevet.",
+    "noAccess": "Du har ikke adgang til filen eller mappen."
   },
   "ai": {
     "newTask": "Hvad handler det om? Skriv et emne, eller indsæt en tekst",

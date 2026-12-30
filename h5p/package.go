@@ -47,10 +47,16 @@ type Package struct {
 	closed  bool
 }
 
+// ErrDamaged is returned for files that are not H5P files or are incomplete.
+var ErrDamaged = errors.New("not a complete H5P file")
+
 // Open opens and checks a .h5p file. Call Close when done.
 func Open(file string) (*Package, error) {
 	archive, err := zip.OpenReader(file)
 	if err != nil {
+		if errors.Is(err, zip.ErrFormat) || errors.Is(err, io.ErrUnexpectedEOF) {
+			err = fmt.Errorf("%w: %v", ErrDamaged, err)
+		}
 		return nil, fmt.Errorf("open %s: %w", filepath.Base(file), err)
 	}
 	p := &Package{
@@ -59,7 +65,7 @@ func Open(file string) (*Package, error) {
 	}
 	if err := p.load(); err != nil {
 		archive.Close()
-		return nil, fmt.Errorf("open %s: %w", filepath.Base(file), err)
+		return nil, fmt.Errorf("open %s: %w: %v", filepath.Base(file), ErrDamaged, err)
 	}
 	return p, nil
 }
@@ -68,14 +74,14 @@ func Open(file string) (*Package, error) {
 func Read(name string, data []byte) (*Package, error) {
 	archive, err := zip.NewReader(bytes.NewReader(data), int64(len(data)))
 	if err != nil {
-		return nil, fmt.Errorf("open %s: %w", name, err)
+		return nil, fmt.Errorf("open %s: %w: %v", name, ErrDamaged, err)
 	}
 	p := &Package{
 		Name: name, files: archive.File,
 		media: map[string][]byte{}, docs: map[string][]byte{}, dirty: map[string]bool{},
 	}
 	if err := p.load(); err != nil {
-		return nil, fmt.Errorf("open %s: %w", name, err)
+		return nil, fmt.Errorf("open %s: %w: %v", name, ErrDamaged, err)
 	}
 	return p, nil
 }

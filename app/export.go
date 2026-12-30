@@ -49,12 +49,23 @@ var pageHead = template.Must(template.New("").Parse(`<!doctype html>
 // exportPage saves the exercise as one web page, which works without a
 // learning platform and without internet.
 func (s *Server) exportPage(w http.ResponseWriter, r *http.Request) {
-	s.export(w, ".html", func(out io.Writer) error { return s.writePage(out, nil) })
+	s.mu.RLock()
+	large := s.largePage()
+	s.mu.RUnlock()
+	if large {
+		s.export(w, ".zip", s.writeLargePage)
+		return
+	}
+	s.export(w, ".html", func(out io.Writer) error { return s.writePage(out, nil, nil) })
 }
 
 // exportScorm saves it for learning platforms that do not know H5P.
 func (s *Server) exportScorm(w http.ResponseWriter, r *http.Request) {
 	s.export(w, ".zip", s.writeScorm)
+}
+
+func (s *Server) exportScorm2004(w http.ResponseWriter, r *http.Request) {
+	s.export(w, ".zip", s.writeScorm2004)
 }
 
 func (s *Server) export(w http.ResponseWriter, ending string, write func(io.Writer) error) {
@@ -88,12 +99,12 @@ func (s *Server) export(w http.ResponseWriter, ending string, write func(io.Writ
 		if errors.Is(err, errPageTooLarge) || errors.Is(err, h5p.ErrTooLarge) {
 			err = errors.New(s.Texts().Dialogs["pageTooLarge"])
 		}
-		fail(w, http.StatusUnprocessableEntity, err)
+		fail(w, http.StatusUnprocessableEntity, s.Said(err))
 		return
 	}
 	s.mu.RLock()
 	defer s.mu.RUnlock()
-	reply(w, map[string]any{"saved": true, "file": filepath.Base(target),
+	reply(w, map[string]any{"saved": true, "file": filepath.Base(target), "packed": ending == ".zip",
 		// YouTube does not play in a page that was opened from the disk.
 		"youtube": s.pkg != nil && bytes.Contains(s.pkg.Content(), []byte("video/YouTube"))})
 }
@@ -125,13 +136,14 @@ func (s *Server) saveExport(target string, write func(io.Writer) error) error {
 	return os.Rename(file.Name(), target)
 }
 
-// writePage needs the lock. The last script is optional.
-func (s *Server) writePage(w io.Writer, last []byte) error {
+// writePage needs the lock. The last script is optional. beside has the
+// addresses of files of the content that are not part of the page.
+func (s *Server) writePage(w io.Writer, last []byte, beside map[string]string) error {
 	if s.pkg == nil {
 		return errNoPackage
 	}
 	main := s.mainLibrary()
-	deps, err := s.pkg.Dependencies()
+	deps, err := s.pkg.Shown(s.libs)
 	if err != nil || main == nil {
 		return errors.New("the main content type is missing in this file")
 	}
@@ -161,7 +173,15 @@ func (s *Server) writePage(w io.Writer, last []byte) error {
 		return err
 	}
 	for name, open := range s.pkg.UsedFiles() {
-		data, err := open()
+		if beside["content/"+name] != "" {
+			continue
+		}
+		file, err := open()
+		var data []byte
+		if err == nil {
+			data, err = io.ReadAll(io.LimitReader(file, maxPage+1))
+			file.Close()
+		}
 		if err == nil {
 			err = add("content/"+name, data)
 		}
@@ -208,7 +228,15 @@ func (s *Server) writePage(w io.Writer, last []byte) error {
 			}
 			writeScript(&scripts, raw)
 		}
-		for _, f := range lib.Media() {
+		files := lib.Media()
+		if lib.MachineName == mathLibrary {
+			for _, name := range []string{"base", "nemeth", "en", mathLanguage(language)} {
+				if f := lib.File("dist/sre/mathmaps/" + name + ".json"); f != nil && !slices.Contains(files, f) {
+					files = append(files, f)
+				}
+			}
+		}
+		for _, f := range files {
 			raw, err := h5p.ReadFile(f)
 			if err == nil {
 				if path.Ext(f.Name) == ".css" {
@@ -232,7 +260,7 @@ func (s *Server) writePage(w io.Writer, last []byte) error {
 	// Most free licenses ask to name the author. H5P then has a button for it.
 	credits := bytes.Contains(s.pkg.Content(), []byte(`"license":"CC BY`))
 	integration, err := json.Marshal(map[string]any{
-		"url": pageBase + "h5p", "urlLibraries": pageBase + "libraries", "libraryDirectories": folders,
+		"url": pageBase + "h5p", "urlLibraries": pageBase + "libraries", "libraryDirectories": folders, "libraryConfig": mathConfig(language),
 		"postUserStatistics": false, "saveFreq": false, "loadedJs": []string{}, "loadedCss": []string{},
 		"l10n": map[string]any{"H5P": labels(semantics.L10n, texts)},
 		"core": map[string]any{"scripts": []string{}, "styles": []string{}},
@@ -253,6 +281,13 @@ func (s *Server) writePage(w io.Writer, last []byte) error {
 	w.Write(styles.Bytes())
 	fmt.Fprintf(w, "<script type=\"text/x-style\">%s</script>\n", s.designs.used().css())
 	var first bytes.Buffer
+	if len(beside) > 0 {
+		names, err := json.Marshal(beside)
+		if err != nil {
+			return err
+		}
+		writeScript(&first, slices.Concat([]byte("window.filesBeside = "), names, []byte(";")))
+	}
 	writeScript(&first, start)
 	writeScript(&first, slices.Concat([]byte("window.H5PIntegration = "), integration, []byte(";")))
 	w.Write(first.Bytes())

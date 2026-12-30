@@ -333,7 +333,7 @@ func (c *changer) fit(here place, value any) (any, error) {
 		if err != nil {
 			return nil, errors.New("this is a number")
 		}
-		if f.Min != nil && n < *f.Min || f.Max != nil && n > *f.Max {
+		if f.Min != nil && n < float64(*f.Min) || f.Max != nil && n > float64(*f.Max) {
 			return nil, errors.New("the number is out of range")
 		}
 		return json.Number(strconv.FormatFloat(n, 'f', -1, 64)), nil

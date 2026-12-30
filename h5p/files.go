@@ -2,6 +2,7 @@ package h5p
 
 import (
 	"archive/zip"
+	"bytes"
 	"errors"
 	"fmt"
 	"io"
@@ -66,8 +67,8 @@ func (l *Library) Media() []*zip.File {
 
 // UsedFiles returns the files in the folder "content" that the exercise
 // mentions, by their name in this folder.
-func (p *Package) UsedFiles() iter.Seq2[string, func() ([]byte, error)] {
-	return func(yield func(string, func() ([]byte, error)) bool) {
+func (p *Package) UsedFiles() iter.Seq2[string, func() (io.ReadCloser, error)] {
+	return func(yield func(string, func() (io.ReadCloser, error)) bool) {
 		content, err := decode(p.docs[contentName])
 		if err != nil {
 			return
@@ -76,7 +77,7 @@ func (p *Package) UsedFiles() iter.Seq2[string, func() ([]byte, error)] {
 		addTexts(&all, content)
 		used := func(name string) bool { return strings.Contains(all.String(), path.Base(name)) }
 		for _, name := range p.usedMedia() {
-			if !yield(strings.TrimPrefix(name, "content/"), func() ([]byte, error) { return p.media[name], nil }) {
+			if !yield(strings.TrimPrefix(name, "content/"), func() (io.ReadCloser, error) { return io.NopCloser(bytes.NewReader(p.media[name])), nil }) {
 				return
 			}
 		}
@@ -85,7 +86,7 @@ func (p *Package) UsedFiles() iter.Seq2[string, func() ([]byte, error)] {
 			if !ok || f.Name == contentName || f.FileInfo().IsDir() || p.media[f.Name] != nil || !used(name) {
 				continue
 			}
-			if !yield(name, func() ([]byte, error) { return ReadFile(f) }) {
+			if !yield(name, f.Open) {
 				return
 			}
 		}

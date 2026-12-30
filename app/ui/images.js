@@ -188,6 +188,7 @@ const ready = {
   ImageJuxtaposition: (c) => c.imageBefore?.imageBefore?.params?.file?.path && c.imageAfter?.imageAfter?.params?.file?.path,
   Agamotto: (c) => c.items?.filter((one) => one.image?.params?.file?.path).length > 1, GuessTheAnswer: (c) => c.media?.library,
   ImageHotspots: (c) => c.image?.path, ImageHotspotQuestion: (c) => c.imageHotspotQuestion?.backgroundImageSettings?.path,
+  Collage: (c) => c.collage?.clips?.some((one) => one.image?.path), GameMap: (c) => c.gamemapSteps?.gamemap?.elements?.length && c.gamemapSteps.backgroundImageSettings?.backgroundImage?.path,
   DragQuestion: (c) => c.question?.task?.elements?.every((one) => one.type) && c.question.task.dropZones?.every((zone) => zone.correctElements),
 };
 function unfinished(library, params) {

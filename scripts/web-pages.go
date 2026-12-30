@@ -28,6 +28,8 @@ func main() {
 	}
 	replace(`<script type="module" src="/wails/runtime.js"></script>`, `<script type="application/json" id="web">`+string(config)+`</script>
 <script src="/web.js"></script>`)
+	// Speaking exercises and the scavenger hunt. The window of the Mac program would crash.
+	replace(`allow="fullscreen; autoplay"`, `allow="fullscreen; autoplay; microphone; camera"`)
 	replace("<!-- Lets the menu of the program call the page. Wails serves it. -->\n", "")
 	replace("<body>\n", `<body class="web">
 <div id="loading"><h1></h1><p></p><progress value="0"></progress></div>

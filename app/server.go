@@ -17,12 +17,15 @@ import (
 	"net/http"
 	"path"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
 
 	"github.com/digitalworkhorse-ai/opencourseauthor/h5p"
+	"github.com/digitalworkhorse-ai/opencourseauthor/lang"
 )
 
 //go:embed ui
@@ -33,6 +36,8 @@ const maxBody = 64 << 20
 
 // Server holds the opened package. The zero value is not usable, see New.
 type Server struct {
+	turned sync.Map // see turns
+
 	// AskFile lets the user pick a file. It returns "" when cancelled. The
 	// path never comes from the page, because content types run their own
 	// scripts there.
@@ -154,6 +159,7 @@ func New(vendor fs.FS, types []byte) (*Server, error) {
 	s.mux.HandleFunc("POST /api/design/export", s.exportDesign)
 	s.mux.HandleFunc("POST /api/page", s.exportPage)
 	s.mux.HandleFunc("POST /api/scorm", s.exportScorm)
+	s.mux.HandleFunc("POST /api/scorm2004", s.exportScorm2004)
 	s.frames.init(s, vendor)
 	return s, nil
 }
@@ -245,6 +251,30 @@ func fail(w http.ResponseWriter, code int, err error) {
 	json.NewEncoder(w).Encode(map[string]any{"success": false, "message": err.Error()})
 }
 
+// Said returns the reason in words that people understand, in their language.
+// The log has the details.
+func (s *Server) Said(err error) error { return said(err, s.Texts()) }
+
+func said(err error, texts *lang.Texts) error {
+	key := ""
+	switch {
+	case err == nil:
+		return nil
+	case errors.Is(err, h5p.ErrDamaged):
+		key = "fileDamaged"
+	case errors.Is(err, fs.ErrNotExist):
+		key = "fileMissing"
+	case errors.Is(err, fs.ErrPermission):
+		key = "noAccess"
+	case errors.Is(err, syscall.ENOSPC), runtime.GOOS == "windows" && errors.Is(err, syscall.Errno(112)):
+		key = "diskFull"
+	default:
+		return err
+	}
+	log.Print(err)
+	return errors.New(texts.Dialogs[key])
+}
+
 func reply(w http.ResponseWriter, value any) {
 	w.Header().Set("Content-Type", "application/json")
 	if err := json.NewEncoder(w).Encode(value); err != nil {
@@ -257,7 +287,7 @@ func (s *Server) writeState(w http.ResponseWriter) {
 		reply(w, map[string]any{"open": false, "frames": s.frames.base})
 		return
 	}
-	main, language, languages, parts, inner := "", "", []string{}, []string{}, []string{}
+	main, language, languages, parts, inner, turns := "", "", []string{}, []string{}, []string{}, []string{}
 	if lib := s.mainLibrary(); lib != nil {
 		main, language, languages = lib.String(), s.pkg.Language(lib, s.libs), lib.Languages()
 		for _, name := range s.parts(lib) {
@@ -265,7 +295,7 @@ func (s *Server) writeState(w http.ResponseWriter) {
 				parts = append(parts, name)
 			}
 		}
-		inner = s.inner(lib)
+		inner, turns = s.inner(lib), s.turns(lib)
 	}
 	reply(w, map[string]any{
 		"open":    true,
@@ -280,6 +310,7 @@ func (s *Server) writeState(w http.ResponseWriter) {
 		"language": language, "languages": languages,
 		"parts": parts, // what can be put into the exercise
 		"inner": inner, // and what can be in those
+		"turns": turns, // what it can be turned into
 	})
 }
 
@@ -316,7 +347,10 @@ func (s *Server) listTypes(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) create(w http.ResponseWriter, r *http.Request) {
-	var body struct{ Library, Title, Language string }
+	var body struct {
+		Library, Title, Language string
+		Keep                     bool // the files of the open exercise go along
+	}
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16)).Decode(&body); err != nil {
 		fail(w, http.StatusBadRequest, err)
 		return
@@ -326,11 +360,15 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusNotFound, errors.New("unknown content type"))
 		return
 	}
-	if s.MayDiscard != nil && !s.MayDiscard() {
+	// Nothing is lost if the content goes along.
+	if !body.Keep && s.MayDiscard != nil && !s.MayDiscard() {
 		s.state(w, r)
 		return
 	}
 	pkg, err := h5p.Create(body.Title, path.Base(body.Language), lib, s.types)
+	if err == nil && body.Keep {
+		err = s.takeMedia(pkg)
+	}
 	if err == nil {
 		err = s.use(pkg)
 	}
@@ -339,6 +377,48 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.state(w, r)
+}
+
+// takeMedia copies the pictures, recordings and videos of the open exercise.
+func (s *Server) takeMedia(to *h5p.Package) error {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	if s.pkg == nil {
+		return errNoPackage
+	}
+	for name, open := range s.pkg.UsedFiles() {
+		file, err := open()
+		if err != nil {
+			return err
+		}
+		data, err := io.ReadAll(file)
+		file.Close()
+		if err == nil {
+			err = to.AddMedia(name, data)
+		}
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// turns returns the types that can hold the open exercise as it is, by name.
+// Cards can also become the other kind of cards.
+func (s *Server) turns(main *h5p.Library) []string {
+	if known, ok := s.turned.Load(main.String()); ok {
+		return known.([]string)
+	}
+	names := []string{}
+	for _, lib := range s.types.Newest() {
+		cards := map[string]string{"H5P.Dialogcards": "H5P.Flashcards", "H5P.Flashcards": "H5P.Dialogcards"}[main.MachineName]
+		if lib.Runnable == 1 && (lib.MachineName == cards || slices.Contains(lib.Parts(), main.String())) {
+			names = append(names, strings.TrimPrefix(lib.MachineName, "H5P."))
+		}
+	}
+	slices.Sort(names)
+	s.turned.Store(main.String(), names)
+	return names
 }
 
 func (s *Server) state(w http.ResponseWriter, r *http.Request) {
@@ -357,7 +437,7 @@ func (s *Server) open(w http.ResponseWriter, r *http.Request) {
 		err = s.Open(file)
 	}
 	if err != nil {
-		fail(w, http.StatusUnprocessableEntity, err)
+		fail(w, http.StatusUnprocessableEntity, s.Said(err))
 		return
 	}
 	s.state(w, r)
@@ -397,10 +477,18 @@ func (s *Server) edits(w http.ResponseWriter, r *http.Request) {
 		if err := s.pkg.Apply(edits...); err != nil {
 			return err
 		}
-		if !slices.ContainsFunc(edits, func(e h5p.Edit) bool { return bytes.Contains(e.Value, []byte(`"library"`)) }) {
+		named, err := s.pkg.Dependencies()
+		if err != nil {
+			return err
+		}
+		shown, err := s.pkg.Shown(s.libs)
+		if err != nil {
+			return err
+		}
+		if len(shown) == len(named) && !slices.ContainsFunc(edits, func(e h5p.Edit) bool { return bytes.Contains(e.Value, []byte(`"library"`)) }) {
 			return nil
 		}
-		err := s.pkg.AddLibraries(s.libs)
+		err = s.pkg.AddLibraries(s.libs)
 		if err != nil {
 			s.pkg.SetContent(before)
 		}
@@ -480,7 +568,7 @@ func (s *Server) save(w http.ResponseWriter, r *http.Request) {
 		// Saving opens the file again, so the libraries in it have to be found again.
 		own, findErr := pkg.Libraries()
 		maps.Copy(s.libs, own)
-		return errors.Join(err, findErr)
+		return said(errors.Join(err, findErr), lang.Get(s.language)) // the lock is taken
 	})
 }
 

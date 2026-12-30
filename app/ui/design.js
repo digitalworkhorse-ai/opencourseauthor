@@ -193,14 +193,15 @@ const exportAs = (address, saving, done) => {
     if (mode === 'full') await collect(false);
     tell(saving);
     try {
-      const { saved, file, youtube } = await call(address, {});
-      tell(saved ? done(file, youtube) : '');
+      const { saved, file, youtube, packed } = await call(address, {});
+      tell(saved ? done(file, youtube, packed) : '');
     } catch (error) {
       tell('');
       throw error;
     }
   });
 };
-const savePage = () => exportAs('/api/page', t.savingPage, (file, youtube) => t.savedPage.replace('{file}', file) + (youtube ? ' ' + t.pageYouTube : ''));
+const savePage = () => exportAs('/api/page', t.savingPage, (file, youtube, packed) => (packed ? t.savedPacked : t.savedPage).replace('{file}', file) + (youtube ? ' ' + t.pageYouTube : ''));
 const saveScorm = () => exportAs('/api/scorm', t.savingScorm, (file) => t.savedScorm.replace('{file}', file));
+const saveScorm2004 = () => exportAs('/api/scorm2004', t.savingScorm, (file) => t.savedScorm.replace('{file}', file));
 Object.assign(window, { savePage, saveScorm });

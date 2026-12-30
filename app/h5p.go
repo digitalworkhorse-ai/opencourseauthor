@@ -8,6 +8,7 @@ import (
 	"io/fs"
 	"net/http"
 	"path"
+	"slices"
 	"strings"
 
 	"github.com/digitalworkhorse-ai/opencourseauthor/h5p"
@@ -110,6 +111,22 @@ func (s *Server) integration() map[string]any {
 	}
 }
 
+const mathLibrary = "H5P.MathDisplay"
+
+// mathLanguage is the language in which formulas are read aloud.
+func mathLanguage(language string) string {
+	language, _, _ = strings.Cut(language, "-")
+	if slices.Contains(strings.Fields("af ca da de es fr hi it ko nb nn sv"), language) {
+		return language
+	}
+	return "en"
+}
+
+func mathConfig(language string) map[string]any {
+	return map[string]any{mathLibrary: map[string]any{"renderer": map[string]any{"mathjax": map[string]any{
+		"config": map[string]any{"options": map[string]any{"sre": map[string]any{"locale": mathLanguage(language)}}}}}}}
+}
+
 func (s *Server) play(w http.ResponseWriter, r *http.Request) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
@@ -118,7 +135,7 @@ func (s *Server) play(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	main, content := s.mainLibrary(), s.pkg.Content()
-	deps, err := s.pkg.Dependencies()
+	deps, err := s.pkg.Shown(s.libs)
 	if part := r.FormValue("part"); part != "" && err == nil {
 		// One exercise of a video, quiz or page on its own.
 		if main, content = s.partAt(part); main != nil {
@@ -133,6 +150,7 @@ func (s *Server) play(w http.ResponseWriter, r *http.Request) {
 	integration := s.integration()
 	integration["core"] = map[string]any{"scripts": s.frames.coreScripts, "styles": s.frames.coreStyles}
 	integration["loadedJs"], integration["loadedCss"] = scripts, styles
+	integration["libraryConfig"] = mathConfig(s.pkg.Language(s.mainLibrary(), s.libs))
 	integration["contents"] = map[string]any{"cid-1": map[string]any{
 		"library":         main.String(),
 		"jsonContent":     string(content),

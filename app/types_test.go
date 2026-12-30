@@ -16,7 +16,7 @@ func TestNewOfEveryType(t *testing.T) {
 	}
 	var list struct{ Types []string }
 	json.Unmarshal(request(s, "GET", "/api/types", "").Body.Bytes(), &list)
-	if len(list.Types) < 30 {
+	if len(list.Types) < 48 {
 		t.Fatal(list.Types)
 	}
 	for _, library := range list.Types {

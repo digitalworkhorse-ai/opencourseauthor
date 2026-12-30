@@ -3600,5 +3600,924 @@
       "Are you sure you wish to retry ?": "Er du sikker på, at du vil prøve igen?",
       "Confirm": "Bekræft"
     }
+  },
+  "H5P.ARScavenger": {
+    "uk": {
+      "Could not access camera.": "Немає доступу до камери.",
+      "Did someone forget to add markers?": "Тут ще немає міток.",
+      "Enter fullscreen mode": "Увімкнути повний екран",
+      "Exit fullscreen mode": "Вийти з повного екрана",
+      "Find a marker to see an interaction.": "Знайдіть мітку, щоб побачити завдання.",
+      "Initializing content. Please don't forget to allow camera access.": "Вміст завантажується. Не забудьте дозволити доступ до камери.",
+      "It seems that your browser cannot run this content type, unfortunately.": "На жаль, цей браузер не може показати цей вміст.",
+      "Quit and show evaluation": "Завершити й показати результат",
+      "Retry": "Спробувати ще раз",
+      "Start": "Почати",
+      "Switch to camera": "Перейти до камери",
+      "Switch to exercise": "Перейти до вправи",
+      "The view has switched to an exercise.": "Тепер показано вправу.",
+      "The view has switched to the camera.": "Тепер показано камеру.",
+      "You cannot switch the view right now": "Зараз не можна змінити вигляд",
+      "You have not yet completed all exercises": "Ще не всі вправи виконано",
+      "You seem to be using the Brave browser. Nice! But its strict privacy settings may prevent the camera from working.": "Схоже, ви користуєтеся браузером Brave. Його суворі налаштування приватності можуть блокувати камеру.",
+      "Your browser does not seem to support a camera.": "Схоже, цей браузер не підтримує камеру."
+    },
+    "da": {
+      "Could not access camera.": "Der er ikke adgang til kameraet.",
+      "Did someone forget to add markers?": "Der er ingen markører endnu.",
+      "Enter fullscreen mode": "Vis i fuld skærm",
+      "Exit fullscreen mode": "Afslut fuld skærm",
+      "Find a marker to see an interaction.": "Find en markør for at se en opgave.",
+      "Initializing content. Please don't forget to allow camera access.": "Indholdet indlæses. Husk at give adgang til kameraet.",
+      "It seems that your browser cannot run this content type, unfortunately.": "Din browser kan desværre ikke vise dette indhold.",
+      "Quit and show evaluation": "Afslut og vis resultatet",
+      "Retry": "Prøv igen",
+      "Start": "Start",
+      "Switch to camera": "Skift til kameraet",
+      "Switch to exercise": "Skift til opgaven",
+      "The view has switched to an exercise.": "Nu vises en opgave.",
+      "The view has switched to the camera.": "Nu vises kameraet.",
+      "You cannot switch the view right now": "Visningen kan ikke skiftes lige nu",
+      "You have not yet completed all exercises": "Du har ikke løst alle opgaver endnu",
+      "You seem to be using the Brave browser. Nice! But its strict privacy settings may prevent the camera from working.": "Du bruger tilsyneladende browseren Brave. Dens strenge privatlivsindstillinger kan blokere kameraet.",
+      "Your browser does not seem to support a camera.": "Din browser understøtter tilsyneladende ikke et kamera."
+    },
+    "cs": {
+      "Could not access camera.": "Kamera není dostupná.",
+      "Did someone forget to add markers?": "Zatím tu nejsou žádné značky.",
+      "Enter fullscreen mode": "Zobrazit na celou obrazovku",
+      "Exit fullscreen mode": "Ukončit celou obrazovku",
+      "Find a marker to see an interaction.": "Najděte značku a zobrazí se úkol.",
+      "Initializing content. Please don't forget to allow camera access.": "Obsah se načítá. Nezapomeňte povolit přístup ke kameře.",
+      "It seems that your browser cannot run this content type, unfortunately.": "Tento prohlížeč bohužel tento obsah neumí zobrazit.",
+      "Quit and show evaluation": "Ukončit a zobrazit výsledek",
+      "Retry": "Zkusit znovu",
+      "Start": "Začít",
+      "Switch to camera": "Přepnout na kameru",
+      "Switch to exercise": "Přepnout na úkol",
+      "The view has switched to an exercise.": "Zobrazuje se úkol.",
+      "The view has switched to the camera.": "Zobrazuje se kamera.",
+      "You cannot switch the view right now": "Teď nelze zobrazení přepnout",
+      "You have not yet completed all exercises": "Ještě nejsou hotové všechny úkoly",
+      "You seem to be using the Brave browser. Nice! But its strict privacy settings may prevent the camera from working.": "Vypadá to, že používáte prohlížeč Brave. Jeho přísné nastavení soukromí může kameru blokovat.",
+      "Your browser does not seem to support a camera.": "Tento prohlížeč zřejmě nepodporuje kameru."
+    },
+    "sv": {
+      "Could not access camera.": "Kameran kunde inte användas.",
+      "Did someone forget to add markers?": "Det finns inga markörer ännu.",
+      "Enter fullscreen mode": "Visa i helskärm",
+      "Exit fullscreen mode": "Avsluta helskärm",
+      "Find a marker to see an interaction.": "Hitta en markör för att se en uppgift.",
+      "Initializing content. Please don't forget to allow camera access.": "Innehållet laddas. Glöm inte att tillåta kameran.",
+      "It seems that your browser cannot run this content type, unfortunately.": "Din webbläsare kan tyvärr inte visa det här innehållet.",
+      "Quit and show evaluation": "Avsluta och visa resultatet",
+      "Retry": "Försök igen",
+      "Start": "Starta",
+      "Switch to camera": "Byt till kameran",
+      "Switch to exercise": "Byt till uppgiften",
+      "The view has switched to an exercise.": "Nu visas en uppgift.",
+      "The view has switched to the camera.": "Nu visas kameran.",
+      "You cannot switch the view right now": "Det går inte att byta vy just nu",
+      "You have not yet completed all exercises": "Alla uppgifter är inte klara än",
+      "You seem to be using the Brave browser. Nice! But its strict privacy settings may prevent the camera from working.": "Du verkar använda webbläsaren Brave. Dess stränga sekretessinställningar kan blockera kameran.",
+      "Your browser does not seem to support a camera.": "Din webbläsare verkar inte ha stöd för kamera."
+    },
+    "it": {
+      "Could not access camera.": "Impossibile accedere alla fotocamera.",
+      "Did someone forget to add markers?": "Non ci sono ancora marcatori.",
+      "Enter fullscreen mode": "Apri a schermo intero",
+      "Exit fullscreen mode": "Esci da schermo intero",
+      "Find a marker to see an interaction.": "Trova un marcatore per vedere un'attività.",
+      "Initializing content. Please don't forget to allow camera access.": "Caricamento in corso. Ricorda di consentire l'accesso alla fotocamera.",
+      "It seems that your browser cannot run this content type, unfortunately.": "Purtroppo il tuo browser non può mostrare questo contenuto.",
+      "Quit and show evaluation": "Termina e mostra il risultato",
+      "Retry": "Riprova",
+      "Start": "Inizia",
+      "Switch to camera": "Passa alla fotocamera",
+      "Switch to exercise": "Passa all'esercizio",
+      "The view has switched to an exercise.": "Ora è visibile un esercizio.",
+      "The view has switched to the camera.": "Ora è visibile la fotocamera.",
+      "You cannot switch the view right now": "Ora non è possibile cambiare vista",
+      "You have not yet completed all exercises": "Non hai ancora completato tutti gli esercizi",
+      "You seem to be using the Brave browser. Nice! But its strict privacy settings may prevent the camera from working.": "Sembra che tu stia usando il browser Brave. Le sue impostazioni di privacy possono bloccare la fotocamera.",
+      "Your browser does not seem to support a camera.": "Il tuo browser non sembra supportare la fotocamera."
+    },
+    "tr": {
+      "Could not access camera.": "Kameraya erişilemedi.",
+      "Did someone forget to add markers?": "Henüz işaretçi yok.",
+      "Enter fullscreen mode": "Tam ekranı aç",
+      "Exit fullscreen mode": "Tam ekrandan çık",
+      "Find a marker to see an interaction.": "Bir etkinlik görmek için bir işaretçi bul.",
+      "Initializing content. Please don't forget to allow camera access.": "İçerik yükleniyor. Kameraya izin vermeyi unutma.",
+      "It seems that your browser cannot run this content type, unfortunately.": "Tarayıcın bu içeriği ne yazık ki gösteremiyor.",
+      "Quit and show evaluation": "Bitir ve sonucu göster",
+      "Retry": "Tekrar dene",
+      "Start": "Başla",
+      "Switch to camera": "Kameraya geç",
+      "Switch to exercise": "Alıştırmaya geç",
+      "The view has switched to an exercise.": "Şimdi bir alıştırma gösteriliyor.",
+      "The view has switched to the camera.": "Şimdi kamera gösteriliyor.",
+      "You cannot switch the view right now": "Görünüm şu anda değiştirilemiyor",
+      "You have not yet completed all exercises": "Henüz tüm alıştırmaları tamamlamadın",
+      "You seem to be using the Brave browser. Nice! But its strict privacy settings may prevent the camera from working.": "Brave tarayıcısını kullanıyorsun. Sıkı gizlilik ayarları kamerayı engelleyebilir.",
+      "Your browser does not seem to support a camera.": "Tarayıcın kamerayı desteklemiyor gibi görünüyor."
+    },
+    "pl": {
+      "Could not access camera.": "Brak dostępu do kamery.",
+      "Did someone forget to add markers?": "Nie ma tu jeszcze żadnych znaczników.",
+      "Enter fullscreen mode": "Włącz pełny ekran",
+      "Exit fullscreen mode": "Wyłącz pełny ekran",
+      "Find a marker to see an interaction.": "Znajdź znacznik, aby zobaczyć zadanie.",
+      "Initializing content. Please don't forget to allow camera access.": "Wczytywanie. Pamiętaj, aby zezwolić na dostęp do kamery.",
+      "It seems that your browser cannot run this content type, unfortunately.": "Ta przeglądarka niestety nie obsługuje tej treści.",
+      "Quit and show evaluation": "Zakończ i pokaż wynik",
+      "Retry": "Spróbuj ponownie",
+      "Start": "Rozpocznij",
+      "Switch to camera": "Przełącz na kamerę",
+      "Switch to exercise": "Przełącz na zadanie",
+      "The view has switched to an exercise.": "Widoczne jest teraz zadanie.",
+      "The view has switched to the camera.": "Widoczny jest teraz obraz z kamery.",
+      "You cannot switch the view right now": "Teraz nie można przełączyć widoku",
+      "You have not yet completed all exercises": "Nie wszystkie zadania są jeszcze ukończone",
+      "You seem to be using the Brave browser. Nice! But its strict privacy settings may prevent the camera from working.": "Wygląda na to, że używasz przeglądarki Brave. Jej ustawienia prywatności mogą blokować kamerę.",
+      "Your browser does not seem to support a camera.": "Ta przeglądarka prawdopodobnie nie obsługuje kamery."
+    },
+    "nl": {
+      "Start": "Start"
+    },
+    "de": {
+      "Start": "Start"
+    }
+  },
+  "H5P.AdventCalendar": {
+    "fr": {
+      "Close window": "Fermer la fenêtre",
+      "Content of @door": "Contenu de @door",
+      "Door": "Fenêtre",
+      "Locked. It is not time to open this one yet.": "Verrouillée. Il est encore trop tôt pour ouvrir cette fenêtre.",
+      "Mute audio": "Couper le son",
+      "There is nothing to see here!🎄": "Il n'y a rien à voir ici !🎄",
+      "Unmute audio": "Activer le son"
+    },
+    "uk": {
+      "Close window": "Закрити вікно",
+      "Content of @door": "Вміст: @door",
+      "Door": "Віконце",
+      "Locked. It is not time to open this one yet.": "Зачинено. Це віконце відкривати ще зарано.",
+      "Mute audio": "Вимкнути звук",
+      "There is nothing to see here!🎄": "Тут нічого немає!🎄",
+      "Unmute audio": "Увімкнути звук"
+    },
+    "da": {
+      "Close window": "Luk vindue",
+      "Content of @door": "Indhold bag @door",
+      "Door": "Låge",
+      "Locked. It is not time to open this one yet.": "Låst. Det er for tidligt at åbne denne låge.",
+      "Mute audio": "Slå lyden fra",
+      "There is nothing to see here!🎄": "Her er ikke noget at se!🎄",
+      "Unmute audio": "Slå lyden til"
+    },
+    "cs": {
+      "Close window": "Zavřít okno",
+      "Content of @door": "Obsah: @door",
+      "Door": "Okénko",
+      "Locked. It is not time to open this one yet.": "Zamčeno. Na tohle okénko je ještě brzy.",
+      "Mute audio": "Vypnout zvuk",
+      "There is nothing to see here!🎄": "Tady nic není!🎄",
+      "Unmute audio": "Zapnout zvuk"
+    },
+    "tr": {
+      "Close window": "Pencereyi kapat",
+      "Content of @door": "@door içeriği",
+      "Door": "Kapı",
+      "Locked. It is not time to open this one yet.": "Kilitli. Bu kapıyı açmak için henüz erken.",
+      "Mute audio": "Sesi kapat",
+      "There is nothing to see here!🎄": "Burada görecek bir şey yok!🎄",
+      "Unmute audio": "Sesi aç"
+    },
+    "sv": {
+      "Close window": "Stäng fönstret",
+      "Content of @door": "Innehåll i @door",
+      "Door": "Lucka",
+      "Locked. It is not time to open this one yet.": "Låst. Det är för tidigt att öppna den här luckan.",
+      "Mute audio": "Stäng av ljudet",
+      "There is nothing to see here!🎄": "Här finns inget att se!🎄",
+      "Unmute audio": "Sätt på ljudet"
+    },
+    "it": {
+      "Close window": "Chiudi finestra",
+      "Content of @door": "Contenuto di @door",
+      "Door": "Casella",
+      "Locked. It is not time to open this one yet.": "Chiusa. È troppo presto per aprire questa casella.",
+      "Mute audio": "Disattiva l'audio",
+      "There is nothing to see here!🎄": "Qui non c'è niente da vedere!🎄",
+      "Unmute audio": "Attiva l'audio"
+    },
+    "pt-br": {
+      "Close window": "Fechar janela",
+      "Content of @door": "Conteúdo de @door",
+      "Door": "Porta",
+      "Locked. It is not time to open this one yet.": "Trancada. Ainda é cedo para abrir esta porta.",
+      "Mute audio": "Desativar o som",
+      "There is nothing to see here!🎄": "Não há nada para ver aqui!🎄",
+      "Unmute audio": "Ativar o som"
+    },
+    "pl": {
+      "Close window": "Zamknij okno",
+      "Content of @door": "Zawartość: @door",
+      "Door": "Okienko",
+      "Locked. It is not time to open this one yet.": "Zamknięte. Na to okienko jest jeszcze za wcześnie.",
+      "Mute audio": "Wycisz dźwięk",
+      "There is nothing to see here!🎄": "Nic tu nie ma!🎄",
+      "Unmute audio": "Włącz dźwięk"
+    }
+  },
+  "H5P.ImageMultipleHotspotQuestion": {
+    "fr": {
+      "Image hotspot question": "Question sur l'image"
+    },
+    "uk": {
+      "Image hotspot question": "Запитання до зображення"
+    },
+    "da": {
+      "Image hotspot question": "Billedspørgsmål"
+    },
+    "es": {
+      "Image hotspot question": "Pregunta sobre la imagen"
+    },
+    "cs": {
+      "Image hotspot question": "Otázka k obrázku"
+    },
+    "tr": {
+      "Image hotspot question": "Görsel sorusu"
+    },
+    "sv": {
+      "Image hotspot question": "Bildfråga"
+    },
+    "nl": {
+      "Image hotspot question": "Vraag bij de afbeelding"
+    },
+    "it": {
+      "Image hotspot question": "Domanda sull'immagine"
+    },
+    "pt-br": {
+      "Image hotspot question": "Pergunta sobre a imagem"
+    },
+    "pl": {
+      "Image hotspot question": "Pytanie do obrazu"
+    },
+    "de": {
+      "Image hotspot question": "Frage zum Bild"
+    }
+  },
+  "H5P.InfoWall": {
+    "uk": {
+      "Enter a query to filter the content for relevant entries.": "Введіть слово для пошуку.",
+      "List changed. Showing @visible of @total items.": "Список змінено. Показано @visible з @total.",
+      "The author did not enter anything.": "Тут ще нічого немає.",
+      "There are not matches for @query.": "За запитом «@query» нічого не знайдено.",
+      "Unnamed": "Без назви"
+    },
+    "da": {
+      "Enter a query to filter the content for relevant entries.": "Skriv et søgeord.",
+      "List changed. Showing @visible of @total items.": "Listen er ændret. Viser @visible af @total.",
+      "The author did not enter anything.": "Her er ikke noget endnu.",
+      "There are not matches for @query.": "Ingen resultater for @query.",
+      "Unnamed": "Uden navn"
+    },
+    "cs": {
+      "Enter a query to filter the content for relevant entries.": "Zadejte hledaný výraz.",
+      "List changed. Showing @visible of @total items.": "Seznam se změnil. Zobrazeno @visible z @total položek.",
+      "The author did not enter anything.": "Zatím tu nic není.",
+      "There are not matches for @query.": "Pro „@query“ nebylo nic nalezeno.",
+      "Unnamed": "Bez názvu"
+    },
+    "sv": {
+      "Enter a query to filter the content for relevant entries.": "Skriv ett sökord.",
+      "List changed. Showing @visible of @total items.": "Listan har ändrats. Visar @visible av @total.",
+      "The author did not enter anything.": "Här finns inget ännu.",
+      "There are not matches for @query.": "Inga träffar för @query.",
+      "Unnamed": "Namnlös"
+    },
+    "it": {
+      "Enter a query to filter the content for relevant entries.": "Scrivi cosa cercare.",
+      "List changed. Showing @visible of @total items.": "Elenco aggiornato. Visibili @visible elementi su @total.",
+      "The author did not enter anything.": "Qui non c'è ancora nulla.",
+      "There are not matches for @query.": "Nessun risultato per @query.",
+      "Unnamed": "Senza nome"
+    },
+    "tr": {
+      "Enter a query to filter the content for relevant entries.": "Aranacak kelimeyi yaz.",
+      "List changed. Showing @visible of @total items.": "Liste değişti. @total öğeden @visible tanesi gösteriliyor.",
+      "The author did not enter anything.": "Burada henüz bir şey yok.",
+      "There are not matches for @query.": "@query için sonuç yok.",
+      "Unnamed": "Adsız"
+    },
+    "pl": {
+      "Enter a query to filter the content for relevant entries.": "Wpisz szukane słowo.",
+      "List changed. Showing @visible of @total items.": "Lista się zmieniła. Widoczne: @visible z @total.",
+      "The author did not enter anything.": "Nic tu jeszcze nie ma.",
+      "There are not matches for @query.": "Brak wyników dla: @query.",
+      "Unnamed": "Bez nazwy"
+    }
+  },
+  "H5P.KewArCode": {
+    "fr": {
+      ". Code contents": ". Contenu du code",
+      "Country": "Pays",
+      "Description": "Description",
+      "Email": "E-mail",
+      "End date": "Fin",
+      "Event": "Événement",
+      "Extended address": "Complément d'adresse",
+      "Hide information.": "Masquer les informations.",
+      "Latitude": "Latitude",
+      "Locality": "Ville",
+      "Location": "Lieu",
+      "Longitude": "Longitude",
+      "Message": "Message",
+      "Name": "Nom",
+      "Note": "Note",
+      "Organization": "Organisation",
+      "Phone": "Téléphone",
+      "QRCode. Display information.": "Code QR. Afficher les informations.",
+      "Region": "Région",
+      "Start date": "Début",
+      "Street": "Rue",
+      "Text": "Texte",
+      "Title": "Titre",
+      "ZIP code": "Code postal"
+    },
+    "uk": {
+      ". Code contents": ". Вміст коду",
+      "Address": "Адреса",
+      "Contact": "Контакт",
+      "Country": "Країна",
+      "Description": "Опис",
+      "Email": "Ел. пошта",
+      "End date": "Кінець",
+      "Event": "Подія",
+      "Extended address": "Додаток до адреси",
+      "Hide information.": "Приховати інформацію.",
+      "Latitude": "Широта",
+      "Locality": "Населений пункт",
+      "Location": "Місце",
+      "Longitude": "Довгота",
+      "Message": "Повідомлення",
+      "Name": "Ім'я",
+      "Note": "Примітка",
+      "Organization": "Організація",
+      "Phone": "Телефон",
+      "QRCode. Display information.": "QR-код. Показати інформацію.",
+      "Region": "Регіон",
+      "Start date": "Початок",
+      "Street": "Вулиця",
+      "Text": "Текст",
+      "Title": "Назва",
+      "ZIP code": "Поштовий індекс"
+    },
+    "da": {
+      ". Code contents": ". Kodens indhold",
+      "Address": "Adresse",
+      "Contact": "Kontakt",
+      "Country": "Land",
+      "Description": "Beskrivelse",
+      "Email": "E-mail",
+      "End date": "Slut",
+      "Event": "Begivenhed",
+      "Extended address": "Adresse, linje 2",
+      "Hide information.": "Skjul oplysninger.",
+      "Latitude": "Breddegrad",
+      "Locality": "By",
+      "Location": "Sted",
+      "Longitude": "Længdegrad",
+      "Message": "Besked",
+      "Name": "Navn",
+      "Note": "Note",
+      "Organization": "Organisation",
+      "Phone": "Telefon",
+      "QRCode. Display information.": "QR-kode. Vis oplysninger.",
+      "Region": "Region",
+      "Start date": "Start",
+      "Street": "Gade",
+      "Text": "Tekst",
+      "Title": "Titel",
+      "ZIP code": "Postnummer"
+    },
+    "tr": {
+      ". Code contents": ". Kodun içeriği",
+      "Address": "Adres",
+      "Contact": "Kişi",
+      "Country": "Ülke",
+      "Description": "Açıklama",
+      "Email": "E-posta",
+      "End date": "Bitiş",
+      "Event": "Etkinlik",
+      "Extended address": "Adresin devamı",
+      "Hide information.": "Bilgiyi gizle.",
+      "Latitude": "Enlem",
+      "Locality": "Şehir",
+      "Location": "Konum",
+      "Longitude": "Boylam",
+      "Message": "Mesaj",
+      "Name": "Ad",
+      "Note": "Not",
+      "Organization": "Kurum",
+      "Phone": "Telefon",
+      "QRCode. Display information.": "QR kodu. Bilgiyi göster.",
+      "Region": "Bölge",
+      "Start date": "Başlangıç",
+      "Street": "Sokak",
+      "Text": "Metin",
+      "Title": "Başlık",
+      "ZIP code": "Posta kodu"
+    },
+    "sv": {
+      ". Code contents": ". Kodens innehåll",
+      "Address": "Adress",
+      "Contact": "Kontakt",
+      "Country": "Land",
+      "Description": "Beskrivning",
+      "Email": "E-post",
+      "End date": "Slut",
+      "Event": "Händelse",
+      "Extended address": "Adress, rad 2",
+      "Hide information.": "Dölj information.",
+      "Latitude": "Latitud",
+      "Locality": "Ort",
+      "Location": "Plats",
+      "Longitude": "Longitud",
+      "Message": "Meddelande",
+      "Name": "Namn",
+      "Note": "Anteckning",
+      "Organization": "Organisation",
+      "Phone": "Telefon",
+      "QRCode. Display information.": "QR-kod. Visa information.",
+      "Region": "Region",
+      "Start date": "Start",
+      "Street": "Gata",
+      "Text": "Text",
+      "Title": "Titel",
+      "ZIP code": "Postnummer"
+    },
+    "nl": {
+      ". Code contents": ". Inhoud van de code",
+      "Contact": "Contact"
+    },
+    "it": {
+      ". Code contents": ". Contenuto del codice",
+      "Address": "Indirizzo",
+      "Contact": "Contatto",
+      "Country": "Paese",
+      "Description": "Descrizione",
+      "Email": "E-mail",
+      "End date": "Fine",
+      "Event": "Evento",
+      "Extended address": "Indirizzo, riga 2",
+      "Latitude": "Latitudine",
+      "Locality": "Località",
+      "Location": "Luogo",
+      "Longitude": "Longitudine",
+      "Message": "Messaggio",
+      "Name": "Nome",
+      "Note": "Nota",
+      "Organization": "Organizzazione",
+      "Phone": "Telefono",
+      "QRCode. Display information.": "Codice QR. Mostra informazioni.",
+      "Region": "Regione",
+      "Start date": "Inizio",
+      "Street": "Via",
+      "Text": "Testo",
+      "Title": "Titolo",
+      "ZIP code": "CAP"
+    },
+    "pt-br": {
+      ". Code contents": ". Conteúdo do código",
+      "Latitude": "Latitude",
+      "Longitude": "Longitude"
+    },
+    "pl": {
+      ". Code contents": ". Zawartość kodu",
+      "Address": "Adres",
+      "Contact": "Kontakt",
+      "Country": "Kraj",
+      "Description": "Opis",
+      "Email": "E-mail",
+      "End date": "Koniec",
+      "Event": "Wydarzenie",
+      "Extended address": "Adres, ciąg dalszy",
+      "Hide information.": "Ukryj informacje.",
+      "Latitude": "Szerokość geograficzna",
+      "Locality": "Miejscowość",
+      "Location": "Miejsce",
+      "Longitude": "Długość geograficzna",
+      "Message": "Wiadomość",
+      "Name": "Nazwa",
+      "Note": "Notatka",
+      "Organization": "Organizacja",
+      "Phone": "Telefon",
+      "QRCode. Display information.": "Kod QR. Pokaż informacje.",
+      "Region": "Region",
+      "Start date": "Początek",
+      "Street": "Ulica",
+      "Text": "Tekst",
+      "Title": "Tytuł",
+      "ZIP code": "Kod pocztowy"
+    },
+    "es": {
+      "Email": "Correo electrónico"
+    },
+    "de": {
+      "Name": "Name",
+      "Region": "Region",
+      "Text": "Text"
+    },
+    "cs": {
+      "Region": "Region",
+      "Text": "Text"
+    }
+  },
+  "H5P.PersonalityQuiz": {
+    "fr": {
+      "@question of @total": "@question sur @total",
+      "Retake the quiz": "Refaire le test",
+      "Start": "Commencer"
+    },
+    "uk": {
+      "@question of @total": "@question з @total",
+      "Retake the quiz": "Пройти тест ще раз",
+      "Start": "Почати"
+    },
+    "da": {
+      "@question of @total": "@question af @total",
+      "Retake the quiz": "Tag testen igen",
+      "Start": "Start"
+    },
+    "es": {
+      "@question of @total": "@question de @total",
+      "Retake the quiz": "Repetir el test",
+      "Start": "Empezar"
+    },
+    "cs": {
+      "@question of @total": "@question z @total",
+      "Retake the quiz": "Zkusit znovu",
+      "Start": "Začít"
+    },
+    "tr": {
+      "@question of @total": "@question / @total",
+      "Retake the quiz": "Testi tekrar çöz",
+      "Start": "Başla"
+    },
+    "sv": {
+      "@question of @total": "@question av @total",
+      "Retake the quiz": "Gör om testet",
+      "Start": "Starta"
+    },
+    "nl": {
+      "@question of @total": "@question van @total",
+      "Retake the quiz": "Test opnieuw doen",
+      "Start": "Start"
+    },
+    "it": {
+      "@question of @total": "@question di @total",
+      "Retake the quiz": "Rifai il test",
+      "Start": "Inizia"
+    },
+    "pt-br": {
+      "@question of @total": "@question de @total",
+      "Retake the quiz": "Refazer o teste",
+      "Start": "Começar"
+    },
+    "pl": {
+      "@question of @total": "@question z @total",
+      "Retake the quiz": "Powtórz test",
+      "Start": "Rozpocznij"
+    },
+    "de": {
+      "@question of @total": "@question von @total",
+      "Retake the quiz": "Test wiederholen",
+      "Start": "Start"
+    }
+  },
+  "H5P.SpeakTheWords": {
+    "sv": {
+      "Correct answer": "Rätt svar",
+      "I could not hear you, make sure your microphone is enabled": "Jag hör dig inte. Är mikrofonen på?",
+      "Incorrect answer": "Fel svar",
+      "It looks like your browser does not support speech recognition": "Din webbläsare har inte stöd för taligenkänning",
+      "Listening...": "Lyssnar …",
+      "Please try again in a browser like Chrome": "Försök igen i till exempel Chrome",
+      "Push to speak": "Tryck och tala",
+      "Retry": "Försök igen",
+      "Retry the task. Reset all responses and start the task over again.": "Gör om uppgiften. Alla svar raderas.",
+      "Show solution": "Visa lösning",
+      "Show the solution. The task will be marked with its correct solution.": "Visa lösningen. De rätta svaren markeras.",
+      "The correct answer(s):": "Rätt svar:",
+      "Your answer(s) was interpreted as:": "Ditt svar uppfattades som:"
+    },
+    "tr": {
+      "Correct answer": "Doğru cevap",
+      "I could not hear you, make sure your microphone is enabled": "Seni duyamıyorum. Mikrofonun açık mı?",
+      "Incorrect answer": "Yanlış cevap",
+      "It looks like your browser does not support speech recognition": "Tarayıcın konuşma tanımayı desteklemiyor",
+      "Listening...": "Dinleniyor…",
+      "Please try again in a browser like Chrome": "Chrome gibi bir tarayıcıda tekrar dene",
+      "Push to speak": "Konuşmak için bas",
+      "Retry": "Tekrar dene",
+      "Retry the task. Reset all responses and start the task over again.": "Görevi tekrar dene. Tüm cevaplar silinir.",
+      "Show solution": "Çözümü göster",
+      "Show the solution. The task will be marked with its correct solution.": "Çözümü göster. Doğru cevaplar işaretlenir.",
+      "The correct answer(s):": "Doğru cevaplar:",
+      "Your answer(s) was interpreted as:": "Cevabın şöyle anlaşıldı:"
+    },
+    "da": {
+      "Correct answer": "Rigtigt svar",
+      "Incorrect answer": "Forkert svar"
+    },
+    "fr": {
+      "Retry the task. Reset all responses and start the task over again.": "Recommencer l'exercice. Toutes les réponses seront effacées.",
+      "Show the solution. The task will be marked with its correct solution.": "Afficher la solution. Les bonnes réponses seront indiquées."
+    }
+  },
+  "H5P.SpeakTheWordsSet": {
+    "sv": {
+      "Answered": "Besvarad",
+      "Currently active": "Visas nu",
+      "Finish": "Avsluta",
+      "Next question": "Nästa fråga",
+      "Previous question": "Föregående fråga",
+      "Retry": "Försök igen",
+      "Show solution": "Visa lösning",
+      "Slide :num": "Fråga :num",
+      "Start Course!": "Starta",
+      "Your results:": "Ditt resultat:"
+    },
+    "tr": {
+      "Answered": "Cevaplandı",
+      "Currently active": "Şu anda açık",
+      "Finish": "Bitir",
+      "Next question": "Sonraki soru",
+      "Previous question": "Önceki soru",
+      "Retry": "Tekrar dene",
+      "Show solution": "Çözümü göster",
+      "Slide :num": "Soru :num",
+      "Start Course!": "Başla",
+      "Your results:": "Sonucun:"
+    },
+    "pl": {
+      "Answered": "Z odpowiedzią",
+      "Currently active": "Bieżące",
+      "Finish": "Zakończ",
+      "Next question": "Następne pytanie",
+      "Previous question": "Poprzednie pytanie",
+      "Retry": "Spróbuj ponownie",
+      "Show solution": "Pokaż rozwiązanie",
+      "Slide :num": "Pytanie :num",
+      "Start Course!": "Rozpocznij",
+      "Your results:": "Twój wynik:"
+    },
+    "da": {
+      "Answered": "Besvaret",
+      "Currently active": "Vises nu",
+      "Finish": "Afslut",
+      "Next question": "Næste spørgsmål",
+      "Previous question": "Forrige spørgsmål",
+      "Retry": "Prøv igen",
+      "Show solution": "Vis løsning",
+      "Slide :num": "Spørgsmål :num",
+      "Start Course!": "Start",
+      "Your results:": "Dit resultat:"
+    },
+    "uk": {
+      "Currently active": "Поточне",
+      "Finish": "Завершити"
+    },
+    "fr": {
+      "Finish": "Terminer"
+    },
+    "cs": {
+      "Finish": "Dokončit"
+    },
+    "nl": {
+      "Finish": "Voltooien"
+    },
+    "it": {
+      "Finish": "Fine",
+      "Slide :num": "Domanda :num"
+    },
+    "pt-br": {
+      "Finish": "Concluir",
+      "Slide :num": "Pergunta :num"
+    }
+  },
+  "H5P.StructureStrip": {
+    "uk": {
+      "@chars characters too long": "на @chars символів задовго",
+      "@chars characters too short": "на @chars символів закоротко",
+      "Check": "Перевірити",
+      "Close window": "Закрити вікно",
+      "Copy": "Копіювати",
+      "Copy text to clipboard": "Скопіювати текст у буфер обміну",
+      "Feedback": "Відгук",
+      "Retry": "Спробувати ще раз",
+      "Section": "Розділ",
+      "Show hints": "Показати підказки",
+      "Show solution": "Показати розв'язок",
+      "There was no section given for this structure strip.": "Тут ще немає розділів.",
+      "Your section \"@title\" is too long. Remove at least @chars characters.": "Розділ «@title» задовгий. Вилучіть щонайменше @chars символів.",
+      "Your section \"@title\" is too short. You need at least @chars more characters.": "Розділ «@title» закороткий. Бракує щонайменше @chars символів.",
+      "Your sections' lengths are all fine.": "Довжина всіх розділів підходить.",
+      "Your text could not be copied to the clipboard": "Не вдалося скопіювати текст",
+      "Your text was copied to the clipboard": "Текст скопійовано"
+    },
+    "da": {
+      "@chars characters too long": "@chars tegn for lang",
+      "@chars characters too short": "@chars tegn for kort",
+      "Check": "Tjek",
+      "Close window": "Luk vindue",
+      "Copy": "Kopiér",
+      "Copy text to clipboard": "Kopiér teksten til udklipsholderen",
+      "Feedback": "Feedback",
+      "Retry": "Prøv igen",
+      "Section": "Afsnit",
+      "Show hints": "Vis tips",
+      "Show solution": "Vis løsning",
+      "There was no section given for this structure strip.": "Der er ingen afsnit endnu.",
+      "Your section \"@title\" is too long. Remove at least @chars characters.": "Afsnittet \"@title\" er for langt. Fjern mindst @chars tegn.",
+      "Your section \"@title\" is too short. You need at least @chars more characters.": "Afsnittet \"@title\" er for kort. Der mangler mindst @chars tegn.",
+      "Your sections' lengths are all fine.": "Alle afsnit har en passende længde.",
+      "Your text could not be copied to the clipboard": "Teksten kunne ikke kopieres",
+      "Your text was copied to the clipboard": "Teksten er kopieret"
+    },
+    "cs": {
+      "@chars characters too long": "o @chars znaků delší",
+      "@chars characters too short": "o @chars znaků kratší",
+      "Check": "Zkontrolovat",
+      "Close window": "Zavřít okno",
+      "Copy": "Kopírovat",
+      "Copy text to clipboard": "Zkopírovat text do schránky",
+      "Feedback": "Zpětná vazba",
+      "Retry": "Zkusit znovu",
+      "Section": "Část",
+      "Show hints": "Zobrazit nápovědu",
+      "Show solution": "Zobrazit řešení",
+      "There was no section given for this structure strip.": "Zatím tu nejsou žádné části.",
+      "Your section \"@title\" is too long. Remove at least @chars characters.": "Část „@title“ je příliš dlouhá. Zkraťte ji alespoň o @chars znaků.",
+      "Your section \"@title\" is too short. You need at least @chars more characters.": "Část „@title“ je příliš krátká. Chybí alespoň @chars znaků.",
+      "Your sections' lengths are all fine.": "Délka všech částí je v pořádku.",
+      "Your text could not be copied to the clipboard": "Text se nepodařilo zkopírovat",
+      "Your text was copied to the clipboard": "Text byl zkopírován"
+    },
+    "sv": {
+      "@chars characters too long": "@chars tecken för långt",
+      "@chars characters too short": "@chars tecken för kort",
+      "Check": "Kontrollera",
+      "Close window": "Stäng fönstret",
+      "Copy": "Kopiera",
+      "Copy text to clipboard": "Kopiera texten till urklipp",
+      "Feedback": "Återkoppling",
+      "Retry": "Försök igen",
+      "Section": "Avsnitt",
+      "Show hints": "Visa tips",
+      "Show solution": "Visa lösning",
+      "There was no section given for this structure strip.": "Det finns inga avsnitt ännu.",
+      "Your section \"@title\" is too long. Remove at least @chars characters.": "Avsnittet \"@title\" är för långt. Ta bort minst @chars tecken.",
+      "Your section \"@title\" is too short. You need at least @chars more characters.": "Avsnittet \"@title\" är för kort. Det saknas minst @chars tecken.",
+      "Your sections' lengths are all fine.": "Alla avsnitt har lagom längd.",
+      "Your text could not be copied to the clipboard": "Texten kunde inte kopieras",
+      "Your text was copied to the clipboard": "Texten har kopierats"
+    },
+    "it": {
+      "@chars characters too long": "@chars caratteri di troppo",
+      "@chars characters too short": "@chars caratteri in meno",
+      "Check": "Verifica",
+      "Close window": "Chiudi finestra",
+      "Copy": "Copia",
+      "Copy text to clipboard": "Copia il testo negli appunti",
+      "Feedback": "Feedback",
+      "Retry": "Riprova",
+      "Section": "Sezione",
+      "Show hints": "Mostra suggerimenti",
+      "Show solution": "Mostra soluzione",
+      "There was no section given for this structure strip.": "Non ci sono ancora sezioni.",
+      "Your section \"@title\" is too long. Remove at least @chars characters.": "La sezione \"@title\" è troppo lunga. Togli almeno @chars caratteri.",
+      "Your section \"@title\" is too short. You need at least @chars more characters.": "La sezione \"@title\" è troppo corta. Mancano almeno @chars caratteri.",
+      "Your sections' lengths are all fine.": "La lunghezza di tutte le sezioni va bene.",
+      "Your text could not be copied to the clipboard": "Non è stato possibile copiare il testo",
+      "Your text was copied to the clipboard": "Il testo è stato copiato"
+    },
+    "tr": {
+      "@chars characters too long": "@chars karakter fazla",
+      "@chars characters too short": "@chars karakter eksik",
+      "Check": "Kontrol et",
+      "Close window": "Pencereyi kapat",
+      "Copy": "Kopyala",
+      "Copy text to clipboard": "Metni panoya kopyala",
+      "Feedback": "Geri bildirim",
+      "Retry": "Tekrar dene",
+      "Section": "Bölüm",
+      "Show hints": "İpuçlarını göster",
+      "Show solution": "Çözümü göster",
+      "There was no section given for this structure strip.": "Henüz bölüm yok.",
+      "Your section \"@title\" is too long. Remove at least @chars characters.": "\"@title\" bölümü çok uzun. En az @chars karakter sil.",
+      "Your section \"@title\" is too short. You need at least @chars more characters.": "\"@title\" bölümü çok kısa. En az @chars karakter daha gerekli.",
+      "Your sections' lengths are all fine.": "Tüm bölümlerin uzunluğu uygun.",
+      "Your text could not be copied to the clipboard": "Metin kopyalanamadı",
+      "Your text was copied to the clipboard": "Metin kopyalandı"
+    },
+    "pl": {
+      "@chars characters too long": "za długie o @chars znaków",
+      "@chars characters too short": "za krótkie o @chars znaków",
+      "Check": "Sprawdź",
+      "Close window": "Zamknij okno",
+      "Copy": "Kopiuj",
+      "Copy text to clipboard": "Kopiuj tekst do schowka",
+      "Feedback": "Informacja zwrotna",
+      "Retry": "Spróbuj ponownie",
+      "Section": "Część",
+      "Show hints": "Pokaż wskazówki",
+      "Show solution": "Pokaż rozwiązanie",
+      "There was no section given for this structure strip.": "Nie ma tu jeszcze żadnych części.",
+      "Your section \"@title\" is too long. Remove at least @chars characters.": "Część „@title” jest za długa. Usuń co najmniej @chars znaków.",
+      "Your section \"@title\" is too short. You need at least @chars more characters.": "Część „@title” jest za krótka. Brakuje co najmniej @chars znaków.",
+      "Your sections' lengths are all fine.": "Długość wszystkich części jest odpowiednia.",
+      "Your text could not be copied to the clipboard": "Nie udało się skopiować tekstu",
+      "Your text was copied to the clipboard": "Tekst został skopiowany"
+    },
+    "fr": {
+      "Feedback": "Commentaire",
+      "Section": "Section"
+    },
+    "nl": {
+      "Feedback": "Feedback"
+    },
+    "pt-br": {
+      "Feedback": "Feedback"
+    }
+  },
+  "H5P.ThreeImage": {
+    "uk": {
+      "Close Dialog": "Закрити вікно",
+      "Expand the visual label": "Показати весь підпис",
+      "Loading background image...": "Зображення завантажується…",
+      "No content": "Немає вмісту",
+      "Pause Audio Track": "Призупинити звук",
+      "Play Audio Track": "Відтворити звук",
+      "Reset Camera": "Скинути огляд",
+      "Scene Description": "Опис сцени",
+      "Submit Dialog": "Підтвердити",
+      "Virtual Tour": "Віртуальна екскурсія"
+    },
+    "da": {
+      "Close Dialog": "Luk vindue",
+      "Expand the visual label": "Vis hele teksten",
+      "Loading background image...": "Billedet indlæses …",
+      "No content": "Intet indhold",
+      "Pause Audio Track": "Sæt lyden på pause",
+      "Play Audio Track": "Afspil lyden",
+      "Reset Camera": "Nulstil visningen",
+      "Scene Description": "Beskrivelse af scenen",
+      "Submit Dialog": "OK",
+      "Virtual Tour": "Virtuel rundtur"
+    },
+    "it": {
+      "Close Dialog": "Chiudi finestra",
+      "Expand the visual label": "Mostra tutta l'etichetta",
+      "Loading background image...": "Caricamento dell'immagine…",
+      "No content": "Nessun contenuto",
+      "Pause Audio Track": "Metti in pausa l'audio",
+      "Play Audio Track": "Riproduci l'audio",
+      "Reset Camera": "Ripristina la vista",
+      "Scene Description": "Descrizione della scena",
+      "Submit Dialog": "Conferma",
+      "Virtual Tour": "Tour virtuale"
+    },
+    "tr": {
+      "Close Dialog": "Pencereyi kapat",
+      "Expand the visual label": "Etiketin tamamını göster",
+      "Loading background image...": "Görsel yükleniyor…",
+      "No content": "İçerik yok",
+      "Pause Audio Track": "Sesi duraklat",
+      "Play Audio Track": "Sesi çal",
+      "Reset Camera": "Görünümü sıfırla",
+      "Scene Description": "Sahnenin açıklaması",
+      "Submit Dialog": "Onayla",
+      "Virtual Tour": "Sanal tur"
+    },
+    "pl": {
+      "Close Dialog": "Zamknij okno",
+      "Expand the visual label": "Pokaż cały opis",
+      "Loading background image...": "Wczytywanie obrazu…",
+      "No content": "Brak treści",
+      "Pause Audio Track": "Wstrzymaj dźwięk",
+      "Play Audio Track": "Odtwórz dźwięk",
+      "Reset Camera": "Przywróć widok",
+      "Scene Description": "Opis sceny",
+      "Submit Dialog": "Zatwierdź",
+      "Virtual Tour": "Wirtualny spacer"
+    },
+    "sv": {
+      "Virtual Tour": "Virtuell rundtur"
+    }
   }
 }

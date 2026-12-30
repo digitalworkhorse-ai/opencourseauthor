@@ -2,6 +2,7 @@ package app
 
 import (
 	"archive/zip"
+	"bytes"
 	"encoding/xml"
 	"io/fs"
 	"os"
@@ -135,12 +136,11 @@ func TestWebPage(t *testing.T) {
 
 func TestScorm(t *testing.T) {
 	s, _ := opened(t)
-	core := fstest.MapFS{}
-	for _, name := range append(strings.Fields(coreStyles), strings.Fields(coreScripts)...) {
-		core["core/styles/"+name], core["core/js/"+name] = &fstest.MapFile{}, &fstest.MapFile{}
-	}
-	s.frames.vendor = core
+	s.frames.vendor = emptyCore()
 	s.pkg.Manifest.Title = "Tom &amp; <b>"
+	if w := request(s, "POST", "/api/edits", `[{"path":["question"],"value":"<img src=\"images/a.png\">"}]`); w.Code != 200 {
+		t.Fatal(w.Body)
+	}
 	target := filepath.Join(t.TempDir(), "quiz")
 	s.AskPage = func(name string) (string, error) {
 		if !strings.HasSuffix(name, ".zip") {
@@ -170,7 +170,65 @@ func TestScorm(t *testing.T) {
 	if err := xml.Unmarshal([]byte(manifest), &parsed); err != nil || parsed.Title != "Tom & <b>" {
 		t.Errorf("%v %q", err, parsed.Title)
 	}
-	if page := read("index.html"); !strings.Contains(page, "LMSInitialize") || len(archive.File) != 2 {
+	if read("files/1.png") != "picture" || !strings.Contains(manifest, `<file href="files/1.png"/>`) || !strings.Contains(read("index.html"), `{"content/images/a.png":"files/1.png"}`) {
+		t.Error("the picture is not beside the page")
+	}
+	if page := read("index.html"); !strings.Contains(page, "ask('Initialize'") || strings.Contains(page, "window.scorm2004 = true") || strings.Contains(page, `data-file="content/`) || len(archive.File) != 3 {
 		t.Error("the page does not report to the platform")
 	}
+}
+
+func TestScorm2004(t *testing.T) {
+	s, _ := opened(t)
+	s.frames.vendor = emptyCore()
+	target := filepath.Join(t.TempDir(), "quiz.zip")
+	s.AskPage = func(string) (string, error) { return target, nil }
+	if w := request(s, "POST", "/api/scorm2004", `{}`); w.Code != 200 {
+		t.Fatal(w.Body)
+	}
+	archive, err := zip.OpenReader(target)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer archive.Close()
+	manifest, _ := fs.ReadFile(archive, "imsmanifest.xml")
+	page, _ := fs.ReadFile(archive, "index.html")
+	if err := xml.Unmarshal(manifest, new(struct{})); err != nil || !bytes.Contains(manifest, []byte("2004 3rd Edition")) || !bytes.Contains(page, []byte("window.scorm2004 = true")) {
+		t.Errorf("%v\n%s", err, manifest)
+	}
+}
+
+// A web page with a very large video becomes an archive with the video beside it.
+func TestLargePage(t *testing.T) {
+	s, _ := opened(t)
+	s.frames.vendor = emptyCore()
+	if err := s.pkg.AddMedia("videos/big.mp4", make([]byte, maxPage)); err != nil {
+		t.Fatal(err)
+	}
+	if w := request(s, "POST", "/api/edits", `[{"path":["question"],"value":"<img src=\"images/a.png\"> videos/big.mp4"}]`); w.Code != 200 {
+		t.Fatal(w.Body)
+	}
+	folder := t.TempDir()
+	s.AskPage = func(name string) (string, error) { return filepath.Join(folder, name), nil }
+	w := request(s, "POST", "/api/page", `{}`)
+	if w.Code != 200 || !strings.Contains(w.Body.String(), `"packed":true`) {
+		t.Fatal(w.Body)
+	}
+	files, _ := filepath.Glob(filepath.Join(folder, "*.zip"))
+	archive, err := zip.OpenReader(files[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer archive.Close()
+	if len(archive.File) != 2 || archive.File[0].Name != "files/1.mp4" || archive.File[1].Name != "index.html" {
+		t.Error(archive.File)
+	}
+}
+
+func emptyCore() fstest.MapFS {
+	core := fstest.MapFS{}
+	for _, name := range append(strings.Fields(coreStyles), strings.Fields(coreScripts)...) {
+		core["core/styles/"+name], core["core/js/"+name] = &fstest.MapFile{}, &fstest.MapFile{}
+	}
+	return core
 }

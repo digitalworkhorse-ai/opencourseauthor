@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"strings"
 )
 
 // Create makes a new package for the content type main, filled with the default
@@ -50,15 +51,11 @@ func (p *Package) AddLibraries(all Libraries) error {
 		known[d.String()] = true
 	}
 	var used []Dependency
-	content, err := decode(p.docs[contentName])
-	if err != nil {
-		return err
-	}
-	walk(content, func(name string) {
-		if lib := all[name]; lib != nil && !known[name] {
-			used = append(used, lib.Dependency)
+	for _, d := range Used(p.docs[contentName], all) {
+		if !known[d.String()] {
+			used = append(used, d)
 		}
-	})
+	}
 	if len(own) == 0 { // a new package
 		used = append(used, listed...)
 		listed, known = nil, map[string]bool{}
@@ -98,7 +95,8 @@ func (p *Package) AddLibraries(all Libraries) error {
 	return nil
 }
 
-// Used returns the libraries that the content names.
+// Used returns the libraries that the content names, and those that are added
+// because of a text, for example a formula.
 func Used(content []byte, all Libraries) []Dependency {
 	var used []Dependency
 	if value, err := decode(content); err == nil {
@@ -107,8 +105,45 @@ func Used(content []byte, all Libraries) []Dependency {
 				used = append(used, lib.Dependency)
 			}
 		})
+		for _, d := range all.addons(value) {
+			if !slices.Contains(used, d) {
+				used = append(used, d)
+			}
+		}
 	}
 	return used
+}
+
+// addons returns the libraries that are added because of a text.
+func (l Libraries) addons(content any) []Dependency {
+	var texts strings.Builder
+	addTexts(&texts, content)
+	var found []Dependency
+	for _, name := range l.Names() {
+		if lib := l[name]; lib.AddTo.matches(texts.String()) {
+			found = append(found, lib.Dependency)
+		}
+	}
+	return found
+}
+
+// Shown returns what the player loads: the libraries named in h5p.json, and
+// those for formulas even if the file does not name them.
+func (p *Package) Shown(all Libraries) ([]Dependency, error) {
+	deps, err := p.Dependencies()
+	if err != nil {
+		return nil, err
+	}
+	content, err := decode(p.docs[contentName])
+	if err != nil {
+		return nil, err
+	}
+	for _, d := range all.addons(content) {
+		if !slices.ContainsFunc(deps, func(other Dependency) bool { return other.MachineName == d.MachineName }) {
+			deps = append(deps, d)
+		}
+	}
+	return deps, nil
 }
 
 // walk calls found for every library that the content names.

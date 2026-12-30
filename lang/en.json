@@ -1,6 +1,29 @@
 {
   "name": "English",
   "page": {
+    "formula": {
+      "title": "Formula",
+      "insert": "Insert",
+      "change": "Change",
+      "wrong": "This formula is not complete yet.",
+      "parts": [
+        "Fraction",
+        "Root",
+        "Power",
+        "Index",
+        "Times",
+        "Divided by",
+        "Plus or minus",
+        "Less than or equal",
+        "Greater than or equal",
+        "Not equal",
+        "Pi",
+        "Sum",
+        "Integral",
+        "Arrow",
+        "Chemical formula"
+      ]
+    },
     "create": "New",
     "open": "Open",
     "save": "Save",
@@ -482,7 +505,8 @@
       },
       "choosePicture": "Choose a picture",
       "dictationTask": "Listen carefully and write down what you hear.",
-      "previewWaits": "The preview appears once all the pictures it needs are there."
+      "previewWaits": "The preview appears once all the pictures it needs are there.",
+      "stationNames": "Show the names of the stations"
     },
     "pictures": {
       "title": "Insert picture",
@@ -540,7 +564,65 @@
     "forget": "Clear the list",
     "draft": "not saved",
     "removeDraft": "Delete draft",
-    "removeDraftText": "“{file}” has never been saved and cannot be recovered."
+    "removeDraftText": "“{file}” has never been saved and cannot be recovered.",
+    "saveScorm2004": "Save as SCORM 2004 package",
+    "saveScorm2004About": "Only if your learning platform asks for this version",
+    "savedPacked": "{file} is saved. The exercise is large, so its videos are separate files. Unpack the file and then open index.html.",
+    "paths": {
+      "stations": "Stations on the map",
+      "station": "Station {number}",
+      "stationName": "Name of the station",
+      "mapHint": "Click the spot on the map where a station should be. Drag a station to move it.",
+      "connected": "Paths to other stations",
+      "backToMap": "Back to the map",
+      "allStations": "All stations",
+      "tasks": "Tasks at this station",
+      "addTask": "Add to the station",
+      "order": "Order of the stations",
+      "free": "Learners choose freely",
+      "complete": "The next one opens when all tasks are done",
+      "success": "The next one opens when all tasks are solved correctly",
+      "steps": "Steps",
+      "addStep": "Add a step",
+      "stepsHint": "Learners start at step 1. For every step you decide where it leads.",
+      "decision": "Decision",
+      "leads": "Leads to",
+      "end": "End",
+      "choice": "Choice",
+      "addChoice": "Add a choice",
+      "endTitle": "Title at the end",
+      "endText": "Text at the end",
+      "endDefault": "You have reached the end",
+      "unreached": "No step leads here yet.",
+      "proceed": "Continue",
+      "backwards": "Allow going back",
+      "backToSteps": "Back to the steps",
+      "pages": "Pages",
+      "addPage": "Add a page",
+      "allPages": "All pages",
+      "pageTitle": "Title of the page",
+      "toolHint": "Learners fill in the pages and can save their answers as a document at the end.",
+      "StandardPage": "Page with questions",
+      "GoalsPage": "Set goals",
+      "GoalsAssessmentPage": "Rate goals",
+      "DocumentExportPage": "Create the document",
+      "field": "Question to answer in writing",
+      "fieldSize": "Size of the field",
+      "oneLine": "One line",
+      "fewLines": "A few lines",
+      "manyLines": "Many lines",
+      "required": "Has to be filled in",
+      "perRow": "Pictures per row",
+      "shape": "Shape",
+      "wide": "Wide",
+      "classic": "Classic",
+      "square": "Square",
+      "frame": "Show a frame",
+      "collageMax": "A collage has room for six pictures.",
+      "turn": "Turn into another type",
+      "turnAbout": "This makes a new exercise from the content. A saved file stays as it is.",
+      "backToStation": "Back to the station"
+    }
   },
   "groups": {
     "simple": "Most used",
@@ -702,6 +784,46 @@
     "Audio": [
       "Audio",
       "Play a recording"
+    ],
+    "ThreeImage": [
+      "Virtual tour",
+      "Look around in 360° pictures and go from scene to scene"
+    ],
+    "KewArCode": [
+      "QR code",
+      "A link, text or contact to scan"
+    ],
+    "PersonalityQuiz": [
+      "Personality quiz",
+      "The answers decide which type fits"
+    ],
+    "InfoWall": [
+      "Info wall",
+      "A collection of pictures and texts to search"
+    ],
+    "AdventCalendar": [
+      "Advent calendar",
+      "24 doors with texts, pictures or videos"
+    ],
+    "StructureStrip": [
+      "Writing frame",
+      "Write a text section by section"
+    ],
+    "SpeakTheWords": [
+      "Say the answer",
+      "Answer a question by speaking, needs Chrome"
+    ],
+    "SpeakTheWordsSet": [
+      "Speaking exercise",
+      "Several questions to answer by speaking"
+    ],
+    "ImageMultipleHotspotQuestion": [
+      "Find several spots",
+      "Click all the right spots in a picture"
+    ],
+    "ARScavenger": [
+      "AR scavenger hunt",
+      "Find printed markers with the camera and solve tasks"
     ]
   },
   "menu": {
@@ -733,7 +855,7 @@
     "updateLatest": "You have the latest version, {version}.",
     "updateOffline": "Looking for updates did not work. Please try again later.",
     "updateFailed": "The update could not be installed. You can keep working with this version.",
-    "pageTooLarge": "The exercise is too large for a single file. Smaller videos or pictures help.",
+    "pageTooLarge": "The exercise is too large for a single file. Smaller videos or pictures help. Or save it as a SCORM package.",
     "logo": "Logo",
     "font": "Fonts",
     "design": "Design",
@@ -742,7 +864,11 @@
     "heading": "Fonts",
     "picture": "Pictures",
     "material": "Documents, pictures and videos",
-    "audio": "Recordings"
+    "audio": "Recordings",
+    "fileDamaged": "This file is damaged or not an H5P file.",
+    "fileMissing": "The file was not found. It may have been moved or deleted.",
+    "diskFull": "There is not enough space on the drive.",
+    "noAccess": "You do not have permission to use this file or folder."
   },
   "ai": {
     "newTask": "What is it about? Enter a topic or paste a text",

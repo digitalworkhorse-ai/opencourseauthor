@@ -146,7 +146,12 @@ jobs:
 
   linux:
     needs: test
-    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        include:
+          - { arch: amd64, runner: ubuntu-24.04 }
+          - { arch: arm64, runner: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.runner }}
     env:
       VERSION: ${{ needs.test.outputs.version }}
     steps:
@@ -181,11 +186,11 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: linux-picture
+          name: linux-picture-${{ matrix.arch }}
           path: window.png
       - uses: actions/upload-artifact@v4
         with:
-          name: linux
+          name: linux-${{ matrix.arch }}
           path: dist/OpenCourseAuthor-*
           if-no-files-found: error
 
@@ -230,7 +235,8 @@ jobs:
           mkdir -m 700 "$GNUPGHOME"
           echo "$KEY" | gpg --batch --quiet --import
           mkdir linux
-          mv packages/linux/*.deb linux/OpenCourseAuthor-linux.deb
+          mv packages/linux-amd64/*.deb linux/OpenCourseAuthor-linux.deb
+          mv packages/linux-arm64/*.deb linux/OpenCourseAuthor-linux-arm64.deb
           sh scripts/linux-repo.sh linux
           # Installed programs only trust the public key that is in Git.
           gpg --dearmor < scripts/linux-key.asc > "$RUNNER_TEMP/linux-key.gpg"

@@ -1,6 +1,29 @@
 {
   "name": "Italiano",
   "page": {
+    "formula": {
+      "title": "Formula",
+      "insert": "Inserisci",
+      "change": "Modifica",
+      "wrong": "La formula non è ancora completa.",
+      "parts": [
+        "Frazione",
+        "Radice",
+        "Apice",
+        "Pedice",
+        "Per",
+        "Diviso",
+        "Più o meno",
+        "Minore o uguale",
+        "Maggiore o uguale",
+        "Diverso",
+        "Pi greco",
+        "Somma",
+        "Integrale",
+        "Freccia",
+        "Formula chimica"
+      ]
+    },
     "create": "Nuovo",
     "open": "Apri",
     "save": "Salva",
@@ -482,7 +505,8 @@
       },
       "choosePicture": "Scegli un’immagine",
       "dictationTask": "Ascolta bene e scrivi quello che senti.",
-      "previewWaits": "L’anteprima appare quando ci sono tutte le immagini necessarie."
+      "previewWaits": "L’anteprima appare quando ci sono tutte le immagini necessarie.",
+      "stationNames": "Mostra i nomi delle tappe"
     },
     "pictures": {
       "title": "Inserisci immagine",
@@ -540,7 +564,65 @@
     "forget": "Svuota l’elenco",
     "draft": "non salvato",
     "removeDraft": "Elimina bozza",
-    "removeDraftText": "«{file}» non è mai stato salvato e non potrà essere recuperato."
+    "removeDraftText": "«{file}» non è mai stato salvato e non potrà essere recuperato.",
+    "saveScorm2004": "Salva come pacchetto SCORM 2004",
+    "saveScorm2004About": "Solo se la tua piattaforma richiede questa versione",
+    "savedPacked": "{file} è stato salvato. L’esercizio è grande, quindi i video sono file separati. Decomprimi il file e poi apri index.html.",
+    "paths": {
+      "stations": "Tappe sulla mappa",
+      "station": "Tappa {number}",
+      "stationName": "Nome della tappa",
+      "mapHint": "Fai clic sul punto della mappa in cui vuoi una tappa. Trascinala per spostarla.",
+      "connected": "Percorsi verso altre tappe",
+      "backToMap": "Torna alla mappa",
+      "allStations": "Tutte le tappe",
+      "tasks": "Attività di questa tappa",
+      "addTask": "Aggiungi alla tappa",
+      "order": "Ordine delle tappe",
+      "free": "Scelta libera",
+      "complete": "La successiva si apre quando tutto è svolto",
+      "success": "La successiva si apre quando tutto è risolto correttamente",
+      "steps": "Passaggi",
+      "addStep": "Aggiungi un passaggio",
+      "stepsHint": "Chi impara inizia dal passaggio 1. Per ogni passaggio decidi dove porta.",
+      "decision": "Decisione",
+      "leads": "Porta a",
+      "end": "Fine",
+      "choice": "Scelta",
+      "addChoice": "Aggiungi una scelta",
+      "endTitle": "Titolo alla fine",
+      "endText": "Testo alla fine",
+      "endDefault": "Sei arrivato alla fine",
+      "unreached": "Nessun passaggio porta ancora qui.",
+      "proceed": "Continua",
+      "backwards": "Consenti di tornare indietro",
+      "backToSteps": "Torna ai passaggi",
+      "pages": "Pagine",
+      "addPage": "Aggiungi una pagina",
+      "allPages": "Tutte le pagine",
+      "pageTitle": "Titolo della pagina",
+      "toolHint": "Chi impara compila le pagine e alla fine può salvare le risposte in un documento.",
+      "StandardPage": "Pagina con domande",
+      "GoalsPage": "Definire obiettivi",
+      "GoalsAssessmentPage": "Valutare gli obiettivi",
+      "DocumentExportPage": "Creare il documento",
+      "field": "Domanda con campo di testo",
+      "fieldSize": "Dimensione del campo",
+      "oneLine": "Una riga",
+      "fewLines": "Alcune righe",
+      "manyLines": "Molte righe",
+      "required": "Da compilare obbligatoriamente",
+      "perRow": "Immagini per riga",
+      "shape": "Formato",
+      "wide": "Largo",
+      "classic": "Classico",
+      "square": "Quadrato",
+      "frame": "Mostra una cornice",
+      "collageMax": "In un collage c’è posto per sei immagini.",
+      "turn": "Trasforma in un altro tipo",
+      "turnAbout": "Dal contenuto nasce un nuovo esercizio. Un file già salvato resta com’è.",
+      "backToStation": "Torna alla tappa"
+    }
   },
   "groups": {
     "simple": "Più usati",
@@ -702,6 +784,46 @@
     "Audio": [
       "Audio",
       "Riprodurre una registrazione"
+    ],
+    "ThreeImage": [
+      "Tour virtuale",
+      "Guardarsi intorno in immagini a 360° e passare da una scena all'altra"
+    ],
+    "KewArCode": [
+      "Codice QR",
+      "Un link, un testo o un contatto da scansionare"
+    ],
+    "PersonalityQuiz": [
+      "Test della personalità",
+      "Le risposte mostrano quale tipo corrisponde"
+    ],
+    "InfoWall": [
+      "Bacheca informativa",
+      "Una raccolta di immagini e testi in cui cercare"
+    ],
+    "AdventCalendar": [
+      "Calendario dell'Avvento",
+      "24 caselle con testi, immagini o video"
+    ],
+    "StructureStrip": [
+      "Schema di scrittura",
+      "Scrivere un testo sezione per sezione"
+    ],
+    "SpeakTheWords": [
+      "Di' la risposta",
+      "Rispondere a voce a una domanda, serve Chrome"
+    ],
+    "SpeakTheWordsSet": [
+      "Esercizio orale",
+      "Più domande a cui rispondere a voce"
+    ],
+    "ImageMultipleHotspotQuestion": [
+      "Trova più punti",
+      "Cliccare su tutti i punti giusti dell'immagine"
+    ],
+    "ARScavenger": [
+      "Caccia al tesoro AR",
+      "Trovare marcatori stampati con la fotocamera e risolvere compiti"
     ]
   },
   "menu": {
@@ -733,7 +855,7 @@
     "updateLatest": "Hai l’ultima versione, {version}.",
     "updateOffline": "La ricerca di aggiornamenti non è riuscita. Riprova più tardi.",
     "updateFailed": "Non è stato possibile installare l’aggiornamento. Puoi continuare con questa versione.",
-    "pageTooLarge": "L’esercizio è troppo grande per un solo file. Prova con video o immagini più piccoli.",
+    "pageTooLarge": "L’esercizio è troppo grande per un solo file. Prova con video o immagini più piccoli. Oppure salvalo come pacchetto SCORM.",
     "logo": "Logo",
     "font": "Caratteri",
     "design": "Design",
@@ -742,7 +864,11 @@
     "heading": "Caratteri",
     "picture": "Immagini",
     "material": "Documenti, immagini e video",
-    "audio": "Registrazioni"
+    "audio": "Registrazioni",
+    "fileDamaged": "Questo file è danneggiato o non è un file H5P.",
+    "fileMissing": "File non trovato. Forse è stato spostato o eliminato.",
+    "diskFull": "Non c’è abbastanza spazio sul disco.",
+    "noAccess": "Non hai il permesso di usare questo file o questa cartella."
   },
   "ai": {
     "newTask": "Di cosa si tratta? Scrivi un argomento o incolla un testo",

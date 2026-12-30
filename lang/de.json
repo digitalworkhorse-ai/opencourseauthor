@@ -1,6 +1,29 @@
 {
   "name": "Deutsch",
   "page": {
+    "formula": {
+      "title": "Formel",
+      "insert": "Einfügen",
+      "change": "Ändern",
+      "wrong": "Die Formel ist noch nicht vollständig.",
+      "parts": [
+        "Bruch",
+        "Wurzel",
+        "Hochgestellt",
+        "Tiefgestellt",
+        "Mal",
+        "Geteilt durch",
+        "Plus-Minus",
+        "Kleiner oder gleich",
+        "Größer oder gleich",
+        "Ungleich",
+        "Pi",
+        "Summe",
+        "Integral",
+        "Pfeil",
+        "Chemische Formel"
+      ]
+    },
     "create": "Neu",
     "open": "Öffnen",
     "save": "Speichern",
@@ -482,7 +505,8 @@
       },
       "choosePicture": "Bild auswählen",
       "dictationTask": "Höre genau zu und schreibe auf, was du hörst.",
-      "previewWaits": "Die Vorschau erscheint, sobald alle nötigen Bilder eingefügt sind."
+      "previewWaits": "Die Vorschau erscheint, sobald alle nötigen Bilder eingefügt sind.",
+      "stationNames": "Namen der Stationen anzeigen"
     },
     "pictures": {
       "title": "Bild einfügen",
@@ -540,7 +564,65 @@
     "forget": "Liste leeren",
     "draft": "nicht gespeichert",
     "removeDraft": "Entwurf löschen",
-    "removeDraftText": "„{file}“ wurde noch nicht gespeichert und lässt sich nicht wiederherstellen."
+    "removeDraftText": "„{file}“ wurde noch nicht gespeichert und lässt sich nicht wiederherstellen.",
+    "saveScorm2004": "Als SCORM-2004-Paket speichern",
+    "saveScorm2004About": "Nur wenn deine Lernplattform diese Version verlangt",
+    "savedPacked": "{file} wurde gespeichert. Die Übung ist groß, deshalb liegen die Videos als eigene Dateien bei. Entpacke die Datei und öffne dann index.html.",
+    "paths": {
+      "stations": "Stationen auf der Karte",
+      "station": "Station {number}",
+      "stationName": "Name der Station",
+      "mapHint": "Klicke auf der Karte dorthin, wo eine Station sein soll. Stationen lassen sich mit der Maus verschieben.",
+      "connected": "Wege zu anderen Stationen",
+      "backToMap": "Zurück zur Karte",
+      "allStations": "Alle Stationen",
+      "tasks": "Aufgaben an dieser Station",
+      "addTask": "Zur Station hinzufügen",
+      "order": "Reihenfolge der Stationen",
+      "free": "Frei wählbar",
+      "complete": "Nächste Station erst, wenn alles bearbeitet ist",
+      "success": "Nächste Station erst, wenn alles richtig gelöst ist",
+      "steps": "Schritte",
+      "addStep": "Schritt hinzufügen",
+      "stepsHint": "Lernende beginnen bei Schritt 1. Du legst bei jedem Schritt fest, wohin er führt.",
+      "decision": "Entscheidung",
+      "leads": "Führt zu",
+      "end": "Ende",
+      "choice": "Auswahl",
+      "addChoice": "Auswahl hinzufügen",
+      "endTitle": "Überschrift am Ende",
+      "endText": "Text am Ende",
+      "endDefault": "Du bist am Ende angekommen",
+      "unreached": "Zu diesem Schritt führt noch kein Weg.",
+      "proceed": "Weiter",
+      "backwards": "Zurückgehen erlauben",
+      "backToSteps": "Zurück zu den Schritten",
+      "pages": "Seiten",
+      "addPage": "Seite hinzufügen",
+      "allPages": "Alle Seiten",
+      "pageTitle": "Titel der Seite",
+      "toolHint": "Lernende füllen die Seiten aus und können ihre Antworten am Ende als Dokument speichern.",
+      "StandardPage": "Seite mit Fragen",
+      "GoalsPage": "Ziele setzen",
+      "GoalsAssessmentPage": "Ziele bewerten",
+      "DocumentExportPage": "Dokument erstellen",
+      "field": "Frage mit Textfeld",
+      "fieldSize": "Größe des Textfelds",
+      "oneLine": "Eine Zeile",
+      "fewLines": "Einige Zeilen",
+      "manyLines": "Viele Zeilen",
+      "required": "Muss ausgefüllt werden",
+      "perRow": "Bilder pro Reihe",
+      "shape": "Format",
+      "wide": "Breit",
+      "classic": "Klassisch",
+      "square": "Quadratisch",
+      "frame": "Rahmen anzeigen",
+      "collageMax": "In eine Collage passen sechs Bilder.",
+      "turn": "In anderen Übungstyp umwandeln",
+      "turnAbout": "Aus dem Inhalt entsteht eine neue Übung. Eine gespeicherte Datei bleibt, wie sie ist.",
+      "backToStation": "Zurück zur Station"
+    }
   },
   "groups": {
     "simple": "Häufig genutzt",
@@ -702,6 +784,46 @@
     "Audio": [
       "Audio",
       "Eine Aufnahme abspielen"
+    ],
+    "ThreeImage": [
+      "Virtueller Rundgang",
+      "Sich in 360°-Bildern umsehen und von Szene zu Szene gehen"
+    ],
+    "KewArCode": [
+      "QR-Code",
+      "Link, Text oder Kontakt zum Scannen"
+    ],
+    "PersonalityQuiz": [
+      "Persönlichkeitstest",
+      "Die Antworten zeigen, welcher Typ passt"
+    ],
+    "InfoWall": [
+      "Infowand",
+      "Bilder und Texte sammeln und durchsuchen"
+    ],
+    "AdventCalendar": [
+      "Adventskalender",
+      "24 Türchen mit Texten, Bildern oder Videos"
+    ],
+    "StructureStrip": [
+      "Schreibgerüst",
+      "Einen Text Abschnitt für Abschnitt schreiben"
+    ],
+    "SpeakTheWords": [
+      "Antwort sprechen",
+      "Eine Frage mündlich beantworten, braucht Chrome"
+    ],
+    "SpeakTheWordsSet": [
+      "Sprechübung",
+      "Mehrere Fragen mündlich beantworten"
+    ],
+    "ImageMultipleHotspotQuestion": [
+      "Mehrere Bildstellen finden",
+      "Alle richtigen Stellen im Bild anklicken"
+    ],
+    "ARScavenger": [
+      "AR-Schnitzeljagd",
+      "Gedruckte Marker mit der Kamera finden und Aufgaben lösen"
     ]
   },
   "menu": {
@@ -733,7 +855,7 @@
     "updateLatest": "Du verwendest die neueste Version ({version}).",
     "updateOffline": "Die Suche nach Updates ist fehlgeschlagen. Versuche es später noch einmal.",
     "updateFailed": "Das Update konnte nicht installiert werden. Du kannst mit der bisherigen Version weiterarbeiten.",
-    "pageTooLarge": "Die Übung ist zu groß für eine einzelne Datei. Verwende kleinere Videos oder Bilder.",
+    "pageTooLarge": "Die Übung ist zu groß für eine einzelne Datei. Verwende kleinere Videos oder Bilder. Oder speichere sie als SCORM-Paket.",
     "logo": "Logo",
     "font": "Schriften",
     "design": "Design",
@@ -742,7 +864,11 @@
     "heading": "Schriften",
     "picture": "Bilder",
     "material": "Dokumente, Bilder und Videos",
-    "audio": "Aufnahmen"
+    "audio": "Aufnahmen",
+    "fileDamaged": "Diese Datei ist beschädigt oder keine H5P-Datei.",
+    "fileMissing": "Die Datei wurde nicht gefunden. Vielleicht wurde sie verschoben oder gelöscht.",
+    "diskFull": "Auf dem Laufwerk ist nicht genug Platz.",
+    "noAccess": "Du hast keine Berechtigung für diese Datei oder diesen Ordner."
   },
   "ai": {
     "newTask": "Thema eingeben oder Text einfügen",

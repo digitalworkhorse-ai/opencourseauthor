@@ -4,8 +4,10 @@
 
 const isBook = () => mainKind() === 'InteractiveBook';
 const chaptersOf = (content) => content.chapters || [];
-const sectionsOf = (content) => (isBook() ? chaptersOf(content) : slidesOf(content));
-const sectionPath = () => (isBook() ? ['chapters', slide] : ['presentation', 'slides', slide]);
+// What opens like a slide: chapters, stations on a map, pages of a document.
+const sectionList = () => ({ InteractiveBook: ['chapters'], GameMap: mapPath, DocumentationTool: ['pagesList'] })[mainKind()] || ['presentation', 'slides'];
+const sectionsOf = (content) => walk(content, sectionList()) || [];
+const sectionPath = () => [...sectionList(), slide];
 
 const quizKinds = ['MultiChoice', 'TrueFalse', 'Blanks', 'DragText', 'MarkTheWords', 'DragQuestion', 'Essay'];
 const pageKinds = ['Text', 'Image', 'MultiChoice', 'TrueFalse', 'Blanks', 'DragText', 'MarkTheWords', 'SingleChoiceSet', 'Essay', 'Summary', 'Dialogcards', 'Accordion'];
@@ -18,7 +20,8 @@ function partBody(part, path, number, setPicture) {
   const kind = part.library.split(' ')[0].replace('H5P.', '');
   const params = part.params || {};
   const name = slideKindName(kind) || part.metadata?.contentType || kind;
-  if (kind === 'AdvancedText') {
+  if (kind === 'TextInputField') return inputField(params, path);
+  if (kind === 'AdvancedText' || kind === 'Text') {
     const value = slideLines(params.text);
     return value === null ? lockedText(params.text)
       : plainField({ value, name: s.text, lines: true, save: (text) => editWhole({ path: [...path, 'text'], value: slideHTML(text) }) });
@@ -66,10 +69,11 @@ function partList({ title, kinds, more = [], insertTitle, wrap }) {
     const part = await call('/api/part', { library: slideLibrary(kind) });
     if (file) Object.assign(part.params, pictureParams(file));
     if (kind === 'Text') part.params.text = '';
+    if (kind === 'TextInputField') part.params.taskDescription = '';
     for (const { path: [name], value } of await starts[kind]?.('', state.language) || []) part.params[name] = value;
     const before = pointsOf(state.content).filter((entry) => partOf(entry)?.library);
     await change([...before, wrap(newPart(part, slideKindName(kind)))]);
-    const here = kind === 'Text' || kind === 'Image';
+    const here = ['Text', 'Image', 'TextInputField'].includes(kind);
     if (!here) openPoint(before.length);
     (here ? [...document.querySelectorAll('.sheet .answer textarea')].at(-1) : document.querySelector('.sheet textarea'))?.focus();
   });
@@ -143,7 +147,7 @@ function partEditor() {
     document.activeElement?.blur(); // takes over the text
     run(() => openPoint(null));
   };
-  const label = { CoursePresentation: t.slides.backToSlide, QuestionSet: t.forms.backToQuiz, InteractiveBook: t.forms.backToChapter }[mainKind()] || t.forms.backToPage;
+  const label = { CoursePresentation: t.slides.backToSlide, QuestionSet: t.forms.backToQuiz, InteractiveBook: t.forms.backToChapter, GameMap: t.paths.backToStation, BranchingScenario: t.paths.backToSteps }[mainKind()] || t.forms.backToPage;
   const { library, params } = partOf(pointsOf(state.content)[inside]);
   const sheet = simpleEditors[library.split(' ')[0]](params);
   sheet.prepend(el('div', { className: 'line pointbar' }, el('span'), el('div', {}, button({}, back, icon('back'), label))));
@@ -159,6 +163,12 @@ const starts = {
   ImagePair: () => [{ path: ['taskDescription'], value: t.forms.pairTask }, { path: ['behaviour'], value: { allowRetry: true } }],
   ImageSequencing: () => [{ path: ['taskDescription'], value: t.forms.sequenceTask }],
   Dictation: () => [{ path: ['taskDescription'], value: toHTML(t.forms.dictationTask, 'p') }],
+  GameMap: () => [{ path: ['showTitleScreen'], value: false }, { path: ['gamemapSteps'], value: { backgroundImageSettings: {}, gamemap: { elements: [], paths: [] } } }],
+  Collage: () => [{ path: ['collage'], value: { template: '2-1', options: { heightRatio: 0.75, spacing: 0.5, frame: true }, clips: [] } }],
+  BranchingScenario: async (title) => [{ path: ['branchingScenario', 'startScreen'], value: { startScreenTitle: escapeText(title), startScreenSubtitle: '' } },
+    { path: ['branchingScenario', 'content'], value: [await newStep('BranchingQuestion')] },
+    { path: ['branchingScenario', 'endScreens'], value: [{ endScreenTitle: escapeText(t.paths.endDefault), endScreenSubtitle: '', contentId: -1 }] }],
+  DocumentationTool: async () => [{ path: ['pagesList'], value: [await newToolPage('StandardPage'), await newToolPage('DocumentExportPage')] }],
   Chart: () => [{ path: ['listOfTypes'], value: [chartEntry(0), chartEntry(1)] }],
   Accordion: async () => [{ path: ['panels'], value: [await newPanel()] }],
   Timeline: (title, language) => [{ path: ['timeline', 'headline'], value: escapeText(title) },

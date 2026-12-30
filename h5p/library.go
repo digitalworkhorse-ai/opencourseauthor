@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"path"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -47,6 +48,31 @@ func (f *flag) UnmarshalJSON(raw []byte) error {
 	return nil
 }
 
+// addTo is set for libraries that no content names, such as the one for
+// formulas. They are added when a text of the content matches.
+type addTo struct {
+	Content struct {
+		Types []struct {
+			Text struct {
+				Regex string `json:"regex"`
+			} `json:"text"`
+		} `json:"types"`
+	} `json:"content"`
+}
+
+func (a addTo) matches(text string) bool {
+	for _, t := range a.Content.Types {
+		pattern := strings.Trim(t.Text.Regex, "/")
+		if pattern == "" {
+			continue
+		}
+		if found, err := regexp.Compile(pattern); err == nil && found.MatchString(text) {
+			return true
+		}
+	}
+	return false
+}
+
 type asset struct {
 	Path string `json:"path"`
 }
@@ -62,6 +88,7 @@ type Library struct {
 	PreloadedDependencies []Dependency `json:"preloadedDependencies"`
 	DynamicDependencies   []Dependency `json:"dynamicDependencies"`
 	EditorDependencies    []Dependency `json:"editorDependencies"`
+	AddTo                 addTo        `json:"addTo"`
 
 	Folder string               `json:"-"`
 	files  map[string]*zip.File // by name within the folder

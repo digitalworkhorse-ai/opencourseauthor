@@ -227,7 +227,7 @@ function settings(content, keys) {
       box.addEventListener('change', () => change(key, box.checked));
       return el('label', { className: 'setting' }, t[key], box);
     }),
-    el('div', { className: 'links' }, button({ className: 'all', textContent: t.all }, () => setMode('full')))));
+    el('div', { className: 'links' }, button({ className: 'all', textContent: t.all }, () => setMode('full')), ...turnLink())));
 }
 
 const heading = (text) => el('div', { className: 'line heads' }, el('span'), el('span', { textContent: text }));
@@ -617,7 +617,7 @@ async function start() {
   $('language').setAttribute('aria-label', t.exerciseLanguage);
   $('design').textContent = t.design.title;
   iconButton($('more'), 'more', t.saveMore);
-  $('savemenu').append(...[[save, t.saveFile, t.saveFileAbout], [savePage, t.savePage, t.savePageAbout], [saveScorm, t.saveScorm, t.saveScormAbout]].map(([task, label, about]) => button({}, () => { $('savemenu').hidePopover(); task(); },
+  $('savemenu').append(...[[save, t.saveFile, t.saveFileAbout], [savePage, t.savePage, t.savePageAbout], [saveScorm, t.saveScorm, t.saveScormAbout], [saveScorm2004, t.saveScorm2004, t.saveScorm2004About]].map(([task, label, about]) => button({}, () => { $('savemenu').hidePopover(); task(); },
     el('strong', { textContent: label }), el('span', { textContent: about }))));
   iconButton($('again'), 'again', t.again);
   iconButton($('wide'), 'wide', t.wide);

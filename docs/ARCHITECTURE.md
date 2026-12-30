@@ -6,7 +6,7 @@
 | --- | --- |
 | `h5p/` | Reads and writes `.h5p` files. Knows nothing about windows or HTTP. |
 | `app/` | One `http.Handler`: our page, the opened package, and the answers the H5P editor expects. |
-| `app/ui/` | Our own page: plain HTML, CSS and JavaScript, no build step. `app.js` holds the simple editors, `video.js` the one for videos, `slides.js` the one for presentations, `forms.js` those for lists (cards, statements, words, events) and the picture dialog, `images.js` those for pictures, places in a picture, charts, sums and recordings, `drop.js` takes files that are dragged into the window, `pages.js` those for quiz, learning page and book, `start.js` the start page and examples, `tour.js` the introduction, `design.js` the corporate design and saved web pages, `ai.js` the drafts, `material.js` the material of the user. |
+| `app/ui/` | Our own page: plain HTML, CSS and JavaScript, no build step. `app.js` holds the simple editors, `video.js` the one for videos, `slides.js` the one for presentations, `forms.js` those for lists (cards, statements, words, events) and the picture dialog, `images.js` those for pictures, places in a picture, charts, sums and recordings, `drop.js` takes files that are dragged into the window, `pages.js` those for quiz, learning page and book, `start.js` the start page and examples, `tour.js` the introduction, `paths.js` those for game map, branching scenario, documentation tool and collage, and turning an exercise into another type, `design.js` the corporate design and saved web pages, `ai.js` the drafts, `material.js` the material of the user. |
 | `app/example/` | The video of the example. `scripts/example-video.swift` draws it. |
 | `app/frame/` | What we add to the frame with the H5P editor. |
 | `lang/` | All texts of the program, one file for each language. |
@@ -49,11 +49,17 @@ There is one player, the preview. `app/frame/player.js` tells our page where the
 
 `arrange` decides where things go: the heading at the top, below it one thing in full width or two in each row. It only moves things on slides that it laid out itself (`isArranged`). Slides that somebody laid out in the H5P editor keep their places, and new things go where there is room (`freeBox`).
 
+## Maps, scenarios and pages
+
+A station of a game map and a page of the documentation tool open like a chapter (`slide`, `sectionList()`). The game map stores each path twice, as neighbours of the stations and as a line; `mapEdits` always writes both. Steps of a branching scenario refer to each other by number, so removing one renumbers the others (`relinked`). End screens other than the default one are kept, but only made in the H5P editor.
+
+Turning an exercise into another type makes a new exercise (`keep` in `POST /api/new` takes the files along). The saved file is not touched. The server names the types that take exactly this version (`turns` in the state).
+
 ## Web pages and design
 
-`app/export.go` writes one HTML file with the exercise, the H5P core and all files as text. In the page, `app/frame/page.js` runs first. Scripts from H5P ask for files at an address that does not exist, and it hands out the files instead. A content type that loads files in a new way may need a line there. To test, open the page from the disk in Chrome and Safari, without internet.
+`app/export.go` writes one HTML file with the exercise, the H5P core and all files as text. In the page, `app/frame/page.js` runs first. Scripts from H5P ask for files at an address that does not exist, and it hands out the files instead. A content type that loads files in a new way may need a line there. To test, open the page from the disk in Chrome and Safari, without internet. A page that would be too large for one file (`largePage`) becomes a `.zip` with `index.html` and the videos and recordings beside it.
 
-`app/scorm.go` puts the same page into a SCORM 1.2 package, and `app/frame/scorm.js` reports to the learning platform: the best score in percent, "completed" when the whole exercise is done or a video has reached its end, and the state, so that learners can go on later. Exercises without points count as completed when they are opened. SCORM 1.2 allows 4096 characters for the state, so longer ones are packed. If that is not enough, the last one that fitted stays. Safari and ILIAS send nothing while a page closes, so answers, time and exit are saved at once and not only at the end. Tested with Moodle 4.5 and with the browser part of ILIAS 11.8. ILIAS keeps score and status only when the learning module is set to "credit" (its default is "no credit").
+`app/scorm.go` puts the same page into a SCORM package, 1.2 or 2004 (3rd Edition). It differs in the manifest and in `window.scorm2004`, and `app/frame/scorm.js` reports to the learning platform: the best score in percent, "completed" when the whole exercise is done or a video has reached its end, and the state, so that learners can go on later. Exercises without points count as completed when they are opened, except those with an end of their own: branching scenarios and personality quizzes. SCORM 1.2 allows 4096 characters for the state, so longer ones are packed. If that is not enough, the last one that fitted stays. Safari and ILIAS send nothing while a page closes, so answers, time and exit are saved at once and not only at the end. SCORM 2004 allows 64000 characters. Both are tested with Moodle 4.5 and with the browser part of ILIAS 11. ILIAS keeps score and status only when the learning module is set to "credit" (its default is "no credit").
 
 `app/design.go` holds the designs and sets the variables of the H5P core for colours, corners and fonts. It also adds the header, the background and the footer around the exercise. The designs are in `design.json` next to the settings, not in the exercise. Main colours that are too light for white text become darker, and the exercise itself always stays on white. Some content types have colours of their own; `app/frame/design.css` overrides them.
 
@@ -128,6 +134,10 @@ The versions of the content types are in `third_party/h5p/content-types.lock`. `
 
 The H5P editor adds missing default values, for example button labels, when it returns the content. That is its normal behavior.
 
+## Formulas
+
+Formulas are LaTeX between `\(` and `\)`, as everywhere in H5P. The library `H5P.MathDisplay` with MathJax shows them. The H5P Hub does not offer it, so `fetch-h5p.sh` builds it from its source. No content names the library: like the H5P core, `Package.Shown` adds it when a text matches the pattern in its `library.json`. It is only saved in files that have a formula, about 2.8 MB. In a saved web page, `page.js` gives MathJax its fonts and the worker that makes the texts for screen readers. `ui/formula.js` has the window for writing a formula.
+
 ## In the browser
 
 `web/main.go` is the same program compiled to WebAssembly. Nothing is sent to a server:
@@ -140,9 +150,9 @@ The H5P editor adds missing default values, for example button labels, when it r
 ## Known limits
 
 - YouTube does not play in a web page that is opened from the disk. The program says so after saving.
-- A web page can hold up to 200 MB of files.
+- "Say the answer" and "Speaking exercise" need speech recognition in the browser, which Chrome has. The AR scavenger hunt needs a camera. The preview in the Mac window has neither.
 - Some older content types use fixed colours. `app/frame/design.css` covers the noticeable ones, a few small details keep their blue.
-- Changing the content type of an exercise is not supported yet.
-- Some messages from the file layer are only in English. So are a few texts that content types do not translate.
+- An exercise can only be turned into types that take its content unchanged (`turns` in `ui/paths.js`), and dialog cards into flashcards and back.
+- A few texts that content types do not translate are in English, and so are messages about rare faults inside a file.
 - Tested on macOS, also with real videos and presentations from a learning platform. On Linux tested with Ubuntu 24.04. The Windows window is only started automatically before each release.
 - The ChatGPT sign-in is tested against a copy of the service, not yet with a real account.

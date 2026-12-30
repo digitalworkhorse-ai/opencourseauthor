@@ -114,7 +114,7 @@ func (s *Server) openRecent(w http.ResponseWriter, r *http.Request) {
 	}
 	if s.MayDiscard == nil || s.MayDiscard() {
 		if err := s.Open(file); err != nil {
-			fail(w, http.StatusUnprocessableEntity, err)
+			fail(w, http.StatusUnprocessableEntity, s.Said(err))
 			return
 		}
 	}

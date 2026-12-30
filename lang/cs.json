@@ -1,6 +1,29 @@
 {
   "name": "Čeština",
   "page": {
+    "formula": {
+      "title": "Vzorec",
+      "insert": "Vložit",
+      "change": "Změnit",
+      "wrong": "Vzorec ještě není úplný.",
+      "parts": [
+        "Zlomek",
+        "Odmocnina",
+        "Horní index",
+        "Dolní index",
+        "Krát",
+        "Děleno",
+        "Plus minus",
+        "Menší nebo rovno",
+        "Větší nebo rovno",
+        "Nerovná se",
+        "Pí",
+        "Suma",
+        "Integrál",
+        "Šipka",
+        "Chemický vzorec"
+      ]
+    },
     "create": "Nové",
     "open": "Otevřít",
     "save": "Uložit",
@@ -482,7 +505,8 @@
       },
       "choosePicture": "Vybrat obrázek",
       "dictationTask": "Pozorně poslouchejte a napište, co slyšíte.",
-      "previewWaits": "Náhled se zobrazí, jakmile přidáte všechny potřebné obrázky."
+      "previewWaits": "Náhled se zobrazí, jakmile přidáte všechny potřebné obrázky.",
+      "stationNames": "Zobrazit názvy stanovišť"
     },
     "pictures": {
       "title": "Vložit obrázek",
@@ -540,7 +564,65 @@
     "forget": "Vymazat seznam",
     "draft": "neuloženo",
     "removeDraft": "Smazat koncept",
-    "removeDraftText": "Cvičení „{file}“ nebylo nikdy uloženo a nepůjde obnovit."
+    "removeDraftText": "Cvičení „{file}“ nebylo nikdy uloženo a nepůjde obnovit.",
+    "saveScorm2004": "Uložit jako balíček SCORM 2004",
+    "saveScorm2004About": "Jen pokud vaše platforma vyžaduje tuto verzi",
+    "savedPacked": "Soubor {file} je uložený. Cvičení je velké, proto jsou videa v samostatných souborech. Soubor rozbalte a potom otevřete index.html.",
+    "paths": {
+      "stations": "Stanoviště na mapě",
+      "station": "Stanoviště {number}",
+      "stationName": "Název stanoviště",
+      "mapHint": "Klikněte na mapě na místo, kde má být stanoviště. Přetažením ho přesunete.",
+      "connected": "Cesty k dalším stanovištím",
+      "backToMap": "Zpět na mapu",
+      "allStations": "Všechna stanoviště",
+      "tasks": "Úkoly na tomto stanovišti",
+      "addTask": "Přidat na stanoviště",
+      "order": "Pořadí stanovišť",
+      "free": "Volný výběr",
+      "complete": "Další se otevře po dokončení všech úkolů",
+      "success": "Další se otevře po správném vyřešení všech úkolů",
+      "steps": "Kroky",
+      "addStep": "Přidat krok",
+      "stepsHint": "Studenti začínají krokem 1. U každého kroku určíte, kam vede.",
+      "decision": "Rozhodnutí",
+      "leads": "Vede na",
+      "end": "Konec",
+      "choice": "Volba",
+      "addChoice": "Přidat volbu",
+      "endTitle": "Nadpis na konci",
+      "endText": "Text na konci",
+      "endDefault": "Jste na konci",
+      "unreached": "Sem zatím nevede žádný krok.",
+      "proceed": "Pokračovat",
+      "backwards": "Povolit návrat zpět",
+      "backToSteps": "Zpět ke krokům",
+      "pages": "Stránky",
+      "addPage": "Přidat stránku",
+      "allPages": "Všechny stránky",
+      "pageTitle": "Název stránky",
+      "toolHint": "Studenti vyplní stránky a na konci si mohou odpovědi uložit jako dokument.",
+      "StandardPage": "Stránka s otázkami",
+      "GoalsPage": "Stanovení cílů",
+      "GoalsAssessmentPage": "Hodnocení cílů",
+      "DocumentExportPage": "Vytvoření dokumentu",
+      "field": "Otázka s textovým polem",
+      "fieldSize": "Velikost pole",
+      "oneLine": "Jeden řádek",
+      "fewLines": "Několik řádků",
+      "manyLines": "Mnoho řádků",
+      "required": "Je nutné vyplnit",
+      "perRow": "Obrázků v řadě",
+      "shape": "Formát",
+      "wide": "Široký",
+      "classic": "Klasický",
+      "square": "Čtvercový",
+      "frame": "Zobrazit rámeček",
+      "collageMax": "Do koláže se vejde šest obrázků.",
+      "turn": "Převést na jiný typ",
+      "turnAbout": "Z obsahu vznikne nové cvičení. Uložený soubor zůstane beze změny.",
+      "backToStation": "Zpět na stanoviště"
+    }
   },
   "groups": {
     "simple": "Nejpoužívanější",
@@ -702,6 +784,46 @@
     "Audio": [
       "Audio",
       "Přehrajte nahrávku"
+    ],
+    "ThreeImage": [
+      "Virtuální prohlídka",
+      "Rozhlížet se na 360° snímcích a přecházet mezi scénami"
+    ],
+    "KewArCode": [
+      "QR kód",
+      "Odkaz, text nebo kontakt k naskenování"
+    ],
+    "PersonalityQuiz": [
+      "Osobnostní test",
+      "Odpovědi ukážou, který typ sedí"
+    ],
+    "InfoWall": [
+      "Informační stěna",
+      "Sbírka obrázků a textů s vyhledáváním"
+    ],
+    "AdventCalendar": [
+      "Adventní kalendář",
+      "24 okének s texty, obrázky nebo videi"
+    ],
+    "StructureStrip": [
+      "Osnova textu",
+      "Psát text po částech"
+    ],
+    "SpeakTheWords": [
+      "Odpovědět nahlas",
+      "Odpovědět na otázku hlasem, vyžaduje Chrome"
+    ],
+    "SpeakTheWordsSet": [
+      "Mluvní cvičení",
+      "Několik otázek k zodpovězení nahlas"
+    ],
+    "ImageMultipleHotspotQuestion": [
+      "Najít více míst",
+      "Kliknout na všechna správná místa v obrázku"
+    ],
+    "ARScavenger": [
+      "AR stopovaná",
+      "Najít kamerou vytištěné značky a řešit úkoly"
     ]
   },
   "menu": {
@@ -733,7 +855,7 @@
     "updateLatest": "Máte nejnovější verzi: {version}.",
     "updateOffline": "Aktualizace se nepodařilo vyhledat. Zkuste to později.",
     "updateFailed": "Aktualizaci se nepodařilo nainstalovat. Můžete dál pracovat s touto verzí.",
-    "pageTooLarge": "Cvičení je na jeden soubor příliš velké. Použijte menší videa nebo obrázky.",
+    "pageTooLarge": "Cvičení je na jeden soubor příliš velké. Použijte menší videa nebo obrázky. Nebo ho uložte jako balíček SCORM.",
     "logo": "Logo",
     "font": "Písma",
     "design": "Motiv",
@@ -742,7 +864,11 @@
     "heading": "Písma",
     "picture": "Obrázky",
     "material": "Dokumenty, obrázky a videa",
-    "audio": "Nahrávky"
+    "audio": "Nahrávky",
+    "fileDamaged": "Tento soubor je poškozený nebo to není soubor H5P.",
+    "fileMissing": "Soubor nebyl nalezen. Možná byl přesunut nebo smazán.",
+    "diskFull": "Na disku není dost místa.",
+    "noAccess": "K tomuto souboru nebo složce nemáte oprávnění."
   },
   "ai": {
     "newTask": "O čem má cvičení být? Zadejte téma nebo vložte text",

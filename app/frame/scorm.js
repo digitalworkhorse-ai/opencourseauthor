@@ -1,12 +1,14 @@
 'use strict';
 // Runs last in an exercise that was saved as a SCORM package. It reports to the
-// learning platform (SCORM 1.2): the score in percent, whether the exercise is
+// learning platform (SCORM 1.2, or 2004 if the package says so): the score in percent, whether the exercise is
 // done, and where the learner was. Without a platform it does nothing.
 (function () {
+  const modern = !!window.scorm2004;
+  const name = modern ? 'API_1484_11' : 'API';
   const search = (start) => {
     try {
       for (let win = start, i = 0; win && i < 20; win = win.parent, i++) {
-        if (win.API) return win.API;
+        if (win[name]) return win[name];
         if (win.parent === win) return null;
       }
     } catch { /* a page from another address */ }
@@ -15,7 +17,8 @@
   let opener = null;
   try { opener = window.opener || window.top.opener; } catch { /* another address */ }
   const api = search(window) || (opener && search(opener));
-  if (!api || String(api.LMSInitialize('')) !== 'true') return;
+  const ask = (method, ...values) => String(api[(modern ? '' : 'LMS') + method](...values) ?? '');
+  if (!api || ask('Initialize', '') !== 'true') return;
 
   // Long states repeat themselves a lot, so they are stored as LZW: two
   // characters for each code of 12 bits.
@@ -48,9 +51,12 @@
     return new TextDecoder().decode(Uint8Array.from(out, (c) => c.charCodeAt(0)));
   };
 
-  const get = (name) => String(api.LMSGetValue(name) ?? '');
+  // The names in SCORM 2004 of the values that are used here.
+  const names = { 'cmi.core.lesson_mode': 'cmi.mode', 'cmi.core.lesson_status': 'cmi.completion_status' };
+  const named = (key) => (modern ? names[key] || key.replace('cmi.core.', 'cmi.') : key);
+  const get = (key) => ask('GetValue', named(key));
   const readOnly = get('cmi.core.lesson_mode') === 'review';
-  const set = (name, value) => { if (!readOnly) api.LMSSetValue(name, String(value)); };
+  const set = (key, value) => { if (!readOnly) ask('SetValue', named(key), String(value)); };
   const started = Date.now();
   let status = get('cmi.core.lesson_status');
   let done = ['completed', 'passed', 'failed'].includes(status);
@@ -65,6 +71,7 @@
     set('cmi.core.score.min', 0);
     set('cmi.core.score.max', 100);
     set('cmi.core.score.raw', percent);
+    if (modern) set('cmi.score.scaled', percent / 100);
   };
   const finish = () => {
     if (!done) set('cmi.core.lesson_status', status = 'completed');
@@ -75,9 +82,10 @@
   const commit = () => {
     const seconds = Math.round((Date.now() - started) / 1000);
     const two = (n) => String(Math.floor(n)).padStart(2, '0');
-    set('cmi.core.session_time', `${two(seconds / 3600).padStart(4, '0')}:${two(seconds / 60 % 60)}:${two(seconds % 60)}`);
-    set('cmi.core.exit', done ? '' : 'suspend');
-    api.LMSCommit('');
+    set('cmi.core.session_time', modern ? `PT${seconds}S` : `${two(seconds / 3600).padStart(4, '0')}:${two(seconds / 60 % 60)}:${two(seconds % 60)}`);
+    // SCORM 2004 would forget the state and the score of a finished exercise.
+    set('cmi.core.exit', done && !modern ? '' : 'suspend');
+    ask('Commit', '');
   };
 
   // H5P saves the state by itself. It ends up here instead of on a server.
@@ -94,9 +102,10 @@
     if (text === last) return;
     reportTotal();
     last = text;
-    // SCORM 1.2 has room for 4096 characters. An older state is better than none.
-    const small = text.length > 4096 ? pack(text) : text;
-    if (small.length <= 4096) set('cmi.suspend_data', small);
+    // SCORM 1.2 has room for 4096 characters, 2004 for 64000. An older state is better than none.
+    const room = modern ? 64000 : 4096;
+    const small = text.length > room ? pack(text) : text;
+    if (small.length <= room) set('cmi.suspend_data', small);
     commit();
   };
 
@@ -126,7 +135,22 @@
     soon = setTimeout(save, 300);
   };
   H5P.externalDispatcher.on('initialized', () => {
-    if (total()[1] === 0) finish(); // nothing to solve, so reading it is enough
+    // With nothing to solve, reading it is enough. These two have an end.
+    if (total()[1] === 0 && !/^H5P\.(BranchingScenario|PersonalityQuiz) /.test(content.library)) finish();
+    // A book is done when all its chapters are, also if nobody hands it in.
+    H5P.instances[0]?.on?.('bookCompleted', ({ data }) => {
+      if (!data?.completed) return;
+      report(...total());
+      finish();
+      commit();
+    });
+    // A personality quiz has no points. It is done when it shows its result.
+    H5P.instances[0]?.on?.('personality-quiz-answer', () => setTimeout(() => {
+      const [quiz] = H5P.instances;
+      if (quiz.answered < quiz.numQuestions) return;
+      finish();
+      commit();
+    }));
     // A video without a page for the answers reports nothing at its end.
     for (const { video } of H5P.instances) {
       video?.on?.('stateChange', ({ data }) => {
@@ -141,9 +165,10 @@
   });
   H5P.externalDispatcher.on('xAPI', (event) => {
     saveSoon();
-    const { verb, context } = event.data.statement;
-    // Parts of an exercise report too. Only the whole exercise counts.
-    if (context?.contextActivities?.parent?.[0]?.id || !/\/(answered|completed)$/.test(verb.id)) return;
+    const { verb, object, context } = event.data.statement;
+    // Parts of an exercise report too. Only the whole exercise counts. The
+    // chapters of a book do not name it as their parent.
+    if (context?.contextActivities?.parent?.[0]?.id || /[?&]subContentId=/.test(object.id) || !/\/(answered|completed)$/.test(verb.id)) return;
     report(event.getScore(), event.getMaxScore());
     finish();
     commit();
@@ -160,6 +185,6 @@
     if (left) return;
     leave();
     left = true;
-    api.LMSFinish('');
+    ask(modern ? 'Terminate' : 'Finish', '');
   });
 })();

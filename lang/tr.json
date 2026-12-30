@@ -1,6 +1,29 @@
 {
   "name": "Türkçe",
   "page": {
+    "formula": {
+      "title": "Formül",
+      "insert": "Ekle",
+      "change": "Değiştir",
+      "wrong": "Formül henüz tamamlanmadı.",
+      "parts": [
+        "Kesir",
+        "Kök",
+        "Üst simge",
+        "Alt simge",
+        "Çarpı",
+        "Bölü",
+        "Artı eksi",
+        "Küçük veya eşit",
+        "Büyük veya eşit",
+        "Eşit değil",
+        "Pi",
+        "Toplam",
+        "İntegral",
+        "Ok",
+        "Kimyasal formül"
+      ]
+    },
     "create": "Yeni",
     "open": "Aç",
     "save": "Kaydet",
@@ -482,7 +505,8 @@
       },
       "choosePicture": "Resim seç",
       "dictationTask": "Dikkatle dinleyin ve duyduklarınızı yazın.",
-      "previewWaits": "Gerekli tüm resimler eklendiğinde önizleme görünür."
+      "previewWaits": "Gerekli tüm resimler eklendiğinde önizleme görünür.",
+      "stationNames": "Durakların adlarını göster"
     },
     "pictures": {
       "title": "Resim ekle",
@@ -540,7 +564,65 @@
     "forget": "Listeyi temizle",
     "draft": "kaydedilmedi",
     "removeDraft": "Taslağı sil",
-    "removeDraftText": "“{file}” hiç kaydedilmedi. Silerseniz geri getirilemez."
+    "removeDraftText": "“{file}” hiç kaydedilmedi. Silerseniz geri getirilemez.",
+    "saveScorm2004": "SCORM 2004 paketi olarak kaydet",
+    "saveScorm2004About": "Yalnızca öğrenme platformunuz bu sürümü istiyorsa",
+    "savedPacked": "{file} kaydedildi. Alıştırma büyük olduğu için videolar ayrı dosyalardır. Dosyayı açıp klasöre çıkarın, ardından index.html dosyasını açın.",
+    "paths": {
+      "stations": "Haritadaki duraklar",
+      "station": "Durak {number}",
+      "stationName": "Durağın adı",
+      "mapHint": "Haritada durak olmasını istediğiniz yere tıklayın. Taşımak için durağı sürükleyin.",
+      "connected": "Diğer duraklara giden yollar",
+      "backToMap": "Haritaya dön",
+      "allStations": "Tüm duraklar",
+      "tasks": "Bu duraktaki görevler",
+      "addTask": "Durağa ekle",
+      "order": "Durakların sırası",
+      "free": "Serbest seçim",
+      "complete": "Tüm görevler yapılınca sonraki açılır",
+      "success": "Tüm görevler doğru çözülünce sonraki açılır",
+      "steps": "Adımlar",
+      "addStep": "Adım ekle",
+      "stepsHint": "Öğrenciler 1. adımdan başlar. Her adımın nereye götüreceğini siz belirlersiniz.",
+      "decision": "Karar",
+      "leads": "Sonraki",
+      "end": "Son",
+      "choice": "Seçenek",
+      "addChoice": "Seçenek ekle",
+      "endTitle": "Sondaki başlık",
+      "endText": "Sondaki metin",
+      "endDefault": "Sona ulaştınız",
+      "unreached": "Henüz hiçbir adım buraya götürmüyor.",
+      "proceed": "Devam",
+      "backwards": "Geri dönmeye izin ver",
+      "backToSteps": "Adımlara dön",
+      "pages": "Sayfalar",
+      "addPage": "Sayfa ekle",
+      "allPages": "Tüm sayfalar",
+      "pageTitle": "Sayfanın başlığı",
+      "toolHint": "Öğrenciler sayfaları doldurur ve sonunda yanıtlarını belge olarak kaydedebilir.",
+      "StandardPage": "Sorulu sayfa",
+      "GoalsPage": "Hedef belirleme",
+      "GoalsAssessmentPage": "Hedefleri değerlendirme",
+      "DocumentExportPage": "Belgeyi oluşturma",
+      "field": "Metin alanlı soru",
+      "fieldSize": "Alanın boyutu",
+      "oneLine": "Bir satır",
+      "fewLines": "Birkaç satır",
+      "manyLines": "Çok satır",
+      "required": "Doldurulması zorunlu",
+      "perRow": "Satır başına resim",
+      "shape": "Biçim",
+      "wide": "Geniş",
+      "classic": "Klasik",
+      "square": "Kare",
+      "frame": "Çerçeve göster",
+      "collageMax": "Bir kolaja altı resim sığar.",
+      "turn": "Başka bir türe dönüştür",
+      "turnAbout": "İçerikten yeni bir alıştırma oluşturulur. Kaydedilmiş dosya değişmez.",
+      "backToStation": "Durağa dön"
+    }
   },
   "groups": {
     "simple": "En çok kullanılanlar",
@@ -702,6 +784,46 @@
     "Audio": [
       "Ses",
       "Bir ses kaydını çalma"
+    ],
+    "ThreeImage": [
+      "Sanal tur",
+      "360° görsellerde etrafa bakmak ve sahneler arasında geçmek"
+    ],
+    "KewArCode": [
+      "QR kodu",
+      "Taranacak bir bağlantı, metin veya kişi"
+    ],
+    "PersonalityQuiz": [
+      "Kişilik testi",
+      "Cevaplar hangi tipin uyduğunu gösterir"
+    ],
+    "InfoWall": [
+      "Bilgi panosu",
+      "Aranabilir görsel ve metin koleksiyonu"
+    ],
+    "AdventCalendar": [
+      "Advent takvimi",
+      "Metin, görsel veya video içeren 24 kapı"
+    ],
+    "StructureStrip": [
+      "Yazma taslağı",
+      "Bir metni bölüm bölüm yazmak"
+    ],
+    "SpeakTheWords": [
+      "Cevabı söyle",
+      "Bir soruyu sesli cevaplamak, Chrome gerekir"
+    ],
+    "SpeakTheWordsSet": [
+      "Konuşma alıştırması",
+      "Sesli cevaplanacak birkaç soru"
+    ],
+    "ImageMultipleHotspotQuestion": [
+      "Birden çok yeri bul",
+      "Görseldeki tüm doğru yerlere tıklamak"
+    ],
+    "ARScavenger": [
+      "AR hazine avı",
+      "Kamerayla basılı işaretçileri bulup görev çözmek"
     ]
   },
   "menu": {
@@ -733,7 +855,7 @@
     "updateLatest": "En son sürümü kullanıyorsunuz: {version}.",
     "updateOffline": "Güncellemeler denetlenemedi. Lütfen daha sonra yeniden deneyin.",
     "updateFailed": "Güncelleme yüklenemedi. Bu sürümle çalışmaya devam edebilirsiniz.",
-    "pageTooLarge": "Alıştırma tek bir dosya için çok büyük. Daha küçük video veya resimler kullanın.",
+    "pageTooLarge": "Alıştırma tek bir dosya için çok büyük. Daha küçük video veya resimler kullanın. Ya da SCORM paketi olarak kaydedin.",
     "logo": "Logo",
     "font": "Yazı tipleri",
     "design": "Tasarım",
@@ -742,7 +864,11 @@
     "heading": "Yazı tipleri",
     "picture": "Resimler",
     "material": "Belgeler, resimler ve videolar",
-    "audio": "Ses kayıtları"
+    "audio": "Ses kayıtları",
+    "fileDamaged": "Bu dosya bozuk veya bir H5P dosyası değil.",
+    "fileMissing": "Dosya bulunamadı. Taşınmış veya silinmiş olabilir.",
+    "diskFull": "Diskte yeterli yer yok.",
+    "noAccess": "Bu dosya veya klasör için izniniz yok."
   },
   "ai": {
     "newTask": "Konu nedir? Bir konu yazın veya metin yapıştırın",

@@ -137,7 +137,7 @@ func window(server *app.Server) error {
 				return
 			}
 			if err := server.Open(file); err != nil {
-				desktop.Dialog.Error().SetTitle(server.Texts().Dialogs["cannotOpen"]).SetMessage(err.Error()).Show()
+				desktop.Dialog.Error().SetTitle(server.Texts().Dialogs["cannotOpen"]).SetMessage(server.Said(err).Error()).Show()
 				return
 			}
 			win.SetURL(page)

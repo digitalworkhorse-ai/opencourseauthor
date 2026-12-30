@@ -34,7 +34,7 @@ const (
 	folderLimit  = 20 // documents a month, until the user changes it
 )
 
-var folderEndings = map[string]string{"h5p": ".h5p", "scorm": ".zip", "page": ".html"}
+var folderEndings = map[string]string{"h5p": ".h5p", "scorm": ".zip", "scorm2004": ".zip", "page": ".html"}
 
 // machine works on the folder. Only one goroutine does, see WatchFolder.
 type machine struct {
@@ -327,18 +327,27 @@ func (s *Server) finish(pkg *h5p.Package, into, format string) (string, error) {
 	if ending == "" {
 		ending = ".h5p"
 	}
+	s.mu.RLock()
+	out := &Server{pkg: pkg, types: s.types, libs: s.types, language: s.language, designs: s.designs, frames: frames{vendor: s.frames.vendor}}
+	s.mu.RUnlock()
+	large := format == "page" && out.largePage()
+	if large {
+		ending = ".zip"
+	}
 	name := freeName(into, strings.TrimSuffix(fileName(pkg), ".h5p"), ending)
 	target := filepath.Join(into, name)
 	if ending == ".h5p" {
 		return name, pkg.Save(target)
 	}
-	s.mu.RLock()
-	out := &Server{pkg: pkg, types: s.types, libs: s.types, language: s.language, designs: s.designs, frames: frames{vendor: s.frames.vendor}}
-	s.mu.RUnlock()
-	if format == "scorm" {
+	switch {
+	case format == "scorm":
 		return name, out.saveExport(target, out.writeScorm)
+	case format == "scorm2004":
+		return name, out.saveExport(target, out.writeScorm2004)
+	case large:
+		return name, out.saveExport(target, out.writeLargePage)
 	}
-	return name, out.saveExport(target, func(w io.Writer) error { return out.writePage(w, nil) })
+	return name, out.saveExport(target, func(w io.Writer) error { return out.writePage(w, nil, nil) })
 }
 
 func freeName(folder, name, ending string) string {

@@ -7,8 +7,8 @@ let slide = null; // number of the slide that is open, null: the list
 const isPresentation = () => !!state.library?.startsWith('H5P.CoursePresentation ');
 const slidesOf = (content) => content.presentation?.slides || [];
 const slideKinds = ['Text', 'Image', 'MultiChoice', 'TrueFalse', 'Blanks', 'DragText', 'MarkTheWords'];
-const slideLibrary = (kind) => partLibrary(kind === 'Text' ? 'AdvancedText' : kind);
-const slideKindName = (kind) => ({ AdvancedText: t.slides.text, Text: t.slides.text, Image: t.slides.picture })[kind] || texts.types[kind]?.[0];
+const slideLibrary = (kind) => (mainKind() === 'DocumentationTool' ? innerPart(kind) : partLibrary(kind === 'Text' ? 'AdvancedText' : kind));
+const slideKindName = (kind) => ({ AdvancedText: t.slides.text, Text: t.slides.text, Image: t.slides.picture, TextInputField: t.paths.field })[kind] || texts.types[kind]?.[0];
 const elementKind = (element) => (element.action?.library || '').split(' ')[0].replace('H5P.', '');
 // What an exercise asks or says. In some types these fields hold something else.
 const wordsOf = (params) => [params?.question, params?.text, params?.taskDescription, params?.title, params?.choices?.[0]?.question, params?.panels?.[0]?.title,

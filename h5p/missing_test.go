@@ -22,7 +22,13 @@ func TestMissing(t *testing.T) {
 	forms := map[string]string{} // of all versions of a content type
 	for _, lib := range all {
 		form, _ := lib.ReadText("semantics.json")
-		forms[lib.MachineName] += form
+		var plain any
+		json.Unmarshal([]byte(form), &plain)
+		var text bytes.Buffer // without \u for signs like 🎄
+		write := json.NewEncoder(&text)
+		write.SetEscapeHTML(false)
+		write.Encode(plain)
+		forms[lib.MachineName] += text.String()
 	}
 	for name, languages := range missing() {
 		for language, texts := range languages {

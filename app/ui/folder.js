@@ -19,7 +19,7 @@ async function showFolder() {
   const option = (value, textContent, chosen) => el('option', { value, textContent, selected: value === chosen });
 
   const kind = el('select', {}, option('', a.folderAny, f.kind), ...f.kinds.map((name) => option(name, texts.types[name][0], f.kind)));
-  const format = el('select', {}, option('h5p', 'H5P', f.format), option('scorm', 'SCORM', f.format), option('page', a.folderPage, f.format));
+  const format = el('select', {}, option('h5p', 'H5P', f.format), option('scorm', 'SCORM 1.2', f.format), option('scorm2004', 'SCORM 2004', f.format), option('page', a.folderPage, f.format));
   const limit = el('input', { type: 'number', min: 1, max: 1000, value: f.limit });
   const task = el('textarea', { rows: 2, value: f.task, placeholder: a.folderTaskHint });
   task.setAttribute('aria-label', a.folderTask);

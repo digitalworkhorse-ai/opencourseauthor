@@ -14,6 +14,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"io/fs"
 	"log"
 	"net/http"
 	"os"
@@ -43,6 +44,9 @@ func main() {
 	target := filepath.Join(folder, "content-types.zip")
 	raw, err := os.ReadFile(lock)
 	check(err)
+	built, err := os.ReadFile(filepath.Join(folder, "math", "dist", ".built"))
+	check(err)
+	raw = append(raw, built...)
 	stamp := fmt.Sprintf("%x", sha256.Sum256(raw))
 	if old, err := zip.OpenReader(target); err == nil {
 		same := old.Comment == stamp
@@ -52,7 +56,7 @@ func main() {
 		}
 	}
 
-	lines := strings.Split(strings.TrimSpace(string(raw)), "\n")
+	lines := strings.Split(strings.TrimSpace(strings.TrimSuffix(string(raw), string(built))), "\n")
 	packages := make([][]byte, len(lines))
 	changed := make([]string, len(lines))
 	var wait sync.WaitGroup
@@ -75,7 +79,7 @@ func main() {
 		}
 		raw = []byte(strings.Join(lines, "\n") + "\n")
 		check(os.WriteFile(lock, raw, 0o644))
-		stamp = fmt.Sprintf("%x", sha256.Sum256(raw))
+		stamp = fmt.Sprintf("%x", sha256.Sum256(append(raw, built...)))
 	}
 
 	libraries := map[string]*library{}
@@ -122,11 +126,35 @@ func main() {
 			check(out.Copy(f))
 		}
 	}
+	addMath(out)
 	check(out.SetComment(stamp))
 	check(out.Close())
 	check(file.Close())
 	check(os.Rename(tmp, target))
 	fmt.Printf("content types: %d packages, %d libraries\n", len(lines), len(names))
+}
+
+// addMath adds the library that shows formulas. fetch-h5p.sh has built it.
+func addMath(out *zip.Writer) {
+	from := os.DirFS(filepath.Join(folder, "math"))
+	check(fs.WalkDir(from, ".", func(name string, entry fs.DirEntry, err error) error {
+		if err != nil || entry.IsDir() || strings.HasPrefix(entry.Name(), ".") ||
+			name != "library.json" && name != "h5p-math-display.css" && !strings.HasPrefix(name, "dist/") {
+			return err
+		}
+		if ending := path.Ext(name); ending == ".mjs" || ending == ".mts" {
+			return nil // for programs without a browser, H5P refuses them
+		}
+		data, err := fs.ReadFile(from, name)
+		if err != nil {
+			return err
+		}
+		w, err := out.Create("H5P.MathDisplay-1.0/" + name)
+		if err == nil {
+			_, err = w.Write(data)
+		}
+		return err
+	}))
 }
 
 func download(name string) []byte {

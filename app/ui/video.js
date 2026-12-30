@@ -16,6 +16,9 @@ const holders = {
   QuestionSet: { list: () => ['questions'] },
   Column: { list: () => ['content'], field: 'content' },
   InteractiveBook: { list: () => ['chapters', slide ?? 0, 'params', 'content'], field: 'content' },
+  GameMap: { list: () => [...mapPath, slide ?? 0, 'contentsList'], field: 'contentType' },
+  BranchingScenario: { list: () => stepsPath, field: 'type' },
+  DocumentationTool: { list: () => ['pagesList', slide ?? 0, 'params', 'elementList'] },
 };
 const mainKind = () => (state.library || '').split(' ')[0].replace('H5P.', '');
 const holder = () => holders[mainKind()];
@@ -37,7 +40,7 @@ const opensInside = (kind) => !!simpleEditors['H5P.' + kind] && !holders[kind];
 function previewPlace() {
   if (mainKind() === 'CoursePresentation') return `at=${slide ?? at}`;
   if (inside !== null) return 'part=' + partPath(inside).join('/');
-  return slide !== null ? 'part=chapters/' + slide : `at=${at}`;
+  return slide !== null && isBook() ? 'part=chapters/' + slide : `at=${at}`;
 }
 const savePoints = (points) => (state.content.interactiveVideo.assets
   ? { path: ['interactiveVideo', 'assets', 'interactions'], value: points }

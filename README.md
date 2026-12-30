@@ -6,16 +6,17 @@ A free desktop authoring tool for interactive learning content.
 
 ## What works today
 
-- Create 38 kinds of exercises from scratch, without internet, or open an `.h5p` file
+- Create 48 kinds of exercises from scratch, without internet, or open an `.h5p` file
 - See the exercise as learners do while you work
-- Simple editors with few fields for Interactive Video, presentations (Course Presentation), Question Set, learning pages (Column), Interactive Book, Multiple Choice, True or False, Fill in the Blanks, Drag the Words, Mark the Words, Single Choice Set, Summary, Essay, Sort the Paragraphs, Dialog Cards, Flashcards, Crossword, Find the Words, Accordion and Timeline
+- Simple editors with few fields for Interactive Video, presentations (Course Presentation), Question Set, learning pages (Column), Interactive Book, Multiple Choice, True or False, Fill in the Blanks, Drag the Words, Mark the Words, Single Choice Set, Summary, Essay, Sort the Paragraphs, Dialog Cards, Flashcards, Crossword, Find the Words, Accordion, Timeline, Game Map, Branching Scenario, Documentation Tool, Collage and more
+- Turn an exercise into another type, for example a question into a quiz
 - Search free pictures from Wikimedia Commons, with author and license
 - A one-minute introduction and examples to try out
 - Add folders and files with your own material once and use them in every exercise
 - Everything works offline. Only video links and AI need internet
 - Everything else in the H5P editor, with your own pictures, audio and video
-- Save an exercise as one web page. Learners open it with a double click, without a learning platform and without internet
-- Save as a SCORM package for learning platforms without H5P. It reports the score and whether the exercise is done
+- Save an exercise as a web page. Learners open it with a double click, without a learning platform and without internet
+- Save as a SCORM package (1.2 or 2004) for learning platforms without H5P. It reports the score and whether the exercise is done
 - Corporate design: colours, fonts, corners, logo, header and footer, for the preview, saved web pages and SCORM packages. Start from a template, take the colours from your logo, keep several designs, and pass them on to colleagues as a file
 - Switch to the original H5P editor and back without losing changes
 - Save safely: everything you did not change stays as it was
@@ -25,7 +26,7 @@ A free desktop authoring tool for interactive learning content.
 - The Claude app can make and change exercises with OpenCourseAuthor
 - Updates that install themselves (tested on macOS, active from the first release)
 
-Not yet: simple editors for collage, game map, branching scenario and documentation tool. See [known limits](docs/ARCHITECTURE.md#known-limits).
+See also the [known limits](docs/ARCHITECTURE.md#known-limits).
 
 ## Why
 
@@ -54,7 +55,7 @@ Go, with [Wails](https://wails.io) for the desktop window. H5P content types, pl
 
 ## Build it yourself
 
-You need Go 1.26 and Git. On a Mac you also need the Xcode command line tools.
+You need Go 1.26, Git and Node.js (for the library that shows formulas). On a Mac you also need the Xcode command line tools.
 
 ```sh
 sh scripts/fetch-h5p.sh          # H5P core, editor and content types, once

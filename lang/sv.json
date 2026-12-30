@@ -1,6 +1,29 @@
 {
   "name": "Svenska",
   "page": {
+    "formula": {
+      "title": "Formel",
+      "insert": "Infoga",
+      "change": "Ändra",
+      "wrong": "Formeln är inte klar än.",
+      "parts": [
+        "Bråk",
+        "Rot",
+        "Upphöjt",
+        "Nedsänkt",
+        "Gånger",
+        "Delat med",
+        "Plus minus",
+        "Mindre än eller lika med",
+        "Större än eller lika med",
+        "Inte lika med",
+        "Pi",
+        "Summa",
+        "Integral",
+        "Pil",
+        "Kemisk formel"
+      ]
+    },
     "create": "Ny",
     "open": "Öppna",
     "save": "Spara",
@@ -482,7 +505,8 @@
       },
       "choosePicture": "Välj bild",
       "dictationTask": "Lyssna noga och skriv ned det du hör.",
-      "previewWaits": "Förhandsvisningen visas när alla bilder som behövs finns på plats."
+      "previewWaits": "Förhandsvisningen visas när alla bilder som behövs finns på plats.",
+      "stationNames": "Visa stationernas namn"
     },
     "pictures": {
       "title": "Infoga bild",
@@ -540,7 +564,65 @@
     "forget": "Rensa listan",
     "draft": "inte sparad",
     "removeDraft": "Radera utkast",
-    "removeDraftText": "”{file}” har aldrig sparats och kan inte återställas."
+    "removeDraftText": "”{file}” har aldrig sparats och kan inte återställas.",
+    "saveScorm2004": "Spara som SCORM 2004-paket",
+    "saveScorm2004About": "Bara om din lärplattform kräver den versionen",
+    "savedPacked": "{file} har sparats. Övningen är stor, så videorna ligger som egna filer. Packa upp filen och öppna sedan index.html.",
+    "paths": {
+      "stations": "Stationer på kartan",
+      "station": "Station {number}",
+      "stationName": "Stationens namn",
+      "mapHint": "Klicka på kartan där en station ska finnas. Dra en station för att flytta den.",
+      "connected": "Vägar till andra stationer",
+      "backToMap": "Tillbaka till kartan",
+      "allStations": "Alla stationer",
+      "tasks": "Uppgifter vid stationen",
+      "addTask": "Lägg till vid stationen",
+      "order": "Stationernas ordning",
+      "free": "Fritt val",
+      "complete": "Nästa öppnas när allt är gjort",
+      "success": "Nästa öppnas när allt är rätt löst",
+      "steps": "Steg",
+      "addStep": "Lägg till ett steg",
+      "stepsHint": "Eleverna börjar vid steg 1. För varje steg bestämmer du vart det leder.",
+      "decision": "Beslut",
+      "leads": "Leder till",
+      "end": "Slut",
+      "choice": "Val",
+      "addChoice": "Lägg till ett val",
+      "endTitle": "Rubrik i slutet",
+      "endText": "Text i slutet",
+      "endDefault": "Du har kommit till slutet",
+      "unreached": "Inget steg leder hit än.",
+      "proceed": "Fortsätt",
+      "backwards": "Tillåt att gå tillbaka",
+      "backToSteps": "Tillbaka till stegen",
+      "pages": "Sidor",
+      "addPage": "Lägg till en sida",
+      "allPages": "Alla sidor",
+      "pageTitle": "Sidans rubrik",
+      "toolHint": "Eleverna fyller i sidorna och kan spara sina svar som ett dokument i slutet.",
+      "StandardPage": "Sida med frågor",
+      "GoalsPage": "Sätta mål",
+      "GoalsAssessmentPage": "Bedöma mål",
+      "DocumentExportPage": "Skapa dokumentet",
+      "field": "Fråga med textfält",
+      "fieldSize": "Fältets storlek",
+      "oneLine": "En rad",
+      "fewLines": "Några rader",
+      "manyLines": "Många rader",
+      "required": "Måste fyllas i",
+      "perRow": "Bilder per rad",
+      "shape": "Format",
+      "wide": "Brett",
+      "classic": "Klassiskt",
+      "square": "Kvadratiskt",
+      "frame": "Visa ram",
+      "collageMax": "Ett kollage rymmer sex bilder.",
+      "turn": "Gör om till en annan typ",
+      "turnAbout": "Av innehållet skapas en ny övning. En sparad fil ändras inte.",
+      "backToStation": "Tillbaka till stationen"
+    }
   },
   "groups": {
     "simple": "Mest använda",
@@ -702,6 +784,46 @@
     "Audio": [
       "Ljud",
       "Spela upp en inspelning"
+    ],
+    "ThreeImage": [
+      "Virtuell rundtur",
+      "Se dig omkring i 360°-bilder och gå från scen till scen"
+    ],
+    "KewArCode": [
+      "QR-kod",
+      "En länk, text eller kontakt att skanna"
+    ],
+    "PersonalityQuiz": [
+      "Personlighetstest",
+      "Svaren visar vilken typ som passar"
+    ],
+    "InfoWall": [
+      "Infovägg",
+      "En samling bilder och texter att söka i"
+    ],
+    "AdventCalendar": [
+      "Adventskalender",
+      "24 luckor med texter, bilder eller videor"
+    ],
+    "StructureStrip": [
+      "Skrivmall",
+      "Skriv en text avsnitt för avsnitt"
+    ],
+    "SpeakTheWords": [
+      "Säg svaret",
+      "Svara muntligt på en fråga, kräver Chrome"
+    ],
+    "SpeakTheWordsSet": [
+      "Talövning",
+      "Flera frågor att svara på muntligt"
+    ],
+    "ImageMultipleHotspotQuestion": [
+      "Hitta flera ställen",
+      "Klicka på alla rätta ställen i bilden"
+    ],
+    "ARScavenger": [
+      "AR-skattjakt",
+      "Hitta utskrivna markörer med kameran och lös uppgifter"
     ]
   },
   "menu": {
@@ -733,7 +855,7 @@
     "updateLatest": "Du har den senaste versionen, {version}.",
     "updateOffline": "Det gick inte att söka efter uppdateringar. Försök igen senare.",
     "updateFailed": "Uppdateringen kunde inte installeras. Du kan fortsätta arbeta med den här versionen.",
-    "pageTooLarge": "Övningen är för stor för en enda fil. Använd mindre videor eller bilder.",
+    "pageTooLarge": "Övningen är för stor för en enda fil. Använd mindre videor eller bilder. Eller spara den som SCORM-paket.",
     "logo": "Logotyp",
     "font": "Typsnitt",
     "design": "Tema",
@@ -742,7 +864,11 @@
     "heading": "Typsnitt",
     "picture": "Bilder",
     "material": "Dokument, bilder och videor",
-    "audio": "Inspelningar"
+    "audio": "Inspelningar",
+    "fileDamaged": "Filen är skadad eller är ingen H5P-fil.",
+    "fileMissing": "Filen hittades inte. Den kan ha flyttats eller tagits bort.",
+    "diskFull": "Det finns inte tillräckligt med plats på disken.",
+    "noAccess": "Du har inte behörighet till filen eller mappen."
   },
   "ai": {
     "newTask": "Vad ska det handla om? Skriv ett ämne eller klistra in en text",

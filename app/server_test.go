@@ -13,6 +13,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"testing/fstest"
@@ -588,6 +589,43 @@ func TestPicture(t *testing.T) {
 		w := request(s, "POST", "/api/media", `{"kind":"image"}`)
 		if w.Code != want || want == 200 && !strings.Contains(w.Body.String(), `"width":30`) {
 			t.Errorf("%s: %d %s", name, w.Code, w.Body)
+		}
+	}
+}
+
+// Turning an exercise into another type keeps its pictures.
+func TestTurnIntoAnotherType(t *testing.T) {
+	s, _ := opened(t)
+	request(s, "POST", "/api/edits", `[{"path":["question"],"value":"<img src=\"images/a.png\">"}]`)
+	if w := request(s, "POST", "/api/new", `{"library":"H5P.Set 1.0","title":"T","language":"en","keep":true}`); w.Code != 200 {
+		t.Fatal(w.Body)
+	}
+	target := filepath.Join(t.TempDir(), "new.h5p")
+	if w := request(s, "POST", "/api/edits", `[{"path":["intro"],"value":"images/a.png"}]`); w.Code != 200 {
+		t.Fatal(w.Body)
+	}
+	if err := s.pkg.Save(target); err != nil {
+		t.Fatal(err)
+	}
+	if got := entry(t, target, "content/images/a.png"); got != "picture" {
+		t.Error(got)
+	}
+	if got := s.turns(s.types["H5P.Extra 1.0"]); !slices.Equal(got, []string{"Set"}) {
+		t.Error(got)
+	}
+}
+
+// Files that cannot be opened are explained in the language of the user.
+func TestUnderstandableFaults(t *testing.T) {
+	s, _ := opened(t)
+	broken := filepath.Join(t.TempDir(), "broken.h5p")
+	os.WriteFile(broken, []byte("no archive"), 0o600)
+	empty := filepath.Join(t.TempDir(), "empty.h5p")
+	os.WriteFile(empty, []byte("PK\x05\x06"+strings.Repeat("\x00", 18)), 0o600)
+	for file, key := range map[string]string{broken: "fileDamaged", empty: "fileDamaged", broken + "x": "fileMissing"} {
+		s.AskFile = func() (string, error) { return file, nil }
+		if w := request(s, "POST", "/api/open", `{}`); w.Code != http.StatusUnprocessableEntity || !strings.Contains(w.Body.String(), s.Texts().Dialogs[key]) {
+			t.Errorf("%s: %s", key, w.Body)
 		}
 	}
 }

@@ -3,7 +3,18 @@ package h5p
 import (
 	"encoding/json"
 	"fmt"
+	"strconv"
+	"strings"
 )
+
+// number is a number that some content types write as a text.
+type number float64
+
+func (n *number) UnmarshalJSON(raw []byte) error {
+	value, err := strconv.ParseFloat(strings.Trim(string(raw), `"`), 64)
+	*n = number(value)
+	return err
+}
 
 // field is one entry of semantics.json, the form of a content type.
 type field struct {
@@ -12,8 +23,8 @@ type field struct {
 	Default      json.RawMessage `json:"default"`
 	Fields       []field         `json:"fields"`
 	Field        *field          `json:"field"`
-	Min          *float64        `json:"min"`
-	DefaultNum   *float64        `json:"defaultNum"`
+	Min          *number         `json:"min"`
+	DefaultNum   *number         `json:"defaultNum"`
 	IsSubContent bool            `json:"isSubContent"`
 	Options      json.RawMessage `json:"options"` // names of libraries, if the type is library
 	Label        string          `json:"label"`
@@ -23,7 +34,7 @@ type field struct {
 	Common       bool            `json:"common"` // texts of buttons, the same in every exercise
 	Widget       string          `json:"widget"`
 	Tags         []string        `json:"tags"` // allowed in a text with formatting
-	Max          *float64        `json:"max"`
+	Max          *number         `json:"max"`
 }
 
 // translated is the part of a translation that changes default values. It has

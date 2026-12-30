@@ -52,5 +52,6 @@ Motion explains, it does not decorate. All of it is off with "reduce motion". Wh
 - The introduction lets people build a real exercise. It goes on when they have done the step, and can be left at any time.
 - AI is one field: above the sheet on the start page, below it in every exercise. No sparkles, no colour of its own, no chat. The line below says where the text goes before it is sent, and afterwards what changed, with before and after.
 - "Design" is a view next to "Simple" and "H5P editor". The preview stays beside it, so every change is visible at once.
+- The formula button (√x) sits in the text field that is being edited, nowhere else. It opens a window with templates, the LaTeX text and the result. The H5P editor has no such button.
 - All ways to save are in one place: the save button writes the .h5p file, the arrow next to it offers the web page.
 - A new design starts from a template. Fields are only shown for the design in use.

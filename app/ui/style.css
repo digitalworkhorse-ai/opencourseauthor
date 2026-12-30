@@ -455,3 +455,20 @@ dialog.planned .note { margin-top: 10px; }
 @keyframes pop { from { opacity: 0; transform: translateY(5px); } }
 @keyframes write { 0% { stroke-dashoffset: 1; } 9%, 82% { stroke-dashoffset: 0; opacity: 1; } 88%, 100% { stroke-dashoffset: 0; opacity: 0; } }
 @keyframes show { 0%, 9% { opacity: 0; } 14%, 82% { opacity: 1; } 88%, 100% { opacity: 0; } }
+
+/* Formulas */
+textarea.withformula { padding-right: 38px; }
+#formula { position: fixed; width: 28px; min-width: 0; height: 28px; min-height: 0; border-color: transparent; background: none; color: var(--soft); }
+#formula:hover { color: var(--ink); }
+dialog.formula .parts { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 8px; }
+dialog.formula .parts button { justify-content: center; min-width: 40px; height: 34px; padding: 0 8px; }
+dialog.formula iframe { width: 100%; height: 110px; border: 1px solid var(--rule); background: #fff; }
+dialog.formula .note { min-height: 20px; margin-top: 6px; }
+
+/* Steps, stations and pages */
+.hint + .answer { margin-top: 12px; border-top: 1px solid var(--rule); }
+.scene { padding-bottom: 12px; }
+.way { position: relative; margin-top: 6px; padding-left: 20px; }
+.way > .icon { position: absolute; top: 0; right: 0; }
+.decision .links { margin: 10px 0 0; }
+.checks { padding-bottom: 6px; }

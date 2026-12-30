@@ -1,6 +1,29 @@
 {
   "name": "Polski",
   "page": {
+    "formula": {
+      "title": "Wzór",
+      "insert": "Wstaw",
+      "change": "Zmień",
+      "wrong": "Wzór nie jest jeszcze kompletny.",
+      "parts": [
+        "Ułamek",
+        "Pierwiastek",
+        "Indeks górny",
+        "Indeks dolny",
+        "Razy",
+        "Podzielić przez",
+        "Plus minus",
+        "Mniejsze lub równe",
+        "Większe lub równe",
+        "Różne",
+        "Pi",
+        "Suma",
+        "Całka",
+        "Strzałka",
+        "Wzór chemiczny"
+      ]
+    },
     "create": "Nowe",
     "open": "Otwórz",
     "save": "Zapisz",
@@ -482,7 +505,8 @@
       },
       "choosePicture": "Wybierz obrazek",
       "dictationTask": "Słuchaj uważnie i zapisz to, co słyszysz.",
-      "previewWaits": "Podgląd pojawi się, gdy dodasz wszystkie potrzebne obrazki."
+      "previewWaits": "Podgląd pojawi się, gdy dodasz wszystkie potrzebne obrazki.",
+      "stationNames": "Pokaż nazwy stacji"
     },
     "pictures": {
       "title": "Wstaw obrazek",
@@ -540,7 +564,65 @@
     "forget": "Wyczyść listę",
     "draft": "niezapisane",
     "removeDraft": "Usuń wersję roboczą",
-    "removeDraftText": "Ćwiczenie „{file}” nie zostało nigdy zapisane i nie będzie można go odzyskać."
+    "removeDraftText": "Ćwiczenie „{file}” nie zostało nigdy zapisane i nie będzie można go odzyskać.",
+    "saveScorm2004": "Zapisz jako pakiet SCORM 2004",
+    "saveScorm2004About": "Tylko jeśli platforma wymaga tej wersji",
+    "savedPacked": "Plik {file} został zapisany. Ćwiczenie jest duże, dlatego filmy są osobnymi plikami. Rozpakuj plik, a potem otwórz index.html.",
+    "paths": {
+      "stations": "Stacje na mapie",
+      "station": "Stacja {number}",
+      "stationName": "Nazwa stacji",
+      "mapHint": "Kliknij na mapie miejsce, w którym ma być stacja. Przeciągnij stację, aby ją przesunąć.",
+      "connected": "Ścieżki do innych stacji",
+      "backToMap": "Wróć do mapy",
+      "allStations": "Wszystkie stacje",
+      "tasks": "Zadania na tej stacji",
+      "addTask": "Dodaj do stacji",
+      "order": "Kolejność stacji",
+      "free": "Dowolna",
+      "complete": "Następna otwiera się po wykonaniu wszystkich zadań",
+      "success": "Następna otwiera się po poprawnym rozwiązaniu wszystkich zadań",
+      "steps": "Kroki",
+      "addStep": "Dodaj krok",
+      "stepsHint": "Uczniowie zaczynają od kroku 1. Dla każdego kroku wybierz, dokąd prowadzi.",
+      "decision": "Decyzja",
+      "leads": "Prowadzi do",
+      "end": "Koniec",
+      "choice": "Wybór",
+      "addChoice": "Dodaj wybór",
+      "endTitle": "Tytuł na końcu",
+      "endText": "Tekst na końcu",
+      "endDefault": "To już koniec",
+      "unreached": "Żaden krok jeszcze tu nie prowadzi.",
+      "proceed": "Dalej",
+      "backwards": "Pozwól wracać",
+      "backToSteps": "Wróć do kroków",
+      "pages": "Strony",
+      "addPage": "Dodaj stronę",
+      "allPages": "Wszystkie strony",
+      "pageTitle": "Tytuł strony",
+      "toolHint": "Uczniowie wypełniają strony i na końcu mogą zapisać odpowiedzi jako dokument.",
+      "StandardPage": "Strona z pytaniami",
+      "GoalsPage": "Wyznaczanie celów",
+      "GoalsAssessmentPage": "Ocena celów",
+      "DocumentExportPage": "Tworzenie dokumentu",
+      "field": "Pytanie z polem tekstowym",
+      "fieldSize": "Rozmiar pola",
+      "oneLine": "Jeden wiersz",
+      "fewLines": "Kilka wierszy",
+      "manyLines": "Wiele wierszy",
+      "required": "Trzeba wypełnić",
+      "perRow": "Obrazki w rzędzie",
+      "shape": "Format",
+      "wide": "Szeroki",
+      "classic": "Klasyczny",
+      "square": "Kwadratowy",
+      "frame": "Pokaż ramkę",
+      "collageMax": "W kolażu mieści się sześć obrazków.",
+      "turn": "Zmień na inny typ",
+      "turnAbout": "Z treści powstanie nowe ćwiczenie. Zapisany plik się nie zmieni.",
+      "backToStation": "Wróć do stacji"
+    }
   },
   "groups": {
     "simple": "Najczęściej używane",
@@ -702,6 +784,46 @@
     "Audio": [
       "Audio",
       "Odtwórz nagranie"
+    ],
+    "ThreeImage": [
+      "Wirtualny spacer",
+      "Rozglądanie się po zdjęciach 360° i przechodzenie między scenami"
+    ],
+    "KewArCode": [
+      "Kod QR",
+      "Link, tekst lub kontakt do zeskanowania"
+    ],
+    "PersonalityQuiz": [
+      "Test osobowości",
+      "Odpowiedzi pokazują, który typ pasuje"
+    ],
+    "InfoWall": [
+      "Ściana informacji",
+      "Zbiór obrazów i tekstów z wyszukiwaniem"
+    ],
+    "AdventCalendar": [
+      "Kalendarz adwentowy",
+      "24 okienka z tekstami, obrazami lub filmami"
+    ],
+    "StructureStrip": [
+      "Plan wypowiedzi",
+      "Pisanie tekstu część po części"
+    ],
+    "SpeakTheWords": [
+      "Powiedz odpowiedź",
+      "Ustna odpowiedź na pytanie, wymaga Chrome"
+    ],
+    "SpeakTheWordsSet": [
+      "Ćwiczenie z mówienia",
+      "Kilka pytań do ustnej odpowiedzi"
+    ],
+    "ImageMultipleHotspotQuestion": [
+      "Znajdź kilka miejsc",
+      "Kliknięcie wszystkich właściwych miejsc na obrazie"
+    ],
+    "ARScavenger": [
+      "Podchody AR",
+      "Szukanie kamerą wydrukowanych znaczników i rozwiązywanie zadań"
     ]
   },
   "menu": {
@@ -733,7 +855,7 @@
     "updateLatest": "Masz najnowszą wersję: {version}.",
     "updateOffline": "Nie udało się sprawdzić uaktualnień. Spróbuj ponownie później.",
     "updateFailed": "Nie udało się zainstalować uaktualnienia. Możesz dalej pracować w obecnej wersji.",
-    "pageTooLarge": "Ćwiczenie jest za duże na jeden plik. Użyj mniejszych wideo lub obrazków.",
+    "pageTooLarge": "Ćwiczenie jest za duże na jeden plik. Użyj mniejszych wideo lub obrazków. Możesz też zapisać je jako pakiet SCORM.",
     "logo": "Logo",
     "font": "Czcionki",
     "design": "Motyw",
@@ -742,7 +864,11 @@
     "heading": "Czcionki",
     "picture": "Obrazki",
     "material": "Dokumenty, obrazki i wideo",
-    "audio": "Nagrania"
+    "audio": "Nagrania",
+    "fileDamaged": "Ten plik jest uszkodzony lub nie jest plikiem H5P.",
+    "fileMissing": "Nie znaleziono pliku. Mógł zostać przeniesiony lub usunięty.",
+    "diskFull": "Na dysku jest za mało miejsca.",
+    "noAccess": "Brak uprawnień do tego pliku lub folderu."
   },
   "ai": {
     "newTask": "O czym ma być ćwiczenie? Wpisz temat lub wklej tekst",
