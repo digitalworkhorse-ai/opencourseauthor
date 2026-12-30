@@ -102,8 +102,10 @@ func TestFolder(t *testing.T) {
 	if f := other.folder(); len(f.Done) != 3 || f.Count != 2 {
 		t.Errorf("%+v", f)
 	}
-	if _, err := zip.OpenReader(filepath.Join(folder, folderOutput, "Fire.zip")); err != nil {
+	if scorm, err := zip.OpenReader(filepath.Join(folder, folderOutput, "Fire.zip")); err != nil {
 		t.Error(err)
+	} else {
+		scorm.Close()
 	}
 	pkg, err := h5p.Open(filepath.Join(folder, folderOutput, "Fire.h5p"))
 	if err != nil {
