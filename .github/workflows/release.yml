@@ -144,8 +144,53 @@ jobs:
           path: dist/OpenCourseAuthor-*
           if-no-files-found: error
 
+  linux:
+    needs: test
+    runs-on: ubuntu-24.04
+    env:
+      VERSION: ${{ needs.test.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq --no-install-recommends libgtk-4-dev libwebkitgtk-6.0-dev librsvg2-bin xvfb imagemagick xdotool
+      - run: |
+          # Without the key Ubuntu could not check the updates.
+          if [ -f scripts/linux-key.asc ]; then
+            export LINUX_REPO=https://github.com/$GITHUB_REPOSITORY/releases/latest/download
+          elif [ "$GITHUB_REF_TYPE" = tag ]; then
+            echo "::error::Run scripts/create-linux-key.sh first."; exit 1
+          fi
+          sh scripts/build-linux.sh
+      - name: Install it, start it and take a picture
+        run: |
+          sudo apt-get install -yq ./dist/OpenCourseAuthor-*.deb
+          export DISPLAY=:5
+          Xvfb :5 -screen 0 1400x900x24 & sleep 2
+          dbus-run-session -- opencourseauthor & pid=$!
+          sleep 20
+          import -window root window.png
+          kill -0 $pid # still running
+          xdotool search --name '^OpenCourseAuthor$'
+          kill $pid
+          sudo apt-get purge -yq opencourseauthor
+          test ! -e /usr/bin/opencourseauthor
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-picture
+          path: window.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: dist/OpenCourseAuthor-*
+          if-no-files-found: error
+
   publish:
-    needs: [test, mac, windows]
+    needs: [test, mac, windows, linux]
     if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     permissions:
@@ -175,11 +220,25 @@ jobs:
             -version "$VERSION" -key "$RUNNER_TEMP/update.key" -output updates/manifest.json updates
           rm "$RUNNER_TEMP/update.key"
           cat updates/manifest.json
+      - name: Sign the packages for Ubuntu
+        env:
+          KEY: ${{ secrets.LINUX_PRIVATE_KEY }}
+        run: |
+          export GNUPGHOME=$RUNNER_TEMP/gnupg
+          mkdir -m 700 "$GNUPGHOME"
+          echo "$KEY" | gpg --batch --quiet --import
+          mkdir linux
+          mv packages/linux/*.deb linux/OpenCourseAuthor-linux.deb
+          sh scripts/linux-repo.sh linux
+          # Installed programs only trust the public key that is in Git.
+          gpg --dearmor < scripts/linux-key.asc > "$RUNNER_TEMP/linux-key.gpg"
+          gpgv --keyring "$RUNNER_TEMP/linux-key.gpg" linux/InRelease
+          rm -rf "$GNUPGHOME"
       # A draft first, so that nobody sees a release with half of its files.
       - run: |
           # Names without a version, because the website links to the latest release.
           mv packages/mac/*.dmg OpenCourseAuthor-mac.dmg
           mv packages/windows/*-setup.exe OpenCourseAuthor-windows-setup.exe
           gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "OpenCourseAuthor $VERSION" --notes-file "docs/releases/$VERSION.md" \
-            OpenCourseAuthor-mac.dmg OpenCourseAuthor-windows-setup.exe updates/*
+            OpenCourseAuthor-mac.dmg OpenCourseAuthor-windows-setup.exe updates/* linux/*
           gh release edit "$GITHUB_REF_NAME" --draft=false --latest

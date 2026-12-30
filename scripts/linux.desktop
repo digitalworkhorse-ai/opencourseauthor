@@ -1,0 +1,19 @@
+[Desktop Entry]
+Type=Application
+Name=OpenCourseAuthor
+GenericName=H5P editor
+GenericName[de]=H5P-Editor
+GenericName[es]=Editor H5P
+GenericName[fr]=Éditeur H5P
+GenericName[it]=Editor H5P
+Comment=Create interactive learning content
+Comment[de]=Interaktive Übungen erstellen
+Comment[es]=Crea ejercicios interactivos
+Comment[fr]=Créer des exercices interactifs
+Comment[it]=Crea esercizi interattivi
+Exec=opencourseauthor %f
+Icon=com.opencourseauthor.app
+Categories=Education;
+Keywords=H5P;Quiz;Moodle;E-Learning;
+MimeType=application/x-h5p;
+StartupNotify=true

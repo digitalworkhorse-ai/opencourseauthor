@@ -236,14 +236,24 @@ func TestContentCannotBreakOutOfThePage(t *testing.T) {
 func TestLocalOnly(t *testing.T) {
 	h := LocalOnly("127.0.0.1:1", http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
 	for _, c := range []struct {
-		host, origin string
-		want         int
-	}{{"127.0.0.1:1", "", 200}, {"127.0.0.1:1", "http://127.0.0.1:1", 200}, {"evil.example", "", 403}, {"127.0.0.1:1", "http://evil.example", 403}} {
+		host, origin, site string
+		want               int
+	}{
+		{"127.0.0.1:1", "", "", 200},
+		{"127.0.0.1:1", "http://127.0.0.1:1", "", 200},
+		{"127.0.0.1:1", "null", "same-origin", 200},
+		{"127.0.0.1:1", "null", "cross-site", 403},
+		{"127.0.0.1:1", "null", "", 403},
+		{"127.0.0.1:1", "http://evil.example", "same-origin", 403},
+		{"127.0.0.1:1", "http://evil.example", "", 403},
+		{"evil.example", "", "", 403},
+	} {
 		r := httptest.NewRequest("POST", "/", nil)
 		r.Host = c.host
 		if c.origin != "" {
 			r.Header.Set("Origin", c.origin)
 		}
+		r.Header.Set("Sec-Fetch-Site", c.site)
 		w := httptest.NewRecorder()
 		h.ServeHTTP(w, r)
 		if w.Code != c.want {

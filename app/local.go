@@ -13,7 +13,13 @@ func LocalOnly(address string, next http.Handler) http.Handler {
 			fail(w, http.StatusForbidden, errors.New("wrong host"))
 			return
 		}
-		if origin := r.Header.Get("Origin"); origin != "" && origin != "http://"+address {
+		origin := r.Header.Get("Origin")
+		if origin == "null" && r.Header.Get("Sec-Fetch-Site") == "same-origin" {
+			// WebKit on Linux does not name the origin for the H5P editor. Pages
+			// cannot set the other header.
+			origin = ""
+		}
+		if origin != "" && origin != "http://"+address {
 			fail(w, http.StatusForbidden, errors.New("wrong origin"))
 			return
 		}

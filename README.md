@@ -2,7 +2,7 @@
 
 A free desktop authoring tool for interactive learning content.
 
-> **Early version.** [Download for Mac and Windows](https://github.com/digitalworkhorse-ai/opencourseauthor/releases/latest). Please keep a copy of your files.
+> **Early version.** [Download for Mac, Windows and Ubuntu](https://github.com/digitalworkhorse-ai/opencourseauthor/releases/latest). Please keep a copy of your files.
 
 ## What works today
 

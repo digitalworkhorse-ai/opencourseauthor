@@ -5,11 +5,11 @@
   const { play, version, size, site } = JSON.parse(document.getElementById('web').textContent);
   const worker = new Worker('worker.js?' + version);
   const words = {
-    de: ['Der Editor wird geladen', 'Nur beim ersten Mal dauert das etwas.', 'Der Editor läuft in diesem Browser nicht.', 'Programm für Mac und Windows', 'Impressum', 'Datenschutz', 'Die Übung ist nur in diesem Tab. Speichere sie, bevor du ihn schließt.'],
-    en: ['Loading the editor', 'This only takes a moment the first time.', 'The editor does not run in this browser.', 'Program for Mac and Windows', 'Legal notice', 'Privacy', 'The exercise is only in this tab. Save it before you close it.'],
-    fr: ['Chargement de l’éditeur', 'Ce n’est un peu long que la première fois.', 'L’éditeur ne fonctionne pas dans ce navigateur.', 'Programme pour Mac et Windows', 'Mentions légales', 'Confidentialité', 'L’exercice n’existe que dans cet onglet. Enregistre-le avant de le fermer.'],
-    es: ['Cargando el editor', 'Solo tarda un poco la primera vez.', 'El editor no funciona en este navegador.', 'Programa para Mac y Windows', 'Aviso legal', 'Privacidad', 'El ejercicio solo está en esta pestaña. Guárdalo antes de cerrarla.'],
-    it: ['Caricamento dell’editor', 'Ci vuole un po’ solo la prima volta.', 'L’editor non funziona in questo browser.', 'Programma per Mac e Windows', 'Note legali', 'Privacy', 'L’esercizio esiste solo in questa scheda. Salvalo prima di chiuderla.'],
+    de: ['Der Editor wird geladen', 'Nur beim ersten Mal dauert das etwas.', 'Der Editor läuft in diesem Browser nicht.', 'Programm für Mac, Windows und Ubuntu', 'Impressum', 'Datenschutz', 'Die Übung ist nur in diesem Tab. Speichere sie, bevor du ihn schließt.'],
+    en: ['Loading the editor', 'This only takes a moment the first time.', 'The editor does not run in this browser.', 'Program for Mac, Windows and Ubuntu', 'Legal notice', 'Privacy', 'The exercise is only in this tab. Save it before you close it.'],
+    fr: ['Chargement de l’éditeur', 'Ce n’est un peu long que la première fois.', 'L’éditeur ne fonctionne pas dans ce navigateur.', 'Programme pour Mac, Windows et Ubuntu', 'Mentions légales', 'Confidentialité', 'L’exercice n’existe que dans cet onglet. Enregistre-le avant de le fermer.'],
+    es: ['Cargando el editor', 'Solo tarda un poco la primera vez.', 'El editor no funciona en este navegador.', 'Programa para Mac, Windows y Ubuntu', 'Aviso legal', 'Privacidad', 'El ejercicio solo está en esta pestaña. Guárdalo antes de cerrarla.'],
+    it: ['Caricamento dell’editor', 'Ci vuole un po’ solo la prima volta.', 'L’editor non funziona in questo browser.', 'Programma per Mac, Windows e Ubuntu', 'Note legali', 'Privacy', 'L’esercizio esiste solo in questa scheda. Salvalo prima di chiuderla.'],
   };
   const word = (language) => words[language] || words.en;
   const own = navigator.languages.map((code) => code.slice(0, 2)).find((code) => words[code]) || 'en';

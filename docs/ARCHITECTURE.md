@@ -92,5 +92,5 @@ The H5P editor adds missing default values, for example button labels, when it r
 - Some older content types use fixed colours. `app/frame/design.css` covers the noticeable ones, a few small details keep their blue.
 - Changing the content type of an exercise is not supported yet.
 - Some messages from the file layer are only in English. So are a few texts that content types do not translate.
-- Tested on macOS, also with real videos and presentations from a learning platform. Windows and Linux windows are untested.
+- Tested on macOS, also with real videos and presentations from a learning platform. On Linux tested with Ubuntu 24.04. The Windows window is only started automatically before each release.
 - The ChatGPT sign-in is tested against a copy of the service, not yet with a real account.

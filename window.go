@@ -55,6 +55,7 @@ func window(server *app.Server) error {
 		FileAssociations: []string{".h5p"},
 		ShouldQuit:       mayQuit,
 		Mac:              application.MacOptions{ApplicationShouldTerminateAfterLastWindowClosed: true},
+		Linux:            application.LinuxOptions{ApplicationID: "com.opencourseauthor.app"}, // like the name of scripts/linux.desktop
 	})
 	server.UseAI(ai.Keychain{}, func(address string) {
 		if err := desktop.Browser.OpenURL(address); err != nil {
