@@ -224,6 +224,8 @@ jobs:
         env:
           KEY: ${{ secrets.LINUX_PRIVATE_KEY }}
         run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq --no-install-recommends apt-utils
           export GNUPGHOME=$RUNNER_TEMP/gnupg
           mkdir -m 700 "$GNUPGHOME"
           echo "$KEY" | gpg --batch --quiet --import
