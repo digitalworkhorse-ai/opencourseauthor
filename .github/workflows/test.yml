@@ -21,6 +21,9 @@ jobs:
       - uses: actions/setup-go@v6
         with:
           go-version-file: go.mod
+      # The tests need the H5P files.
+      - shell: bash
+        run: sh scripts/fetch-h5p.sh
       - run: go vet ./ai ./app ./h5p ./lang ./material
       - run: go test ./ai ./app ./h5p ./lang ./material
       - if: matrix.os == 'ubuntu-latest'
