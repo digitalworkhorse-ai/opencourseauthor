@@ -8,19 +8,24 @@ A free desktop authoring tool for interactive learning content.
 
 - Create 38 kinds of exercises from scratch, without internet, or open an `.h5p` file
 - See the exercise as learners do while you work
-- Simple editors with few fields for Interactive Video, Multiple Choice, True or False, Fill in the Blanks, Drag the Words and Mark the Words
+- Simple editors with few fields for Interactive Video, presentations (Course Presentation), Question Set, learning pages (Column), Interactive Book, Multiple Choice, True or False, Fill in the Blanks, Drag the Words, Mark the Words, Single Choice Set, Summary, Essay, Sort the Paragraphs, Dialog Cards, Flashcards, Crossword, Find the Words, Accordion and Timeline
+- Search free pictures from Wikimedia Commons, with author and license
 - A one-minute introduction and examples to try out
-- Everything works offline. Only video links and AI drafts need internet
-- Everything else in the H5P editor, for example presentations, with your own pictures, audio and video
+- Add folders and files with your own material once and use them in every exercise
+- Everything works offline. Only video links and AI need internet
+- Everything else in the H5P editor, with your own pictures, audio and video
 - Save an exercise as one web page. Learners open it with a double click, without a learning platform and without internet
-- Corporate design: colours, fonts, corners, logo, header and footer, for the preview and for saved web pages. Start from a template, take the colours from your logo, keep several designs, and pass them on to colleagues as a file
+- Save as a SCORM package for learning platforms without H5P. It reports the score and whether the exercise is done
+- Corporate design: colours, fonts, corners, logo, header and footer, for the preview, saved web pages and SCORM packages. Start from a template, take the colours from your logo, keep several designs, and pass them on to colleagues as a file
 - Switch to the original H5P editor and back without losing changes
 - Save safely: everything you did not change stays as it was
-- The program speaks English, French, German, Italian and Spanish. The exercise has a language of its own, which you can change later
-- If you want: drafts from a topic or a text, with your own ChatGPT, Claude or OpenAI account
+- The program speaks 13 languages: Czech, Danish, Dutch, English, French, German, Italian, Polish, Portuguese (Brazil), Spanish, Swedish, Turkish and Ukrainian. The exercise has a language of its own, which you can change later
+- If you want: AI writes an exercise from a topic or a text, or changes it when you ask, with your own ChatGPT, Claude or OpenAI account
+- It shows a plan first, checks the answers, and can turn a whole folder of documents into exercises
+- The Claude app can make and change exercises with OpenCourseAuthor
 - Updates that install themselves (tested on macOS, active from the first release)
 
-Not yet: export to SCORM, simple editors for the other content types. See [known limits](docs/ARCHITECTURE.md#known-limits).
+Not yet: simple editors for collage, game map, branching scenario and documentation tool. See [known limits](docs/ARCHITECTURE.md#known-limits).
 
 ## Why
 
@@ -36,7 +41,7 @@ H5P content runs in many learning platforms, but creating it can be hard work. T
 ### Principles
 
 - The `.h5p` file stays the original. Our editor only changes what it understands and keeps everything else as it is.
-- Your files stay on your computer. No account needed. Only if you connect an AI account, the topic or text you enter for a draft goes to that provider.
+- Your files stay on your computer. No account needed. Only if you connect an AI account, what you enter there, the texts of the open exercise and matching passages from the material that you added go to that provider.
 - One download and nothing else to install.
 
 ### Known limits
@@ -55,11 +60,11 @@ You need Go 1.26 and Git. On a Mac you also need the Xcode command line tools.
 sh scripts/fetch-h5p.sh          # H5P core, editor and content types, once
 go run . file.h5p                # window
 go run . -serve 8733 file.h5p    # in the browser, for development
-go test ./ai ./app ./h5p ./lang  # tests
+go test ./ai ./app ./h5p ./lang ./material  # tests
 scripts/build-mac.sh             # Mac program and disk image in dist/
 ```
 
-To add a language, translate `lang/en.json` and save it as `lang/<code>.json`. A test checks that nothing is missing. French, Italian and Spanish have not been checked by native speakers yet, corrections are welcome.
+To add a language, translate `lang/en.json` and save it as `lang/<code>.json`. A test checks that nothing is missing. Only German has been checked by a native speaker so far, corrections are welcome.
 
 More: [architecture and rules](docs/ARCHITECTURE.md), [design](DESIGN.md), [releasing](docs/RELEASING.md).
 

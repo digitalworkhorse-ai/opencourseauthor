@@ -1,0 +1,865 @@
+{
+  "name": "Čeština",
+  "page": {
+    "create": "Nové",
+    "open": "Otevřít",
+    "save": "Uložit",
+    "simple": "Jednoduchý",
+    "full": "Editor H5P",
+    "unsaved": "Neuloženo",
+    "saved": "Uloženo",
+    "start": "Můžete také otevírat a upravovat soubory .h5p z Moodlu a dalších vzdělávacích platforem. Stačí je přetáhnout do tohoto okna.",
+    "startNew": "Nové cvičení",
+    "startOpen": "Otevřít soubor",
+    "newTitle": "Název nového cvičení",
+    "cancel": "Zrušit",
+    "description": "Zadání",
+    "sentences": "Věty s mezerami",
+    "sentence": "Věta",
+    "addSentence": "Přidat větu",
+    "removeSentence": "Odebrat větu",
+    "wordText": "Text",
+    "makeGap": "Změnit na mezeru",
+    "makeDrag": "Nastavit k přetažení",
+    "makeMark": "Označit jako řešení",
+    "gapHint": "Vyberte slovo a klikněte na „Změnit na mezeru“. Mezery jsou z obou stran označené hvězdičkou.",
+    "dragHint": "Vyberte slovo a klikněte na „Nastavit k přetažení“. Slova k přetažení jsou z obou stran označená hvězdičkou.",
+    "markHint": "Vyberte slovo, které mají studenti najít, a klikněte na „Označit jako řešení“. Řešení jsou z obou stran označená hvězdičkou.",
+    "noWords": "Zatím není hvězdičkami označené žádné slovo.",
+    "caseSensitive": "Rozlišovat velká a malá písmena",
+    "question": "Otázka",
+    "answers": "Odpovědi",
+    "answer": "Odpověď",
+    "correct": "Správná",
+    "add": "Přidat odpověď",
+    "remove": "Odebrat odpověď",
+    "noCorrect": "Zaškrtněte vlevo alespoň jednu správnou odpověď.",
+    "behaviour": "Nastavení",
+    "enableRetry": "Povolit další pokusy",
+    "enableSolutionsButton": "Nabízet řešení",
+    "randomAnswers": "Zamíchat odpovědi",
+    "all": "Všechna nastavení v editoru H5P",
+    "formatted": "Tento text obsahuje formátování. Změnit ho můžete v editoru H5P.",
+    "noSimpleTitle": "Toto cvičení se upravuje v editoru H5P",
+    "noSimple": "Pro tento typ cvičení zatím není k dispozici jednoduchý editor.",
+    "useFull": "Otevřít editor H5P",
+    "stay": "Nejprve vyplňte název. Změna zatím nebyla převzata.",
+    "noAnswer": "Editor H5P neodpovídá. Zkuste to znovu.",
+    "preview": "Náhled",
+    "again": "Začít znovu",
+    "wide": "Zobrazení na počítači",
+    "phone": "Zobrazení na telefonu",
+    "exerciseLanguage": "Jazyk cvičení",
+    "appLanguage": "Jazyk programu",
+    "system": "Podle systému",
+    "allTypes": "Zobrazit všechny typy cvičení ({count})",
+    "offline": "Vše tu funguje i bez internetu. Vaše soubory zůstávají ve vašem počítači.",
+    "video": {
+      "title": "Název videa",
+      "choose": "Vybrat video",
+      "chooseHint": "MP4 nebo WebM. Video se stane součástí cvičení a přehraje se i bez internetu.",
+      "link": "Odkaz na YouTube nebo Vimeo",
+      "linkHint": "S odkazem budou studenti potřebovat internet.",
+      "useLink": "Použít odkaz",
+      "badLink": "Tento odkaz nevede na video.",
+      "replace": "Změnit video",
+      "points": "Obsah ve videu",
+      "insert": "Vložit obsah",
+      "end": "Odeslat odpovědi",
+      "insertHint": "Přehrajte video v náhledu a na vybraném místě ho pozastavte. Pak zvolte, co se tam má objevit:",
+      "at": "Čas ve videu",
+      "badTime": "Zadejte čas takto: 1:05",
+      "note": "Poznámka",
+      "noteText": "Text poznámky",
+      "show": "Ukázat ve videu",
+      "remove": "Odebrat z videa",
+      "back": "Zpět k videu",
+      "untitled": "Zatím bez textu",
+      "must": "Pokračovat ve videu, až když je vše správně"
+    },
+    "tour": {
+      "show": "Krátký úvod",
+      "title": "Vítejte",
+      "text": "Za minutu vytvoříte své první cvičení. Vlevo píšete a vpravo hned vidíte to, co uvidí studenti.",
+      "go": "Začít",
+      "skip": "Přeskočit",
+      "next": "Další",
+      "stop": "Ukončit úvod",
+      "done": "Hotovo",
+      "exercise": "Moje první cvičení",
+      "question": [
+        "Napište otázku",
+        "Například: Jakou barvu má banán? Pak stiskněte Enter."
+      ],
+      "answers": [
+        "Napište dvě odpovědi",
+        "Jednu správnou a jednu špatnou. Klávesou Enter přejdete na další."
+      ],
+      "tick": [
+        "Označte správnou odpověď",
+        "Zaškrtněte políčko vlevo."
+      ],
+      "preview": [
+        "Takto to uvidí studenti",
+        "Cvičení si tu můžete hned vyzkoušet."
+      ],
+      "save": [
+        "Uložit a hotovo",
+        "Soubor můžete nahrát do Moodlu a mnoha dalších vzdělávacích platforem."
+      ]
+    },
+    "examples": {
+      "title": "Příklady k vyzkoušení",
+      "InteractiveVideo": {
+        "title": "Koloběh vody",
+        "points": [
+          {
+            "kind": "MultiChoice",
+            "at": 7,
+            "question": "Co se děje, když slunce ohřívá moře?",
+            "answers": [
+              {
+                "text": "Voda se vypařuje a stoupá vzhůru.",
+                "correct": true
+              },
+              {
+                "text": "Voda zmrzne na led.",
+                "correct": false
+              },
+              {
+                "text": "Voda se promění v písek.",
+                "correct": false
+              }
+            ]
+          },
+          {
+            "kind": "TrueFalse",
+            "at": 12,
+            "question": "Mraky se skládají z drobných kapiček vody.",
+            "correct": true
+          },
+          {
+            "kind": "Blanks",
+            "at": 22,
+            "question": "Doplňte větu.",
+            "sentences": [
+              "Dešťová voda teče řekami zpátky do *moře*."
+            ]
+          }
+        ]
+      },
+      "MultiChoice": {
+        "title": "Savci",
+        "question": "Která zvířata patří mezi savce?",
+        "answers": [
+          {
+            "text": "Velryba",
+            "correct": true
+          },
+          {
+            "text": "Žralok",
+            "correct": false
+          },
+          {
+            "text": "Netopýr",
+            "correct": true
+          },
+          {
+            "text": "Tučňák",
+            "correct": false
+          }
+        ]
+      },
+      "TrueFalse": {
+        "title": "Země",
+        "question": "Země se jednou za den otočí kolem své osy.",
+        "correct": true
+      },
+      "Blanks": {
+        "title": "Od květu k medu",
+        "question": "Doplňte chybějící slova.",
+        "sentences": [
+          "Včely sbírají z květů *nektar*.",
+          "V úlu z něj vyrábějí *med*."
+        ]
+      },
+      "DragText": {
+        "title": "Města v Evropě",
+        "question": "Přetáhněte města na správná místa.",
+        "sentences": [
+          "Eiffelova věž stojí v *Paříži*.",
+          "Koloseum stojí v *Římě*.",
+          "Big Ben stojí v *Londýně*."
+        ]
+      },
+      "MarkTheWords": {
+        "title": "Najděte ovoce",
+        "question": "Označte všechny druhy ovoce.",
+        "sentences": [
+          "Na trhu mají *jablka*, brambory, *hrušky*, cibuli a *třešně*."
+        ]
+      },
+      "CoursePresentation": {
+        "title": "Jak roste rostlina",
+        "slides": [
+          {
+            "heading": "Jak roste rostlina"
+          },
+          {
+            "heading": "Co rostliny potřebují",
+            "text": "Rostliny si vyrábějí potravu samy. Potřebují k tomu:\n- světlo\n- vodu\n- vzduch"
+          },
+          {
+            "heading": "Pamatujete si?",
+            "kind": "MultiChoice",
+            "question": "Co potřebuje rostlina k růstu?",
+            "answers": [
+              {
+                "text": "Světlo",
+                "correct": true
+              },
+              {
+                "text": "Vodu",
+                "correct": true
+              },
+              {
+                "text": "Tmu",
+                "correct": false
+              }
+            ]
+          },
+          {
+            "heading": "Od semínka ke květu",
+            "text": "Ze semínka nejprve vyroste kořen.\nPotom se stonek natahuje za světlem.",
+            "kind": "Blanks",
+            "question": "Doplňte větu.",
+            "sentences": [
+              "Vodu z půdy přijímá *kořen*."
+            ]
+          }
+        ]
+      }
+    },
+    "savePage": "Uložit jako webovou stránku",
+    "savingPage": "Vytváří se webová stránka…",
+    "savedPage": "Soubor {file} je uložený. Dvojitým kliknutím ho otevřete, i bez internetu.",
+    "pageYouTube": "Video z YouTube se přehraje, jen když je stránka umístěná na webovém serveru.",
+    "design": {
+      "title": "Motiv",
+      "about": "Platí pro všechna vaše cvičení, v náhledu i na uložených webových stránkách.",
+      "color": "Hlavní barva",
+      "code": "Kód barvy",
+      "badColor": "Zadejte kód barvy takto: #1a6b8f",
+      "darker": "Bílý text by na této barvě byl špatně čitelný. Tlačítka proto mají tmavší barvu {color}.",
+      "font": "Text",
+      "standard": "Podle H5P",
+      "ownFont": "Vlastní soubor písma…",
+      "logo": "Logo",
+      "pick": "Vybrat",
+      "removeLogo": "Odebrat logo",
+      "moodle": "Když nahrajete soubor .h5p do Moodlu, určuje jeho vzhled Moodle.",
+      "yours": "Vaše motivy",
+      "without": "Bez motivu",
+      "templates": "Nový motiv ze šablony",
+      "second": "Druhá barva",
+      "background": "Pozadí",
+      "none": "Žádná",
+      "reset": "Odebrat barvu",
+      "colors": "Barvy",
+      "fromLogo": "Použít barvy z loga",
+      "greyLogo": "V tomto logu není žádná výrazná barva.",
+      "header": "Záhlaví",
+      "headers": {
+        "none": "Jen logo",
+        "plain": "S názvem",
+        "color": "Barevné"
+      },
+      "place": "Zarovnání",
+      "places": {
+        "none": "Vlevo",
+        "center": "Na střed",
+        "right": "Vpravo"
+      },
+      "footer": "Zápatí",
+      "shapes": "Písmo a tvar",
+      "heading": "Nadpisy",
+      "sameFont": "Stejné jako text",
+      "corner": "Rohy",
+      "corners": {
+        "square": "Hranaté",
+        "none": "Normální",
+        "round": "Zaoblené"
+      },
+      "name": "Název",
+      "remove": "Smazat motiv",
+      "removeText": "Motiv „{name}“ bude smazán. Tuto akci nelze vrátit zpět.",
+      "names": {
+        "forest": "Les",
+        "sea": "Moře",
+        "sun": "Slunce",
+        "berry": "Borůvka",
+        "slate": "Břidlice",
+        "board": "Tabule"
+      },
+      "top": "Logo a záhlaví",
+      "share": "Exportovat motiv…",
+      "shareAbout": "Jeden soubor s barvami, písmy a logem, který můžete předat ostatním",
+      "read": "Importovat motiv…",
+      "readAbout": "Otevřít motiv, který vám někdo poslal",
+      "shared": "Soubor {file} je uložený. Ostatní si ho sem mohou přidat pomocí „Importovat motiv“."
+    },
+    "saveMore": "Další formáty",
+    "saveFile": "Uložit jako soubor H5P",
+    "saveFileAbout": "Pro Moodle a další vzdělávací platformy",
+    "savePageAbout": "Jeden soubor pro prohlížeč, funguje i bez internetu",
+    "saveScorm": "Uložit jako balíček SCORM",
+    "saveScormAbout": "Pro vzdělávací platformy bez H5P, předává body a dokončení",
+    "savingScorm": "Vytváří se balíček SCORM…",
+    "savedScorm": "Soubor {file} je uložený. Nahrajte ho do své vzdělávací platformy tak, jak je, bez rozbalování.",
+    "slides": {
+      "all": "Snímky",
+      "add": "Přidat snímek",
+      "remove": "Odebrat snímek",
+      "up": "Posunout nahoru",
+      "down": "Posunout dolů",
+      "count": "Snímek {number} z {total}",
+      "empty": "Prázdný snímek",
+      "back": "Všechny snímky",
+      "backToSlide": "Zpět na snímek",
+      "previous": "Předchozí snímek",
+      "next": "Další snímek",
+      "heading": "Nadpis snímku",
+      "text": "Text",
+      "picture": "Obrázek",
+      "alt": "Co je na obrázku?",
+      "replace": "Změnit obrázek",
+      "listHint": "Na začátku řádku: „- “ nebo „1. “ vytvoří seznam, „# “ nadpis. Text mezi **hvězdičkami** bude tučný.",
+      "insert": "Přidat na snímek",
+      "take": "Odebrat ze snímku",
+      "place": "Změnit rozvržení v editoru H5P"
+    },
+    "protocolOn": "Protokol je zapnutý. Zaznamenává vaše kroky a obsah a zůstává v tomto počítači.",
+    "protocolOff": "Protokol je vypnutý.",
+    "forms": {
+      "title": "Název",
+      "front": "Přední strana",
+      "back": "Zadní strana",
+      "addCard": "Přidat kartu",
+      "remove": "Odebrat",
+      "addPicture": "Přidat obrázek",
+      "removePicture": "Odebrat obrázek",
+      "randomCards": "Zamíchat karty",
+      "questions": "Otázky",
+      "addQuestion": "Přidat otázku",
+      "right": "Správná odpověď",
+      "wrong": "Špatná odpověď",
+      "addWrong": "Přidat špatnou odpověď",
+      "mixed": "Správná odpověď je tady vždy první. Studenti vidí odpovědi v náhodném pořadí.",
+      "soundEffectsEnabled": "Přehrávat zvuky",
+      "step": "Výběr {number}",
+      "rightStatement": "Správné tvrzení",
+      "wrongStatement": "Nesprávné tvrzení",
+      "addStatement": "Přidat nesprávné tvrzení",
+      "addStep": "Přidat další výběr",
+      "keywords": "Očekávaná klíčová slova",
+      "keyword": "Klíčové slovo",
+      "also": "Uznává se také",
+      "keywordHint": "Za každé klíčové slovo nalezené v odpovědi se přičtou body. Rovnocenná slova oddělte čárkami.",
+      "addKeyword": "Přidat klíčové slovo",
+      "sample": "Vzorové řešení",
+      "inOrder": "Odstavce ve správném pořadí",
+      "paragraph": "Odstavec",
+      "addParagraph": "Přidat odstavec",
+      "orderHint": "Studenti vidí odstavce v náhodném pořadí a seřadí je.",
+      "word": "Slovo",
+      "clue": "Legenda",
+      "addWord": "Přidat slovo",
+      "enableInstantFeedback": "Kontrolovat písmena hned",
+      "words": "Slova, každé na vlastním řádku",
+      "slanted": "Skrývat slova i pozpátku a šikmo",
+      "showVocabulary": "Zobrazit hledaná slova",
+      "findTask": "Najděte všechna slova.",
+      "panels": "Rozbalovací oddíly",
+      "heading": "Nadpis",
+      "addPanel": "Přidat oddíl",
+      "intro": "Úvod",
+      "events": "Události",
+      "event": "Událost",
+      "date": "Datum",
+      "addEvent": "Přidat událost",
+      "dateHint": "Jako datum stačí rok. Můžete zadat i den, například {example}.",
+      "badDate": "Zadejte jen rok nebo datum ve tvaru {example}.",
+      "passPercentage": "Hranice úspěšnosti (v procentech)",
+      "randomQuestions": "Zamíchat otázky",
+      "backwards": "Povolit návrat k předchozím otázkám",
+      "backToQuiz": "Zpět ke kvízu",
+      "onPage": "Na této stránce",
+      "addToPage": "Přidat na stránku",
+      "backToPage": "Zpět na stránku",
+      "chapters": "Kapitoly",
+      "chapter": "Kapitola {number}",
+      "chapterTitle": "Název kapitoly",
+      "addChapter": "Přidat kapitolu",
+      "allChapters": "Všechny kapitoly",
+      "backToChapter": "Zpět ke kapitole",
+      "emptyChapter": "Zatím prázdná",
+      "defaultTableOfContents": "Zobrazit obsah knihy rozbalený",
+      "displaySummary": "Na konci zobrazit přehled výsledků",
+      "addPictures": "Přidat obrázky",
+      "choosePictures": "Vybrat obrázky",
+      "chooseHint": "Vyberte více obrázků najednou nebo je přetáhněte do tohoto okna.",
+      "atLeast": "Nejmenší počet obrázků pro tento typ cvičení: {count}.",
+      "found": "Text po nalezení dvojice",
+      "addSecond": "Přidat do dvojice jiný obrázek",
+      "pairHint": "Bez druhého obrázku tvoří dvojici dva stejné obrázky.",
+      "sequenceHint": "Seřaďte tu obrázky do správného pořadí. Studenti je uvidí zamíchané.",
+      "before": "Před",
+      "after": "Po",
+      "label": "Popisek",
+      "about": "Text k obrázku",
+      "slider": "Směr posuvníku",
+      "sideways": "Doleva a doprava",
+      "upDown": "Nahoru a dolů",
+      "showLabels": "Zobrazit popisky u posuvníku",
+      "otherMedia": "Tento obsah se upravuje v editoru H5P.",
+      "solution": "Řešení",
+      "solutionButton": "Text tlačítka pro odkrytí řešení",
+      "spot": "Místo {number}",
+      "moveSpot": "Přesunete přetažením",
+      "addSpot": "Přidat místo doprostřed",
+      "spots": "Místa na obrázku",
+      "hotspotHint": "Klikněte na místo na obrázku a napište k němu text. Body přesunete přetažením.",
+      "numbered": "Číslovat body",
+      "spotColor": "Barva bodů",
+      "findHint": "Klikněte na místo, které se má najít. Přetažením ho přesunete, tažením za roh změníte jeho velikost. Další místa mohou být i nesprávná.",
+      "feedback": "Zpětná vazba po kliknutí",
+      "rightSpot": "Toto místo je správné",
+      "missed": "Kliknutí jinam",
+      "missedText": "Zpětná vazba",
+      "freeLayout": "Toto cvičení má vlastní rozvržení. Upravuje se v editoru H5P.",
+      "dragHint": "Klikněte na místo na obrázku a napište slovo, které tam patří. Studenti přetahují slova na správná místa.",
+      "dragWords": "Slova na obrázku",
+      "dragWord": "Slovo",
+      "moreWords": "Slova, která na obrázek nepatří",
+      "addMoreWord": "Přidat nesprávné slovo",
+      "values": "Hodnoty",
+      "value": "Hodnota",
+      "addValue": "Přidat hodnotu",
+      "badValue": "Zadejte číslo, které není záporné.",
+      "color": "Barva",
+      "chartKind": "Typ grafu",
+      "pie": "Koláčový graf",
+      "bars": "Sloupcový graf",
+      "sum": "Početní operace",
+      "level": "Obtížnost",
+      "fractions": "Používat i zlomky",
+      "sumCount": "Počet úloh",
+      "addSound": "Vybrat nahrávku",
+      "replaceSound": "Změnit nahrávku",
+      "sound": "Nahrávka",
+      "soundHint": "MP3, M4A, OGG nebo WAV. Soubor můžete také přetáhnout do tohoto okna.",
+      "player": "Ovládání",
+      "playerButton": "Jednoduché tlačítko",
+      "playerFull": "Lišta s časem a hlasitostí",
+      "dictated": "Věty k poslechu",
+      "addSounds": "Přidat více nahrávek najednou",
+      "dictationHint": "Každá věta potřebuje nahrávku. Napište ji přesně tak, jak ji mají napsat studenti.",
+      "ignorePunctuation": "Nehodnotit interpunkci",
+      "pairTask": "Přetáhněte na sebe obrázky, které k sobě patří.",
+      "sequenceTask": "Seřaďte obrázky do správného pořadí.",
+      "moreKinds": "Zobrazit další",
+      "sums": {
+        "addition": "Sčítání",
+        "subtraction": "Odčítání",
+        "multiplication": "Násobení",
+        "division": "Dělení",
+        "equations": "Rovnice"
+      },
+      "levels": {
+        "basic": "Lehká",
+        "intermediate": "Střední",
+        "advanced": "Těžká"
+      },
+      "choosePicture": "Vybrat obrázek",
+      "dictationTask": "Pozorně poslouchejte a napište, co slyšíte.",
+      "previewWaits": "Náhled se zobrazí, jakmile přidáte všechny potřebné obrázky."
+    },
+    "pictures": {
+      "title": "Vložit obrázek",
+      "words": "Co hledáte?",
+      "search": "Hledat",
+      "own": "Vybrat vlastní obrázek",
+      "searching": "Hledají se obrázky…",
+      "loading": "Načítá se obrázek…",
+      "none": "Žádné odpovídající obrázky. Zkuste jiné nebo jednodušší slovo.",
+      "offline": "K Wikimedia Commons se nelze připojit. Zkontrolujte připojení k internetu.",
+      "sent": "Volně použitelné obrázky z Wikimedia Commons. Hledaná slova se odesílají tam. Autor a licence se uloží do cvičení.",
+      "ownMany": "Vybrat vlastní obrázky",
+      "use": "Vložit",
+      "useMany": "Vložit ({count})",
+      "titleMany": "Vložit obrázky"
+    },
+    "material": {
+      "title": "Moje materiály",
+      "text": "Přidejte si sem složky a soubory, které potřebujete opakovaně. Můžete je použít v každém cvičení. Soubory zůstávají na svém místě a nemění se.",
+      "addFolder": "Přidat složku",
+      "addFiles": "Přidat soubory",
+      "newOne": "Nová sbírka",
+      "name": "Název sbírky",
+      "remove": "Odebrat sbírku",
+      "leave": "Odebrat ze sbírky",
+      "missing": "nenalezeno",
+      "empty": "Zatím žádné vhodné soubory",
+      "documents": "Dokumenty",
+      "pictures": "Obrázky",
+      "videos": "Videa",
+      "use": "AI smí používat tyto materiály",
+      "useHint": "Když AI vytváří nebo mění cvičení, odesílají se vašemu poskytovateli AI odpovídající pasáže textu a názvy souborů obrázků. U každé sbírky to můžete vypnout.",
+      "reading": "Načítají se vaše materiály…",
+      "silent": "Tyto dokumenty neobsahují čitelný text, například proto, že jsou naskenované: {files}",
+      "sources": "Zdroje: {files}",
+      "page": "s. {pages}",
+      "slide": "snímek {pages}",
+      "done": "Hotovo",
+      "search": "Hledat v názvech souborů",
+      "mine": "Obrázky z vašich materiálů",
+      "none": "Ve vašich materiálech se nic nenašlo.",
+      "more": "Výsledků je víc. Upřesněte hledání slovem z názvu souboru.",
+      "choose": "Z mých materiálů"
+    },
+    "home": "Úvodní stránka",
+    "goOn": "Pokračovat v „{file}“",
+    "exampleList": "Příklady",
+    "drop": {
+      "unknown": "Tento soubor sem nepatří. Použít můžete soubory .h5p, obrázky (PNG, JPG, GIF), videa (MP4, WebM) a nahrávky (MP3, M4A, OGG, WAV).",
+      "openFirst": "Nejprve otevřete cvičení nebo vytvořte nové. Potom do něj můžete přetahovat obrázky, videa a nahrávky.",
+      "noPlace": "V tomto zobrazení není pro tento soubor místo.",
+      "adding": "Přidávají se soubory…"
+    },
+    "recent": "Naposledy otevřené",
+    "forget": "Vymazat seznam",
+    "draft": "neuloženo",
+    "removeDraft": "Smazat koncept",
+    "removeDraftText": "Cvičení „{file}“ nebylo nikdy uloženo a nepůjde obnovit."
+  },
+  "groups": {
+    "simple": "Nejpoužívanější",
+    "questions": "Otázky",
+    "pictures": "Obrázky",
+    "cards": "Karty a hry",
+    "longer": "Delší obsah",
+    "show": "Prezentace obsahu"
+  },
+  "types": {
+    "MultiChoice": [
+      "Výběr z možností",
+      "Jedna otázka, jedna nebo více správných odpovědí"
+    ],
+    "TrueFalse": [
+      "Pravda, nebo nepravda",
+      "Rozhodněte, zda je tvrzení správné"
+    ],
+    "Blanks": [
+      "Doplňte mezery",
+      "Doplňte chybějící slova"
+    ],
+    "DragText": [
+      "Přetáhněte slova",
+      "Přetáhněte slova do mezer v textu"
+    ],
+    "MarkTheWords": [
+      "Označte slova",
+      "Najděte v textu správná slova"
+    ],
+    "QuestionSet": [
+      "Kvíz",
+      "Několik různých otázek za sebou"
+    ],
+    "SingleChoiceSet": [
+      "Rychlé otázky",
+      "Krátké otázky, každá s jednou správnou odpovědí"
+    ],
+    "Summary": [
+      "Shrnutí",
+      "Sestavte shrnutí ze správných tvrzení"
+    ],
+    "Essay": [
+      "Volná odpověď",
+      "Napište odpověď a získejte zpětnou vazbu ke klíčovým slovům"
+    ],
+    "SortParagraphs": [
+      "Seřaďte odstavce",
+      "Seřaďte odstavce do správného pořadí"
+    ],
+    "Dictation": [
+      "Diktát",
+      "Poslouchejte věty a zapisujte je"
+    ],
+    "ArithmeticQuiz": [
+      "Početní kvíz",
+      "Počítání na čas"
+    ],
+    "GuessTheAnswer": [
+      "Uhodněte odpověď",
+      "Prohlédněte si obrázek, hádejte a odkryjte řešení"
+    ],
+    "DragQuestion": [
+      "Přetahování",
+      "Přetáhněte texty a obrázky na správná místa"
+    ],
+    "ImageHotspots": [
+      "Obrázek s body",
+      "Body na obrázku, které otevírají texty nebo videa"
+    ],
+    "ImageHotspotQuestion": [
+      "Najděte místo",
+      "Klikněte na správné místo na obrázku"
+    ],
+    "ImagePair": [
+      "Spojte obrázky",
+      "Přetáhněte na sebe obrázky, které k sobě patří"
+    ],
+    "ImageSequencing": [
+      "Seřaďte obrázky",
+      "Seřaďte obrázky do správného pořadí"
+    ],
+    "ImageSlider": [
+      "Galerie obrázků",
+      "Procházejte několik obrázků"
+    ],
+    "ImageJuxtaposition": [
+      "Před a po",
+      "Porovnejte dva obrázky pomocí posuvníku"
+    ],
+    "Agamotto": [
+      "Prolínání obrázků",
+      "Přecházejte posuvníkem mezi obrázky"
+    ],
+    "Collage": [
+      "Koláž",
+      "Uspořádejte několik obrázků"
+    ],
+    "Dialogcards": [
+      "Kartičky",
+      "Karty k otáčení, například se slovíčky"
+    ],
+    "Flashcards": [
+      "Karty s otázkami",
+      "Obrázek a otázka, odpověď se píše"
+    ],
+    "MemoryGame": [
+      "Pexeso",
+      "Hledejte dvojice obrázků"
+    ],
+    "Crossword": [
+      "Křížovka",
+      "Vznikne z vašich slov a legend"
+    ],
+    "FindTheWords": [
+      "Osmisměrka",
+      "Najděte slova skrytá v mřížce písmen"
+    ],
+    "GameMap": [
+      "Herní mapa",
+      "Cvičení jako úrovně na mapě"
+    ],
+    "InteractiveVideo": [
+      "Interaktivní video",
+      "Video s otázkami a poznámkami"
+    ],
+    "CoursePresentation": [
+      "Prezentace",
+      "Snímky se cvičeními"
+    ],
+    "InteractiveBook": [
+      "Interaktivní kniha",
+      "Několik kapitol s texty, videi a cvičeními"
+    ],
+    "Column": [
+      "Stránka",
+      "Texty, média a cvičení pod sebou"
+    ],
+    "BranchingScenario": [
+      "Scénář s rozhodováním",
+      "Každé rozhodnutí vede jinou cestou"
+    ],
+    "DocumentationTool": [
+      "Cíle a reflexe",
+      "Formulář pro stanovení a vyhodnocení cílů"
+    ],
+    "Accordion": [
+      "Akordeon",
+      "Rozbalovací texty"
+    ],
+    "Timeline": [
+      "Časová osa",
+      "Události v časovém pořadí"
+    ],
+    "Chart": [
+      "Graf",
+      "Sloupcový nebo koláčový, z vašich čísel"
+    ],
+    "Audio": [
+      "Audio",
+      "Přehrajte nahrávku"
+    ]
+  },
+  "menu": {
+    "file": "Soubor",
+    "language": "Jazyk",
+    "new": "Nové",
+    "open": "Otevřít…",
+    "save": "Uložit",
+    "updates": "Vyhledat aktualizace…",
+    "help": "Nápověda",
+    "tour": "Úvod",
+    "page": "Uložit jako webovou stránku…",
+    "scorm": "Uložit jako balíček SCORM…",
+    "protocol": "Zaznamenávat protokol",
+    "protocols": "Zobrazit protokoly",
+    "material": "Moje materiály…",
+    "home": "Úvodní stránka"
+  },
+  "dialogs": {
+    "unsaved": "Neuložené změny",
+    "unsavedText": "Některé změny možná nejsou uložené. Pokračovat bez uložení?",
+    "continue": "Pokračovat",
+    "cancel": "Zrušit",
+    "cannotOpen": "Tento soubor nelze otevřít",
+    "update": "Aktualizace",
+    "updateReady": "Verze {version} je připravená. Restartovat program teď?",
+    "restart": "Restartovat",
+    "later": "Později",
+    "updateLatest": "Máte nejnovější verzi: {version}.",
+    "updateOffline": "Aktualizace se nepodařilo vyhledat. Zkuste to později.",
+    "updateFailed": "Aktualizaci se nepodařilo nainstalovat. Můžete dál pracovat s touto verzí.",
+    "pageTooLarge": "Cvičení je na jeden soubor příliš velké. Použijte menší videa nebo obrázky.",
+    "logo": "Logo",
+    "font": "Písma",
+    "design": "Motiv",
+    "badDesign": "Tento soubor neobsahuje motiv nebo je poškozený.",
+    "newerDesign": "Tento motiv pochází z novější verze. Nejprve aktualizujte program.",
+    "heading": "Písma",
+    "picture": "Obrázky",
+    "material": "Dokumenty, obrázky a videa",
+    "audio": "Nahrávky"
+  },
+  "ai": {
+    "newTask": "O čem má cvičení být? Zadejte téma nebo vložte text",
+    "beginTask": "Co potřebujete? Například: pět otázek o požární bezpečnosti",
+    "optionalNew": "AI navrhne plán a potom cvičení napíše.",
+    "sentText": "Váš text se odešle do {provider}, slova pro hledání obrázků do Wikimedia Commons.",
+    "changeTask": "Co chcete změnit?",
+    "make": "Vytvořit",
+    "go": "Změnit",
+    "choosing": "Plánuje se cvičení…",
+    "making": "Vytváří se cvičení…",
+    "changing": "Upravuje se cvičení…",
+    "working": "Obvykle to trvá méně než minutu.",
+    "sent": "Váš text a toto cvičení se odešlou do {provider}, slova pro hledání obrázků do Wikimedia Commons. Výsledek prosím zkontrolujte.",
+    "optional": "Nechte cvičení napsat nebo upravit pomocí AI.",
+    "account": "Účet AI",
+    "before": "Před změnou",
+    "after": "Po změně",
+    "connect": "Připojit AI",
+    "connectText": "AI umí vytvořit cvičení podle tématu nebo textu a na přání ho upravit. Používáte vlastní účet a platíte poskytovateli, ne nám. Všechno ostatní funguje bez AI.",
+    "connected": "Připojeno k {provider}",
+    "disconnect": "Odpojit",
+    "chatgpt": "Pokračovat s ChatGPT",
+    "chatgptText": "Využívá vaše předplatné ChatGPT nebo váš kredit. Přihlásíte se v prohlížeči.",
+    "waiting": "Dokončete přihlášení v prohlížeči.",
+    "usingPlan": "Používá se předplatné ChatGPT",
+    "manageUsage": "Spravovat využití",
+    "gotIt": "Rozumím",
+    "planTitle": "Používáte své předplatné ChatGPT",
+    "planText": "To, co AI v OpenCourseAuthor napíše, se započítává do využití vašeho předplatného ChatGPT. Spravovat ho můžete v nastavení ChatGPT.",
+    "claudeCodeText": "Využívá vaše předplatné Claude. V tomto počítači musí být nainstalovaný program Claude Code a musíte v něm být přihlášeni. OpenCourseAuthor vaše přihlašovací údaje nevidí.",
+    "claudeCodeGet": "Nastavit Claude Code",
+    "claudeCodeMissing": "Program Claude Code není v tomto počítači nainstalovaný nebo v něm nejste přihlášeni. Otevřete Claude Code, přihlaste se a zkuste to znovu.",
+    "claudeText": "Vyžaduje klíč API z Claude Console. Přihlásit se předplatným Claude v jiných programech nelze, ale Max, Ultra a Team zahrnují měsíční kredit na API.",
+    "openaiText": "Vyžaduje klíč API z platformy OpenAI. Platíte jen za to, co využijete.",
+    "key": "Klíč API",
+    "useKey": "Připojit",
+    "createKey": "Vytvořit klíč",
+    "kept": "Klíč zůstává v úložišti hesel tohoto počítače.",
+    "failed": "Nepodařilo se získat použitelný výsledek. Vaše cvičení se nezměnilo. Zkuste to znovu nebo postupujte po menších krocích.",
+    "refused": "Poskytovatel tento požadavek odmítl.",
+    "badKey": "Poskytovatel tento klíč nebo přihlášení nepřijímá.",
+    "limit": "Limit vašeho účtu je momentálně vyčerpaný.",
+    "offline": "K poskytovateli se nelze připojit.",
+    "notConnected": "AI není připojená.",
+    "sentTextMaterial": "Váš text a odpovídající materiály se odešlou do {provider}, slova pro hledání obrázků do Wikimedia Commons.",
+    "sentMaterial": "Váš text, toto cvičení a odpovídající materiály se odešlou do {provider}, slova pro hledání obrázků do Wikimedia Commons. Výsledek prosím zkontrolujte.",
+    "outline": "Plán cvičení",
+    "outlineText": "Změňte nebo odeberte, co se nehodí. AI pak cvičení napíše.",
+    "exerciseTitle": "Název",
+    "point": "Bod plánu",
+    "addPoint": "Přidat bod",
+    "removePoint": "Odebrat bod",
+    "costs": "Odhadovaná cena: asi {cost}. Účtuje ji váš poskytovatel.",
+    "costPlan": "Započítává se do vašeho předplatného.",
+    "checking": "Hledají se chyby ve cvičení…",
+    "check": "Zkontrolovat chyby",
+    "notChecked": "Kontrola chyb se nezdařila.",
+    "folder": "Cvičení ze složky",
+    "folderShort": "AI udělá z každého dokumentu ve složce hotové cvičení.",
+    "folderOpen": "Nastavit složku",
+    "folderText": "Vložte do složky dokumenty. Dokud je OpenCourseAuthor otevřený, AI z každého z nich vytvoří cvičení. Hotová cvičení tam najdete v podsložce „{folder}“.",
+    "folderPick": "Vybrat složku",
+    "folderOther": "Vybrat jinou složku",
+    "folderMissing": "Složka nebyla nalezena.",
+    "folderKind": "Typ cvičení",
+    "folderAny": "Rozhodne AI",
+    "folderFormat": "Uložit jako",
+    "folderPage": "Webová stránka",
+    "folderLimit": "Nejvyšší počet dokumentů za měsíc",
+    "folderTask": "Přání pro všechna cvičení",
+    "folderTaskHint": "např. deset otázek jednoduchým jazykem",
+    "folderCount": "Hotovo tento měsíc: {count} z {limit}",
+    "folderWaiting": "Zbývá: {count}",
+    "folderCost": "Odhadovaná cena: nejvýše asi {cost} za každý dokument",
+    "folderFull": "Limit pro tento měsíc je vyčerpaný.",
+    "folderNow": "Zpracovává se „{file}“…",
+    "folderFailed": "Nezdařilo se",
+    "folderAgain": "Zopakovat",
+    "noText": "Žádný čitelný text",
+    "folderStart": "Zapnout",
+    "folderStop": "Vypnout",
+    "folderSent": "Dokumenty se odesílají do {provider}, slova pro hledání obrázků do Wikimedia Commons. Než cvičení předáte dál, zkontrolujte je.",
+    "claudeApp": "Použít v aplikaci Claude",
+    "claudeAppText": "S tímto rozšířením vytváří a mění Claude cvičení přímo v konverzaci. Najdete je ve svých dokumentech ve složce „OpenCourseAuthor“.",
+    "claudeAppSave": "Uložit rozšíření",
+    "claudeAppSaved": "Uloženo. Dvojitým kliknutím na soubor ho nainstalujete do aplikace Claude."
+  },
+  "h5p": {
+    "Title": "Název",
+    "License": "Licence",
+    "License Version": "Verze licence",
+    "License Extras": "Doplňky k licenci",
+    "Years (from)": "Rok (od)",
+    "Years (to)": "Rok (do)",
+    "Year(s)": "Rok nebo roky",
+    "Source": "Zdroj",
+    "Author": "Autor",
+    "Author's name": "Jméno autora",
+    "Author's role": "Role autora",
+    "Author comments": "Poznámky autora",
+    "Changelog": "Historie změn",
+    "Changed by": "Autor změny",
+    "Date": "Datum",
+    "Description of change": "Popis změny",
+    "Copyright information": "Informace o autorských právech",
+    "Undisclosed": "Neuvedeno",
+    "Public Domain": "Volné dílo",
+    "Assistive Technologies label": "Popisek pro čtečky obrazovky",
+    "Fullscreen": "Celá obrazovka",
+    "Disable fullscreen": "Ukončit celou obrazovku",
+    "Close": "Zavřít",
+    "Cancel": "Zrušit",
+    "Confirm": "Potvrdit",
+    "Confirm action": "Potvrzení akce",
+    "Show more": "Zobrazit více",
+    "Show less": "Zobrazit méně",
+    "Please confirm that you wish to proceed. This action is not reversible.": "Opravdu chcete pokračovat? Tuto akci nelze vrátit zpět."
+  }
+}

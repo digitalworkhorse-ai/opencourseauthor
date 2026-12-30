@@ -16,6 +16,31 @@ type settings struct {
 	Language string `json:"language,omitempty"` // empty: as on the computer
 	AI       string `json:"ai,omitempty"`       // connected provider
 	Toured   bool   `json:"toured,omitempty"`   // the introduction was shown
+	Protocol bool   `json:"protocol,omitempty"` // write down what happens
+
+	Material []collection `json:"material,omitempty"`
+	Recent   []string     `json:"recent,omitempty"` // paths of the last files, the newest first
+	Folder   folder       `json:"-"`                // has its own file, see folder.go
+}
+
+// folder is where the assistant makes an exercise from every document.
+type folder struct {
+	Path   string          `json:"path"`
+	On     bool            `json:"on"`
+	Kind   string          `json:"kind"`   // content type, empty: as it fits
+	Task   string          `json:"task"`   // what the user wishes for every exercise
+	Format string          `json:"format"` // see folderEndings
+	Limit  int             `json:"limit"`  // documents in one month
+	Month  string          `json:"month"`
+	Count  int             `json:"count"` // documents in Month
+	Done   map[string]made `json:"done"`  // by the name of the document
+}
+
+// made is what became of a document.
+type made struct {
+	Stamp   string `json:"stamp"` // size and time of the document
+	File    string `json:"file,omitempty"`
+	Problem string `json:"problem,omitempty"`
 }
 
 func (s *Server) loadSettings() {
@@ -57,7 +82,7 @@ func (s *Server) texts(w http.ResponseWriter, r *http.Request) {
 	if s.LanguageChanged != nil {
 		s.LanguageChanged()
 	}
-	reply(w, map[string]any{"language": language, "chosen": chosen, "toured": toured, "languages": lang.All(), "texts": lang.Get(language)})
+	reply(w, map[string]any{"language": language, "chosen": chosen, "toured": toured, "protocol": s.ProtocolOn(), "languages": lang.All(), "texts": lang.Get(language)})
 }
 
 func (s *Server) setLanguage(w http.ResponseWriter, r *http.Request) {

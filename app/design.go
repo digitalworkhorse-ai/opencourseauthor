@@ -478,7 +478,13 @@ func AssetEndings(kind string) string {
 	return strings.Join(out, ";")
 }
 
-// PickerEndings is AssetEndings as browsers want it, for example ".png,.jpg".
-func PickerEndings(kind string) string {
-	return strings.NewReplacer("*", "", ";", ",").Replace(AssetEndings(kind))
+// MediaEndings is the same for files in the exercise, see AskMedia.
+func MediaEndings(kind string) string {
+	return "*" + strings.Join(uploadTypes[kind], ";*")
+}
+
+// PickerEndings turns such endings into what browsers want, for example
+// ".png,.jpg".
+func PickerEndings(endings string) string {
+	return strings.NewReplacer("*", "", ";", ",").Replace(endings)
 }

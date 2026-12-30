@@ -98,6 +98,19 @@ func (p *Package) AddLibraries(all Libraries) error {
 	return nil
 }
 
+// Used returns the libraries that the content names.
+func Used(content []byte, all Libraries) []Dependency {
+	var used []Dependency
+	if value, err := decode(content); err == nil {
+		walk(value, func(name string) {
+			if lib := all[name]; lib != nil && !slices.Contains(used, lib.Dependency) {
+				used = append(used, lib.Dependency)
+			}
+		})
+	}
+	return used
+}
+
 // walk calls found for every library that the content names.
 func walk(value any, found func(string)) {
 	switch v := value.(type) {

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"html/template"
+	"io/fs"
 	"net/http"
 	"path"
 	"strings"
@@ -119,9 +120,9 @@ func (s *Server) play(w http.ResponseWriter, r *http.Request) {
 	main, content := s.mainLibrary(), s.pkg.Content()
 	deps, err := s.pkg.Dependencies()
 	if part := r.FormValue("part"); part != "" && err == nil {
-		// One exercise of a video on its own.
-		if main, content = s.videoPart(part); main != nil {
-			deps = []h5p.Dependency{main.Dependency}
+		// One exercise of a video, quiz or page on its own.
+		if main, content = s.partAt(part); main != nil {
+			deps = append(h5p.Used(content, s.libs), main.Dependency)
 		}
 	}
 	if err != nil || main == nil {
@@ -167,7 +168,11 @@ func (s *Server) edit(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.editing = true
-	translation := s.frames.path + "/h5p/editor/language/" + s.language + ".js"
+	name := "editor/language/" + s.language + ".js"
+	if _, err := fs.Stat(s.frames.vendor, name); err != nil {
+		name = "editor/language/en.js" // the H5P editor has fewer languages than we
+	}
+	translation := s.frames.path + "/h5p/" + name
 	integration := s.integration()
 	integration["hubIsEnabled"] = false
 	integration["editor"] = map[string]any{

@@ -6,10 +6,9 @@
     "save": "Speichern",
     "simple": "Einfach",
     "full": "H5P-Editor",
-    "unsaved": "Noch nicht gespeichert",
+    "unsaved": "Nicht gespeichert",
     "saved": "Gespeichert",
-    "startTitle": "Erstelle eine Übung oder öffne eine",
-    "start": "Du kannst auch .h5p-Dateien öffnen, die du aus deiner Lernplattform exportiert hast.",
+    "start": "Du kannst auch .h5p-Dateien aus Moodle und anderen Lernplattformen öffnen und bearbeiten. Ziehe sie einfach in dieses Fenster.",
     "startNew": "Neue Übung",
     "startOpen": "Datei öffnen",
     "newTitle": "Titel der neuen Übung",
@@ -20,67 +19,68 @@
     "addSentence": "Satz hinzufügen",
     "removeSentence": "Satz entfernen",
     "wordText": "Text",
-    "makeGap": "Zur Lücke machen",
-    "makeDrag": "Ziehbar machen",
-    "makeMark": "Als richtig markieren",
-    "gapHint": "Wähle ein Wort aus, dann „Zur Lücke machen“. Das Wort bekommt links und rechts einen Stern.",
-    "dragHint": "Wähle ein Wort aus, dann „Ziehbar machen“. Das Wort bekommt links und rechts einen Stern.",
-    "markHint": "Wähle ein Wort aus, das gefunden werden soll, dann „Als richtig markieren“. Es bekommt links und rechts einen Stern.",
-    "noWords": "Es gibt noch kein Wort mit Sternen.",
-    "caseSensitive": "Groß- und Kleinschreibung muss stimmen",
+    "makeGap": "In Lücke umwandeln",
+    "makeDrag": "Als Ziehwort festlegen",
+    "makeMark": "Als Lösung festlegen",
+    "gapHint": "Markiere ein Wort und klicke auf „In Lücke umwandeln“. Lücken stehen zwischen zwei Sternchen.",
+    "dragHint": "Markiere ein Wort und klicke auf „Als Ziehwort festlegen“. Ziehwörter stehen zwischen zwei Sternchen.",
+    "markHint": "Markiere ein Wort, das gefunden werden soll, und klicke auf „Als Lösung festlegen“. Lösungen stehen zwischen zwei Sternchen.",
+    "noWords": "Bisher steht kein Wort zwischen Sternchen.",
+    "caseSensitive": "Groß- und Kleinschreibung beachten",
     "question": "Frage",
     "answers": "Antworten",
     "answer": "Antwort",
     "correct": "Richtig",
     "add": "Antwort hinzufügen",
     "remove": "Antwort entfernen",
-    "noCorrect": "Hake am Rand mindestens eine richtige Antwort ab.",
-    "behaviour": "Beim Lernen",
-    "enableRetry": "Weiteren Versuch erlauben",
-    "enableSolutionsButton": "Lösung anbieten",
+    "noCorrect": "Hake links mindestens eine richtige Antwort an.",
+    "behaviour": "Einstellungen",
+    "enableRetry": "Mehrere Versuche erlauben",
+    "enableSolutionsButton": "Lösung auf Wunsch anzeigen",
     "randomAnswers": "Antworten mischen",
-    "all": "Alle Einstellungen im H5P-Editor",
-    "formatted": "Dieser Text ist formatiert. Du kannst ihn im H5P-Editor ändern.",
-    "noSimpleTitle": "Diese Übung öffnest du im H5P-Editor",
-    "noSimple": "Für diese Art gibt es noch keinen einfachen Editor.",
+    "all": "Weitere Einstellungen im H5P-Editor",
+    "formatted": "Dieser Text enthält Formatierungen und lässt sich nur im H5P-Editor bearbeiten.",
+    "noSimpleTitle": "Diese Übung bearbeitest du im H5P-Editor",
+    "noSimple": "Für diesen Übungstyp gibt es noch keinen einfachen Editor.",
     "useFull": "H5P-Editor öffnen",
-    "stay": "Bitte fülle zuerst den Titel aus. Die Änderung ist noch nicht übernommen.",
-    "noAnswer": "Der H5P-Editor antwortet nicht. Bitte versuche es noch einmal.",
+    "stay": "Gib zuerst einen Titel ein. Deine Änderung wurde noch nicht übernommen.",
+    "noAnswer": "Der H5P-Editor reagiert nicht. Versuche es bitte noch einmal.",
     "preview": "Vorschau",
-    "again": "Von vorn beginnen",
-    "wide": "Computerbreite",
-    "phone": "Handybreite",
+    "again": "Neu starten",
+    "wide": "Computeransicht",
+    "phone": "Handyansicht",
     "exerciseLanguage": "Sprache der Übung",
     "appLanguage": "Sprache des Programms",
-    "system": "Wie auf diesem Computer",
-    "allTypes": "Alle {count} Arten zeigen",
-    "offline": "Alles hier funktioniert ohne Internet. Deine Dateien bleiben auf deinem Computer.",
+    "system": "Systemsprache",
+    "allTypes": "Alle {count} Übungstypen anzeigen",
+    "offline": "OpenCourseAuthor funktioniert auch ohne Internet. Deine Dateien bleiben auf deinem Computer.",
     "video": {
       "title": "Titel des Videos",
       "choose": "Video auswählen",
-      "chooseHint": "MP4 oder WebM. Das Video wird Teil der Übung und läuft auch ohne Internet.",
+      "chooseHint": "MP4 oder WebM. Das Video wird in der Übung gespeichert und läuft auch ohne Internet.",
       "link": "YouTube- oder Vimeo-Link",
-      "linkHint": "Mit einem Link brauchen Lernende Internet.",
-      "useLink": "Link verwenden",
-      "badLink": "Das ist kein Link zu einem Video.",
-      "replace": "Anderes Video",
-      "points": "Im Video",
-      "insert": "Etwas einfügen",
-      "insertHint": "Spiel das Video in der Vorschau ab. Halte es an, wo etwas passieren soll, und wähle aus:",
-      "at": "Stelle im Video",
-      "badTime": "Schreib die Stelle zum Beispiel so: 1:05",
+      "linkHint": "Lernende brauchen dafür eine Internetverbindung.",
+      "useLink": "Link übernehmen",
+      "badLink": "Dieser Link führt zu keinem Video von YouTube oder Vimeo.",
+      "replace": "Video ersetzen",
+      "points": "Inhalte im Video",
+      "insert": "Inhalt einfügen",
+      "end": "Antworten absenden",
+      "insertHint": "Spiele das Video in der Vorschau ab und halte es an der gewünschten Stelle an. Wähle dann aus, was dort erscheinen soll:",
+      "at": "Zeitpunkt",
+      "badTime": "Gib den Zeitpunkt so ein: 1:05",
       "note": "Hinweis",
       "noteText": "Text des Hinweises",
-      "show": "Im Video ansehen",
+      "show": "Stelle im Video zeigen",
       "remove": "Aus dem Video entfernen",
       "back": "Zurück zum Video",
-      "untitled": "Noch ohne Text",
-      "must": "Video geht erst weiter, wenn alles richtig ist"
+      "untitled": "Noch kein Text",
+      "must": "Video erst fortsetzen, wenn alles richtig beantwortet ist"
     },
     "tour": {
-      "show": "Zeig mir, wie es geht",
+      "show": "Kurze Einführung",
       "title": "Willkommen",
-      "text": "In einer Minute baust du deine erste Übung. Links schreibst du, rechts siehst du sofort, was Lernende sehen.",
+      "text": "In einer Minute ist deine erste Übung fertig. Links gibst du den Inhalt ein, rechts siehst du sofort das Ergebnis.",
       "go": "Los geht’s",
       "skip": "Überspringen",
       "next": "Weiter",
@@ -88,46 +88,46 @@
       "done": "Fertig",
       "exercise": "Meine erste Übung",
       "question": [
-        "Schreib eine Frage",
-        "Zum Beispiel: Welche Farbe hat eine Banane? Drück dann die Eingabetaste."
+        "Gib eine Frage ein",
+        "Zum Beispiel: Welche Farbe hat eine Banane? Drücke danach die Eingabetaste."
       ],
       "answers": [
-        "Schreib zwei Antworten",
-        "Eine richtige und eine falsche. Die Eingabetaste bringt dich weiter."
+        "Gib zwei Antworten ein",
+        "Eine richtige und eine falsche. Mit der Eingabetaste kommst du jeweils weiter."
       ],
       "tick": [
-        "Hake die richtige ab",
-        "Der Haken kommt links an den Rand."
+        "Markiere die richtige Antwort",
+        "Setze dazu links das Häkchen."
       ],
       "preview": [
-        "Das sehen Lernende",
-        "Probier deine Übung hier gleich aus."
+        "So sehen es die Lernenden",
+        "Du kannst die Übung hier direkt ausprobieren."
       ],
       "save": [
-        "Speichern, fertig",
-        "Die Datei kannst du in Moodle und viele andere Lernplattformen hochladen."
+        "Speichern und fertig",
+        "Die Datei kannst du anschließend in Moodle oder eine andere Lernplattform hochladen."
       ]
     },
     "examples": {
       "title": "Beispiele zum Ausprobieren",
       "InteractiveVideo": {
-        "title": "Der Kreislauf des Wassers",
+        "title": "Der Wasserkreislauf",
         "points": [
           {
             "kind": "MultiChoice",
             "at": 7,
-            "question": "Was macht die Sonne mit dem Meerwasser?",
+            "question": "Was passiert, wenn die Sonne das Meer erwärmt?",
             "answers": [
               {
-                "text": "Es verdunstet und steigt auf.",
+                "text": "Wasser verdunstet und steigt auf.",
                 "correct": true
               },
               {
-                "text": "Es gefriert zu Eis.",
+                "text": "Das Wasser gefriert zu Eis.",
                 "correct": false
               },
               {
-                "text": "Es wird zu Sand.",
+                "text": "Das Wasser wird zu Sand.",
                 "correct": false
               }
             ]
@@ -143,7 +143,7 @@
             "at": 22,
             "question": "Ergänze den Satz.",
             "sentences": [
-              "Der Regen fließt über den Fluss zurück ins *Meer*."
+              "Das Regenwasser fließt über Flüsse zurück ins *Meer*."
             ]
           }
         ]
@@ -172,7 +172,7 @@
       },
       "TrueFalse": {
         "title": "Die Erde",
-        "question": "Die Erde dreht sich an einem Tag einmal um sich selbst.",
+        "question": "Die Erde dreht sich in etwa 24 Stunden einmal um sich selbst.",
         "correct": true
       },
       "Blanks": {
@@ -185,49 +185,89 @@
       },
       "DragText": {
         "title": "Städte in Europa",
-        "question": "Zieh die Städte an die richtige Stelle.",
+        "question": "Ziehe die Städte in die passenden Lücken.",
         "sentences": [
           "Der Eiffelturm steht in *Paris*.",
           "Das Kolosseum steht in *Rom*.",
-          "Der Big Ben steht in *London*."
+          "Big Ben steht in *London*."
         ]
       },
       "MarkTheWords": {
-        "title": "Obst finden",
+        "title": "Obst erkennen",
         "question": "Markiere alle Obstsorten.",
         "sentences": [
           "Auf dem Markt gibt es *Äpfel*, Kartoffeln, *Birnen*, Zwiebeln und *Kirschen*."
         ]
+      },
+      "CoursePresentation": {
+        "title": "Wie eine Pflanze wächst",
+        "slides": [
+          {
+            "heading": "Wie eine Pflanze wächst"
+          },
+          {
+            "heading": "Was Pflanzen brauchen",
+            "text": "Pflanzen stellen ihre Nahrung selbst her. Dafür brauchen sie:\n- Licht\n- Wasser\n- Luft"
+          },
+          {
+            "heading": "Was weißt du noch?",
+            "kind": "MultiChoice",
+            "question": "Was braucht eine Pflanze zum Wachsen?",
+            "answers": [
+              {
+                "text": "Licht",
+                "correct": true
+              },
+              {
+                "text": "Wasser",
+                "correct": true
+              },
+              {
+                "text": "Dunkelheit",
+                "correct": false
+              }
+            ]
+          },
+          {
+            "heading": "Vom Samen zur Blüte",
+            "text": "Aus dem Samen wächst zuerst die Wurzel.\nDann streckt sich der Stängel dem Licht entgegen.",
+            "kind": "Blanks",
+            "question": "Ergänze den Satz.",
+            "sentences": [
+              "Die *Wurzel* nimmt Wasser aus der Erde auf."
+            ]
+          }
+        ]
       }
     },
     "savePage": "Als Webseite speichern",
-    "savingPage": "Die Webseite wird erstellt …",
-    "savedPage": "{file} ist gespeichert. Ein Doppelklick öffnet sie, auch ohne Internet.",
-    "pageYouTube": "Das YouTube-Video spielt nur, wenn die Seite auf einem Webserver liegt.",
+    "savingPage": "Webseite wird erstellt …",
+    "savedPage": "{file} wurde gespeichert. Per Doppelklick öffnet sich die Übung im Browser, auch ohne Internet.",
+    "pageYouTube": "YouTube-Videos laufen nur, wenn die Seite auf einem Webserver liegt.",
     "design": {
       "title": "Design",
-      "about": "Gilt für alle deine Übungen, in der Vorschau und auf gespeicherten Webseiten.",
+      "about": "Gilt für alle deine Übungen: in der Vorschau und beim Speichern als Webseite oder SCORM-Paket.",
       "color": "Hauptfarbe",
-      "code": "Farbwert",
-      "badColor": "Ein Farbwert sieht so aus: #1a6b8f",
-      "darker": "Weiße Schrift wäre auf deiner Farbe schwer zu lesen. Knöpfe bekommen deshalb das dunklere {color}.",
+      "code": "Farbcode",
+      "badColor": "Gib den Farbcode so ein: #1a6b8f",
+      "darker": "Weiße Schrift wäre auf dieser Farbe schlecht lesbar. Für Schaltflächen wird deshalb das dunklere {color} verwendet.",
       "font": "Text",
-      "standard": "Wie in H5P",
-      "ownFont": "Eigene Schriftdatei …",
+      "standard": "H5P-Standard",
+      "ownFont": "Eigene Schrift laden …",
       "logo": "Logo",
       "pick": "Auswählen",
       "removeLogo": "Logo entfernen",
-      "moodle": "Lädst du eine .h5p-Datei in Moodle hoch, bestimmt Moodle das Aussehen.",
+      "moodle": "Bei .h5p-Dateien bestimmt Moodle das Aussehen, nicht dein Design.",
       "yours": "Deine Designs",
       "without": "Ohne Design",
-      "templates": "Neues Design aus einer Vorlage",
-      "second": "Zweite Farbe",
+      "templates": "Neues Design aus Vorlage",
+      "second": "Zweitfarbe",
       "background": "Hintergrund",
       "none": "Keine",
       "reset": "Farbe entfernen",
       "colors": "Farben",
-      "fromLogo": "Farben übernehmen",
-      "greyLogo": "In diesem Logo ist keine kräftige Farbe.",
+      "fromLogo": "Farben aus Logo übernehmen",
+      "greyLogo": "In diesem Logo wurde keine kräftige Farbe gefunden.",
       "header": "Kopfzeile",
       "headers": {
         "none": "Nur Logo",
@@ -243,7 +283,7 @@
       "footer": "Fußzeile",
       "shapes": "Schrift und Form",
       "heading": "Überschriften",
-      "sameFont": "Wie der Text",
+      "sameFont": "Wie Text",
       "corner": "Ecken",
       "corners": {
         "square": "Eckig",
@@ -252,7 +292,7 @@
       },
       "name": "Name",
       "remove": "Design löschen",
-      "removeText": "„{name}“ wird gelöscht. Das lässt sich nicht rückgängig machen.",
+      "removeText": "„{name}“ wird endgültig gelöscht.",
       "names": {
         "forest": "Wald",
         "sea": "Meer",
@@ -262,24 +302,253 @@
         "board": "Tafel"
       },
       "top": "Logo und Kopfzeile",
-      "share": "Für andere speichern …",
-      "shareAbout": "Eine Datei mit Farben, Schriften und Logo",
-      "read": "Design einlesen …",
-      "readAbout": "Ein Design öffnen, das dir jemand geschickt hat",
-      "shared": "{file} ist gespeichert. Andere lesen die Datei hier mit „Design einlesen“ ein."
+      "share": "Design exportieren …",
+      "shareAbout": "Datei mit Farben, Schriften und Logo zum Weitergeben",
+      "read": "Design importieren …",
+      "readAbout": "Eine Design-Datei laden, die du bekommen hast",
+      "shared": "{file} wurde gespeichert. Andere können die Datei hier über „Design importieren“ laden."
     },
-    "saveMore": "Weitere Arten zu speichern",
+    "saveMore": "Weitere Formate",
     "saveFile": "Als H5P-Datei speichern",
     "saveFileAbout": "Für Moodle und andere Lernplattformen",
-    "savePageAbout": "Eine Datei zum Doppelklicken, läuft auch ohne Internet"
+    "savePageAbout": "Eine einzelne Datei für den Browser, läuft auch ohne Internet",
+    "saveScorm": "Als SCORM-Paket speichern",
+    "saveScormAbout": "Für Lernplattformen ohne H5P, überträgt Punkte und Abschluss",
+    "savingScorm": "SCORM-Paket wird erstellt …",
+    "savedScorm": "{file} wurde gespeichert. Lade die Datei in deine Lernplattform hoch, ohne sie vorher zu entpacken.",
+    "slides": {
+      "all": "Folien",
+      "add": "Folie hinzufügen",
+      "remove": "Folie entfernen",
+      "up": "Nach oben",
+      "down": "Nach unten",
+      "count": "Folie {number} von {total}",
+      "empty": "Leere Folie",
+      "back": "Alle Folien",
+      "backToSlide": "Zurück zur Folie",
+      "previous": "Vorherige Folie",
+      "next": "Nächste Folie",
+      "heading": "Überschrift der Folie",
+      "text": "Text",
+      "picture": "Bild",
+      "alt": "Bildbeschreibung",
+      "replace": "Bild ersetzen",
+      "listHint": "Am Zeilenanfang: „- “ oder „1. “ für eine Liste, „# “ für eine Überschrift. Fett wird, was zwischen **Sternchen** steht.",
+      "insert": "Zur Folie hinzufügen",
+      "take": "Von der Folie entfernen",
+      "place": "Im H5P-Editor frei anordnen"
+    },
+    "protocolOn": "Das Protokoll läuft. Es hält deine Schritte und Inhalte fest und bleibt auf diesem Computer.",
+    "protocolOff": "Das Protokoll ist ausgeschaltet.",
+    "forms": {
+      "title": "Titel",
+      "front": "Vorderseite",
+      "back": "Rückseite",
+      "addCard": "Karte hinzufügen",
+      "remove": "Entfernen",
+      "addPicture": "Bild hinzufügen",
+      "removePicture": "Bild entfernen",
+      "randomCards": "Karten mischen",
+      "questions": "Fragen",
+      "addQuestion": "Frage hinzufügen",
+      "right": "Richtige Antwort",
+      "wrong": "Falsche Antwort",
+      "addWrong": "Falsche Antwort hinzufügen",
+      "mixed": "Die richtige Antwort steht hier immer oben. Lernende sehen die Antworten gemischt.",
+      "soundEffectsEnabled": "Töne abspielen",
+      "step": "Auswahl {number}",
+      "rightStatement": "Richtige Aussage",
+      "wrongStatement": "Falsche Aussage",
+      "addStatement": "Falsche Aussage hinzufügen",
+      "addStep": "Weitere Auswahl hinzufügen",
+      "keywords": "Erwartete Stichwörter",
+      "keyword": "Stichwort",
+      "also": "Zählt ebenfalls",
+      "keywordHint": "Für jedes Stichwort in der Antwort gibt es Punkte. Mehrere gleichwertige Wörter trennst du mit Komma.",
+      "addKeyword": "Stichwort hinzufügen",
+      "sample": "Musterlösung",
+      "inOrder": "Absätze in der richtigen Reihenfolge",
+      "paragraph": "Absatz",
+      "addParagraph": "Absatz hinzufügen",
+      "orderHint": "Lernende sehen die Absätze gemischt und sortieren sie.",
+      "word": "Lösungswort",
+      "clue": "Hinweis",
+      "addWord": "Wort hinzufügen",
+      "enableInstantFeedback": "Buchstaben sofort prüfen",
+      "words": "Wörter, eins pro Zeile",
+      "slanted": "Wörter auch rückwärts und schräg verstecken",
+      "showVocabulary": "Gesuchte Wörter anzeigen",
+      "findTask": "Finde alle Wörter.",
+      "panels": "Abschnitte zum Aufklappen",
+      "heading": "Überschrift",
+      "addPanel": "Abschnitt hinzufügen",
+      "intro": "Einleitung",
+      "events": "Ereignisse",
+      "event": "Ereignis",
+      "date": "Datum",
+      "addEvent": "Ereignis hinzufügen",
+      "dateHint": "Als Datum genügt eine Jahreszahl. Du kannst auch einen Tag angeben, zum Beispiel {example}.",
+      "badDate": "Gib nur ein Jahr oder ein Datum wie {example} ein.",
+      "passPercentage": "Bestanden ab (Prozent)",
+      "randomQuestions": "Fragen mischen",
+      "backwards": "Zurück zu früheren Fragen erlauben",
+      "backToQuiz": "Zurück zum Quiz",
+      "onPage": "Inhalte der Seite",
+      "addToPage": "Zur Seite hinzufügen",
+      "backToPage": "Zurück zur Seite",
+      "chapters": "Kapitel",
+      "chapter": "Kapitel {number}",
+      "chapterTitle": "Titel des Kapitels",
+      "addChapter": "Kapitel hinzufügen",
+      "allChapters": "Alle Kapitel",
+      "backToChapter": "Zurück zum Kapitel",
+      "emptyChapter": "Noch leer",
+      "defaultTableOfContents": "Inhaltsverzeichnis geöffnet anzeigen",
+      "displaySummary": "Am Ende eine Übersicht der Ergebnisse zeigen",
+      "addPictures": "Bilder hinzufügen",
+      "choosePictures": "Bilder auswählen",
+      "chooseHint": "Wähle mehrere Bilder auf einmal aus oder ziehe sie in dieses Fenster.",
+      "atLeast": "Dieser Übungstyp braucht mindestens {count} Bilder.",
+      "found": "Text, wenn das Paar gefunden ist",
+      "addSecond": "Anderes Bild als Gegenstück hinzufügen",
+      "pairHint": "Ohne Gegenstück besteht ein Paar aus zwei gleichen Bildern.",
+      "sequenceHint": "Bringe die Bilder hier in die richtige Reihenfolge. Lernende sehen sie gemischt.",
+      "before": "Vorher",
+      "after": "Nachher",
+      "label": "Beschriftung",
+      "about": "Text zum Bild",
+      "slider": "Regler bewegen",
+      "sideways": "Nach links und rechts",
+      "upDown": "Nach oben und unten",
+      "showLabels": "Beschriftungen am Regler anzeigen",
+      "otherMedia": "Diesen Inhalt bearbeitest du im H5P-Editor.",
+      "solution": "Lösung",
+      "solutionButton": "Text zum Aufdecken der Lösung",
+      "spot": "Stelle {number}",
+      "moveSpot": "Zum Verschieben ziehen",
+      "addSpot": "Stelle in der Mitte hinzufügen",
+      "spots": "Stellen im Bild",
+      "hotspotHint": "Klicke im Bild auf eine Stelle und schreibe den Text dazu. Punkte lassen sich mit der Maus verschieben.",
+      "numbered": "Punkte nummerieren",
+      "spotColor": "Farbe der Punkte",
+      "findHint": "Klicke im Bild auf die Stelle, die gefunden werden soll. Mit der Maus kannst du sie verschieben und an der Ecke größer ziehen. Weitere Stellen dürfen auch falsch sein.",
+      "feedback": "Rückmeldung nach dem Klick",
+      "rightSpot": "Das ist richtig",
+      "missed": "Klick auf eine andere Stelle",
+      "missedText": "Rückmeldung",
+      "freeLayout": "Diese Übung wurde frei angeordnet. Du bearbeitest sie im H5P-Editor.",
+      "dragHint": "Klicke im Bild auf eine Stelle und schreibe das Wort dazu, das dorthin gehört. Lernende ziehen die Wörter an ihren Platz.",
+      "dragWords": "Wörter im Bild",
+      "dragWord": "Wort",
+      "moreWords": "Wörter, die nicht ins Bild gehören",
+      "addMoreWord": "Falsches Wort hinzufügen",
+      "values": "Werte",
+      "value": "Wert",
+      "addValue": "Wert hinzufügen",
+      "badValue": "Gib eine Zahl ein, die nicht negativ ist.",
+      "color": "Farbe",
+      "chartKind": "Darstellung",
+      "pie": "Kreisdiagramm",
+      "bars": "Balkendiagramm",
+      "sum": "Rechenart",
+      "level": "Schwierigkeit",
+      "fractions": "Auch Brüche verwenden",
+      "sumCount": "Anzahl der Aufgaben",
+      "addSound": "Aufnahme auswählen",
+      "replaceSound": "Aufnahme ersetzen",
+      "sound": "Aufnahme",
+      "soundHint": "MP3, M4A, OGG oder WAV. Du kannst die Datei auch in dieses Fenster ziehen.",
+      "player": "Bedienung",
+      "playerButton": "Einfache Taste",
+      "playerFull": "Leiste mit Zeit und Lautstärke",
+      "dictated": "Sätze zum Anhören",
+      "addSounds": "Mehrere Aufnahmen auf einmal hinzufügen",
+      "dictationHint": "Jeder Satz braucht eine Aufnahme. Schreibe ihn genau so auf, wie Lernende ihn schreiben sollen.",
+      "ignorePunctuation": "Satzzeichen nicht bewerten",
+      "pairTask": "Ziehe die Bilder zueinander, die zusammengehören.",
+      "sequenceTask": "Bringe die Bilder in die richtige Reihenfolge.",
+      "moreKinds": "Weitere anzeigen",
+      "sums": {
+        "addition": "Plus",
+        "subtraction": "Minus",
+        "multiplication": "Mal",
+        "division": "Geteilt",
+        "equations": "Gleichungen"
+      },
+      "levels": {
+        "basic": "Leicht",
+        "intermediate": "Mittel",
+        "advanced": "Schwer"
+      },
+      "choosePicture": "Bild auswählen",
+      "dictationTask": "Höre genau zu und schreibe auf, was du hörst.",
+      "previewWaits": "Die Vorschau erscheint, sobald alle nötigen Bilder eingefügt sind."
+    },
+    "pictures": {
+      "title": "Bild einfügen",
+      "words": "Wonach suchst du?",
+      "search": "Suchen",
+      "own": "Eigenes Bild auswählen",
+      "searching": "Bilder werden gesucht …",
+      "loading": "Bild wird geladen …",
+      "none": "Dazu gibt es keine passenden Bilder. Versuche es mit einem anderen oder einfacheren Wort.",
+      "offline": "Wikimedia Commons ist zurzeit nicht erreichbar. Prüfe deine Internetverbindung.",
+      "sent": "Freie Bilder aus Wikimedia Commons. Dafür werden deine Suchwörter dorthin gesendet. Urheber und Lizenz speichert das Programm mit in der Übung.",
+      "ownMany": "Eigene Bilder auswählen",
+      "use": "Einfügen",
+      "useMany": "Einfügen ({count})",
+      "titleMany": "Bilder einfügen"
+    },
+    "material": {
+      "title": "Mein Material",
+      "text": "Füge Ordner und Dateien hinzu, die du immer wieder brauchst. Du kannst sie dann in jeder Übung verwenden. Die Dateien bleiben, wo sie sind, und werden nicht verändert.",
+      "addFolder": "Ordner hinzufügen",
+      "addFiles": "Dateien hinzufügen",
+      "newOne": "Neue Sammlung",
+      "name": "Name der Sammlung",
+      "remove": "Sammlung entfernen",
+      "leave": "Aus der Sammlung entfernen",
+      "missing": "nicht gefunden",
+      "empty": "Noch keine passenden Dateien",
+      "documents": "Dokumente",
+      "pictures": "Bilder",
+      "videos": "Videos",
+      "use": "KI darf dieses Material verwenden",
+      "useHint": "Wenn die KI eine Übung erstellt oder ändert, werden passende Textstellen und die Dateinamen der Bilder an deinen KI-Anbieter gesendet. Du kannst das für jede Sammlung ausschalten.",
+      "reading": "Dein Material wird gelesen …",
+      "silent": "Diese Dokumente enthalten keinen lesbaren Text, zum Beispiel weil sie eingescannt sind: {files}",
+      "sources": "Quellen: {files}",
+      "page": "S. {pages}",
+      "slide": "Folie {pages}",
+      "done": "Fertig",
+      "search": "Dateiname suchen",
+      "mine": "Bilder aus deinem Material",
+      "none": "In deinem Material wurde nichts Passendes gefunden.",
+      "more": "Es gibt weitere Treffer. Grenze die Suche mit einem Wort aus dem Dateinamen ein.",
+      "choose": "Aus meinem Material"
+    },
+    "home": "Startseite",
+    "goOn": "Weiter mit „{file}“",
+    "exampleList": "Beispiele",
+    "drop": {
+      "unknown": "Diese Datei passt hier nicht. Möglich sind .h5p-Dateien, Bilder (PNG, JPG, GIF), Videos (MP4, WebM) und Aufnahmen (MP3, M4A, OGG, WAV).",
+      "openFirst": "Öffne zuerst eine Übung oder erstelle eine neue. Danach kannst du Bilder, Videos und Aufnahmen hineinziehen.",
+      "noPlace": "In dieser Ansicht gibt es keinen Platz für diese Datei.",
+      "adding": "Dateien werden eingefügt …"
+    },
+    "recent": "Zuletzt geöffnet",
+    "forget": "Liste leeren",
+    "draft": "nicht gespeichert",
+    "removeDraft": "Entwurf löschen",
+    "removeDraftText": "„{file}“ wurde noch nicht gespeichert und lässt sich nicht wiederherstellen."
   },
   "groups": {
-    "simple": "Mit dem einfachen Editor",
+    "simple": "Häufig genutzt",
     "questions": "Fragen",
     "pictures": "Bilder",
     "cards": "Karten und Spiele",
     "longer": "Längere Inhalte",
-    "show": "Etwas zeigen"
+    "show": "Darstellen und erklären"
   },
   "types": {
     "MultiChoice": [
@@ -288,7 +557,7 @@
     ],
     "TrueFalse": [
       "Wahr oder falsch",
-      "Entscheiden, ob eine Aussage stimmt"
+      "Stimmt die Aussage oder nicht?"
     ],
     "Blanks": [
       "Lückentext",
@@ -304,19 +573,19 @@
     ],
     "QuestionSet": [
       "Quiz",
-      "Mehrere Fragen verschiedener Art hintereinander"
+      "Verschiedene Fragen nacheinander"
     ],
     "SingleChoiceSet": [
-      "Schnelle Auswahlfragen",
-      "Kurze Fragen mit je einer richtigen Antwort"
+      "Kurzfragen",
+      "Schnelle Fragen mit je einer richtigen Antwort"
     ],
     "Summary": [
       "Zusammenfassung",
-      "Aus Aussagen die richtigen auswählen"
+      "Mit den richtigen Aussagen eine Zusammenfassung bilden"
     ],
     "Essay": [
       "Freitext",
-      "Antwort schreiben und Rückmeldung zu Stichwörtern bekommen"
+      "Eigene Antwort schreiben, mit Rückmeldung zu Stichwörtern"
     ],
     "SortParagraphs": [
       "Absätze sortieren",
@@ -332,23 +601,23 @@
     ],
     "GuessTheAnswer": [
       "Antwort erraten",
-      "Bild ansehen, raten, aufdecken"
+      "Bild ansehen, raten und auflösen"
     ],
     "DragQuestion": [
-      "Ziehen und ablegen",
+      "Drag-and-drop",
       "Texte und Bilder an die richtige Stelle ziehen"
     ],
     "ImageHotspots": [
       "Bild mit Infopunkten",
-      "Punkte im Bild öffnen Texte oder Videos"
+      "Anklickbare Punkte mit Texten oder Videos"
     ],
     "ImageHotspotQuestion": [
-      "Stelle finden",
+      "Bildstelle finden",
       "Die richtige Stelle im Bild anklicken"
     ],
     "ImagePair": [
-      "Bilder zuordnen",
-      "Zusammengehörige Bilder verbinden"
+      "Bildpaare zuordnen",
+      "Zusammengehörige Bilder aufeinanderziehen"
     ],
     "ImageSequencing": [
       "Bilder sortieren",
@@ -359,44 +628,44 @@
       "Durch mehrere Bilder blättern"
     ],
     "ImageJuxtaposition": [
-      "Vorher und nachher",
+      "Vorher-Nachher-Vergleich",
       "Zwei Bilder mit einem Regler vergleichen"
     ],
     "Agamotto": [
       "Bildwechsel",
-      "Eine Bilderreihe mit einem Regler überblenden"
+      "Mit einem Regler von Bild zu Bild überblenden"
     ],
     "Collage": [
       "Collage",
       "Mehrere Bilder anordnen"
     ],
     "Dialogcards": [
-      "Karten zum Umdrehen",
-      "Zum Beispiel für Vokabeln"
+      "Karteikarten",
+      "Zum Umdrehen, zum Beispiel für Vokabeln"
     ],
     "Flashcards": [
       "Lernkarten",
-      "Bild und Frage, Antwort eintippen"
+      "Zu jedem Bild eine Frage beantworten"
     ],
     "MemoryGame": [
       "Paare finden",
-      "Zusammengehörige Bilder aufdecken"
+      "Karten aufdecken und Bildpaare finden"
     ],
     "Crossword": [
       "Kreuzworträtsel",
-      "Entsteht aus deinen Wörtern und Hinweisen"
+      "Entsteht automatisch aus deinen Wörtern und Hinweisen"
     ],
     "FindTheWords": [
-      "Wortsuche",
+      "Wortsuchrätsel",
       "Versteckte Wörter im Buchstabengitter finden"
     ],
     "GameMap": [
-      "Spielkarte",
+      "Lernlandkarte",
       "Übungen als Stationen auf einer Karte"
     ],
     "InteractiveVideo": [
       "Interaktives Video",
-      "Fragen und Hinweise an Stellen im Video"
+      "Video mit Fragen und Hinweisen"
     ],
     "CoursePresentation": [
       "Präsentation",
@@ -407,20 +676,20 @@
       "Mehrere Kapitel mit Texten, Videos und Übungen"
     ],
     "Column": [
-      "Seite",
+      "Lernseite",
       "Texte, Medien und Übungen untereinander"
     ],
     "BranchingScenario": [
-      "Szenario mit Entscheidungen",
+      "Entscheidungsszenario",
       "Jede Entscheidung führt auf einen anderen Weg"
     ],
     "DocumentationTool": [
-      "Dokumentationswerkzeug",
-      "Geführtes Formular für Ziele und Rückblick"
+      "Reflexionsbogen",
+      "Ziele festhalten und auswerten"
     ],
     "Accordion": [
-      "Aufklapptexte",
-      "Texte zum Ausklappen"
+      "Akkordeon",
+      "Texte zum Auf- und Zuklappen"
     ],
     "Timeline": [
       "Zeitstrahl",
@@ -428,10 +697,10 @@
     ],
     "Chart": [
       "Diagramm",
-      "Balken oder Kreis aus deinen Zahlen"
+      "Balken- oder Kreisdiagramm aus deinen Zahlen"
     ],
     "Audio": [
-      "Ton",
+      "Audio",
       "Eine Aufnahme abspielen"
     ]
   },
@@ -444,60 +713,123 @@
     "updates": "Nach Updates suchen …",
     "help": "Hilfe",
     "tour": "Einführung",
-    "page": "Als Webseite sichern …"
+    "page": "Als Webseite sichern …",
+    "scorm": "Als SCORM-Paket sichern …",
+    "protocol": "Protokoll aufzeichnen",
+    "protocols": "Protokolle anzeigen",
+    "material": "Mein Material …",
+    "home": "Startseite"
   },
   "dialogs": {
     "unsaved": "Nicht gespeicherte Änderungen",
-    "unsavedText": "Es gibt vielleicht Änderungen, die noch nicht gespeichert sind. Ohne Speichern fortfahren?",
+    "unsavedText": "Nicht gespeicherte Änderungen gehen möglicherweise verloren. Trotzdem fortfahren?",
     "continue": "Fortfahren",
     "cancel": "Abbrechen",
-    "cannotOpen": "Diese Datei lässt sich nicht öffnen",
+    "cannotOpen": "Diese Datei kann nicht geöffnet werden",
     "update": "Update",
-    "updateReady": "Version {version} ist bereit. Jetzt neu starten?",
+    "updateReady": "Version {version} steht bereit. Jetzt neu starten?",
     "restart": "Neu starten",
     "later": "Später",
-    "updateLatest": "Du hast die neueste Version, {version}.",
-    "updateOffline": "Die Suche nach Updates hat nicht geklappt. Bitte versuche es später noch einmal.",
-    "updateFailed": "Das Update ließ sich nicht installieren. Du kannst mit dieser Version weiterarbeiten.",
-    "pageTooLarge": "Die Übung ist zu groß für eine einzelne Webseite. Kleinere Videos oder Bilder helfen.",
+    "updateLatest": "Du verwendest die neueste Version ({version}).",
+    "updateOffline": "Die Suche nach Updates ist fehlgeschlagen. Versuche es später noch einmal.",
+    "updateFailed": "Das Update konnte nicht installiert werden. Du kannst mit der bisherigen Version weiterarbeiten.",
+    "pageTooLarge": "Die Übung ist zu groß für eine einzelne Datei. Verwende kleinere Videos oder Bilder.",
     "logo": "Logo",
     "font": "Schriften",
     "design": "Design",
-    "badDesign": "Diese Datei enthält kein Design oder ist beschädigt.",
-    "newerDesign": "Dieses Design stammt aus einer neueren Version. Aktualisiere zuerst das Programm.",
-    "heading": "Schriften"
+    "badDesign": "Diese Datei ist beschädigt oder enthält kein Design.",
+    "newerDesign": "Dieses Design wurde mit einer neueren Version erstellt. Aktualisiere zuerst OpenCourseAuthor.",
+    "heading": "Schriften",
+    "picture": "Bilder",
+    "material": "Dokumente, Bilder und Videos",
+    "audio": "Aufnahmen"
   },
   "ai": {
-    "draft": "Entwurf mit KI",
-    "topic": "Thema oder ein Text als Grundlage",
-    "make": "Entwurf erstellen",
-    "working": "Der Entwurf wird geschrieben …",
-    "sent": "Dein Text wird an {provider} gesendet. Prüfe den Entwurf, bevor du ihn verwendest.",
-    "replaces": "Der Entwurf ersetzt, was jetzt in dieser Übung steht.",
-    "connect": "KI verbinden",
-    "connectText": "KI kann aus einem Thema oder Text eine Übung entwerfen. Du nutzt dein eigenes Konto und bezahlst den Anbieter, nicht uns. Alles andere geht auch ohne KI.",
-    "connected": "Verbunden mit {provider}",
-    "disconnect": "Trennen",
+    "newTask": "Thema eingeben oder Text einfügen",
+    "beginTask": "Beschreibe deine Übung, z. B. „Fünf Fragen zum Brandschutz“",
+    "optionalNew": "Die KI schlägt einen Plan vor und erstellt danach die Übung.",
+    "sentText": "Dein Text wird an {provider} gesendet, Suchwörter für Bilder an Wikimedia Commons.",
+    "changeTask": "Was möchtest du ändern?",
+    "make": "Erstellen",
+    "go": "Ändern",
+    "choosing": "Übung wird geplant …",
+    "making": "Übung wird erstellt …",
+    "changing": "Übung wird überarbeitet …",
+    "working": "Das dauert meist weniger als eine Minute.",
+    "sent": "Deine Eingabe und die Übung werden an {provider} gesendet, Suchwörter für Bilder an Wikimedia Commons. Bitte prüfe das Ergebnis.",
+    "optional": "Lass die Übung von einer KI schreiben oder überarbeiten.",
+    "account": "KI-Konto",
+    "before": "Vorher",
+    "after": "Nachher",
+    "connect": "KI-Konto verbinden",
+    "connectText": "Die KI erstellt Übungen zu deinem Thema oder aus deinem Text und überarbeitet sie auf Wunsch. Dafür brauchst du ein eigenes Konto bei einem der Anbieter. Mögliche Kosten rechnet der Anbieter direkt mit dir ab.",
+    "connected": "Mit {provider} verbunden",
+    "disconnect": "Verbindung trennen",
     "chatgpt": "Weiter mit ChatGPT",
-    "chatgptText": "Nutzt dein ChatGPT-Abo oder Guthaben. Du meldest dich im Browser an.",
-    "waiting": "Bitte mach im Browser weiter.",
+    "chatgptText": "Nutzt dein ChatGPT-Abo oder dein Guthaben. Die Anmeldung öffnet sich im Browser.",
+    "waiting": "Schließe die Anmeldung im Browser ab.",
     "usingPlan": "Nutzt dein ChatGPT-Abo",
     "manageUsage": "Verbrauch verwalten",
     "gotIt": "Verstanden",
     "planTitle": "Du nutzt dein ChatGPT-Abo",
-    "planText": "Entwürfe in OpenCourseAuthor zählen zum Verbrauch deines ChatGPT-Abos. Du kannst das in den ChatGPT-Einstellungen verwalten.",
-    "claudeText": "Braucht einen API-Schlüssel aus der Claude Console. Die Anmeldung mit einem Claude-Abo ist in anderen Programmen nicht möglich, aber Max, Ultra und Team enthalten monatliches Guthaben für die API.",
-    "openaiText": "Braucht einen API-Schlüssel von der OpenAI-Plattform. Du bezahlst nach Verbrauch.",
+    "planText": "Die Nutzung in OpenCourseAuthor wird auf dein ChatGPT-Abo angerechnet. Deinen Verbrauch verwaltest du in den ChatGPT-Einstellungen.",
+    "claudeCodeText": "Nutzt dein Claude-Abo über Claude Code. Dafür muss Claude Code auf diesem Computer installiert sein und du musst dort angemeldet sein. OpenCourseAuthor hat keinen Zugriff auf deine Anmeldedaten.",
+    "claudeCodeGet": "Claude Code einrichten",
+    "claudeCodeMissing": "Claude Code wurde nicht gefunden oder du bist dort nicht angemeldet. Melde dich in Claude Code an und versuche es noch einmal.",
+    "claudeText": "Du brauchst einen API-Schlüssel aus der Claude Console. Die Abos Max, Ultra und Team enthalten ein monatliches API-Guthaben.",
+    "openaiText": "Du brauchst einen API-Schlüssel von OpenAI. Abgerechnet wird nach Verbrauch.",
     "key": "API-Schlüssel",
     "useKey": "Verbinden",
     "createKey": "Schlüssel erstellen",
-    "kept": "Der Schlüssel bleibt im Passwortspeicher dieses Computers.",
-    "failed": "Es kam kein brauchbarer Entwurf zurück. Bitte versuche es noch einmal.",
-    "refused": "Der Anbieter hat diese Anfrage abgelehnt.",
-    "badKey": "Der Anbieter akzeptiert diesen Schlüssel oder diese Anmeldung nicht.",
-    "limit": "Dein Konto hat im Moment kein Kontingent mehr.",
-    "offline": "Der Anbieter ist nicht erreichbar.",
-    "notConnected": "Es ist keine KI verbunden."
+    "kept": "API-Schlüssel werden im Passwortspeicher dieses Computers abgelegt.",
+    "failed": "Das hat nicht geklappt. Deine Übung wurde nicht verändert. Versuche es noch einmal oder formuliere deinen Wunsch einfacher.",
+    "refused": "Der Anbieter hat die Anfrage abgelehnt.",
+    "badKey": "Der API-Schlüssel oder die Anmeldung ist ungültig.",
+    "limit": "Dein Kontingent beim Anbieter ist zurzeit aufgebraucht.",
+    "offline": "Der Anbieter ist zurzeit nicht erreichbar.",
+    "notConnected": "Es ist noch kein KI-Konto verbunden.",
+    "sentTextMaterial": "Dein Text und passendes Material werden an {provider} gesendet, Suchwörter für Bilder an Wikimedia Commons.",
+    "sentMaterial": "Deine Eingabe, die Übung und passendes Material werden an {provider} gesendet, Suchwörter für Bilder an Wikimedia Commons. Bitte prüfe das Ergebnis.",
+    "outline": "Plan für deine Übung",
+    "outlineText": "Ändere oder streiche, was nicht passt. Danach schreibt die KI die Übung.",
+    "exerciseTitle": "Titel",
+    "point": "Punkt im Plan",
+    "addPoint": "Punkt hinzufügen",
+    "removePoint": "Punkt entfernen",
+    "costs": "Geschätzte Kosten: etwa {cost}. Abgerechnet wird bei deinem Anbieter.",
+    "costPlan": "Die Nutzung wird auf dein Abo angerechnet.",
+    "checking": "Übung wird auf Fehler geprüft …",
+    "check": "Auf Fehler prüfen",
+    "notChecked": "Die Prüfung auf Fehler hat nicht geklappt.",
+    "folder": "Übungen aus einem Ordner",
+    "folderShort": "Die KI erstellt aus jedem Dokument in einem Ordner eine fertige Übung.",
+    "folderOpen": "Ordner einrichten",
+    "folderText": "Lege Dokumente in den Ordner. Solange OpenCourseAuthor geöffnet ist, erstellt die KI aus jedem eine Übung. Die fertigen Übungen findest du dort im Unterordner „{folder}“.",
+    "folderPick": "Ordner wählen",
+    "folderOther": "Anderen Ordner wählen",
+    "folderMissing": "Der Ordner wurde nicht gefunden.",
+    "folderKind": "Übungstyp",
+    "folderAny": "KI entscheidet",
+    "folderFormat": "Speichern als",
+    "folderPage": "Webseite",
+    "folderLimit": "Dokumente pro Monat, höchstens",
+    "folderTask": "Wünsche für alle Übungen",
+    "folderTaskHint": "z. B. zehn Fragen in einfacher Sprache",
+    "folderCount": "Diesen Monat verarbeitet: {count} von {limit}",
+    "folderWaiting": "Noch offen: {count}",
+    "folderCost": "Geschätzte Kosten: bis zu etwa {cost} je Dokument",
+    "folderFull": "Die Höchstzahl für diesen Monat ist erreicht.",
+    "folderNow": "„{file}“ wird verarbeitet …",
+    "folderFailed": "Nicht geklappt",
+    "folderAgain": "Noch einmal",
+    "noText": "Kein lesbarer Text",
+    "folderStart": "Einschalten",
+    "folderStop": "Ausschalten",
+    "folderSent": "Die Dokumente werden an {provider} gesendet, Suchwörter für Bilder an Wikimedia Commons. Prüfe die Übungen, bevor du sie weitergibst.",
+    "claudeApp": "In der Claude-App verwenden",
+    "claudeAppText": "Mit dieser Erweiterung erstellt und ändert Claude Übungen direkt im Gespräch. Sie liegen dann in deinen Dokumenten im Ordner „OpenCourseAuthor“.",
+    "claudeAppSave": "Erweiterung speichern",
+    "claudeAppSaved": "Gespeichert. Öffne die Datei mit einem Doppelklick, um sie in der Claude-App zu installieren."
   },
   "h5p": {
     "Title": "Titel",
@@ -519,7 +851,7 @@
     "Copyright information": "Angaben zum Urheberrecht",
     "Undisclosed": "Keine Angabe",
     "Public Domain": "Gemeinfrei",
-    "Assistive Technologies label": "Titel für Vorleseprogramme",
+    "Assistive Technologies label": "Titel für Screenreader",
     "Fullscreen": "Vollbild",
     "Disable fullscreen": "Vollbild beenden",
     "Close": "Schließen",

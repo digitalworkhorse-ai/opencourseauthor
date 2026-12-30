@@ -444,7 +444,8 @@ func (f fakeAI) Check(context.Context) error {
 }
 
 func (f fakeAI) Complete(_ context.Context, _, input string, _ map[string]any) (string, error) {
-	return `{"question":"About ` + input + `","answers":[{"text":"a","correct":true},{"text":"b","correct":false}]}`, nil
+	_, task, _ := strings.Cut(input, "\nTASK\n")
+	return `{"note":"Changed","steps":[{"op":"set","path":"intro","value":"About ` + task + `"}]}`, nil
 }
 
 func TestAI(t *testing.T) {
@@ -454,7 +455,7 @@ func TestAI(t *testing.T) {
 	s.UseAI(secrets, func(address string) { visited = address })
 	s.assistant.client = func(_, secret string) (ai.Client, error) { return fakeAI{secret}, nil }
 
-	draft := func() *httptest.ResponseRecorder { return request(s, "POST", "/api/ai/draft", `{"topic":"cats"}`) }
+	draft := func() *httptest.ResponseRecorder { return request(s, "POST", "/api/ai/change", `{"task":"cats"}`) }
 	if w := draft(); w.Code != 502 || !strings.Contains(w.Body.String(), "notConnected") {
 		t.Errorf("without a provider: %d %s", w.Code, w.Body)
 	}
@@ -465,9 +466,22 @@ func TestAI(t *testing.T) {
 	if w.Code != 200 || secrets["claude"] != "good" || strings.Contains(w.Body.String(), "good") {
 		t.Errorf("connect: %s, kept %v", w.Body, secrets)
 	}
-	s.pkg.Manifest.MainLibrary = "H5P.MultiChoice"
-	if w := draft(); w.Code != 200 || !strings.Contains(w.Body.String(), "About cats") {
-		t.Errorf("draft: %d %s", w.Code, w.Body)
+	if w := request(s, "POST", "/api/new", `{"library":"H5P.Set 1.0","title":"T","language":"de"}`); !strings.Contains(w.Body.String(), `"fresh":true`) {
+		t.Errorf("new: %s", w.Body)
+	}
+	old := string(s.pkg.Content())
+	if w := draft(); w.Code != 200 || !strings.Contains(w.Body.String(), `"changed":true`) || !strings.Contains(string(s.pkg.Content()), `"intro":"About cats"`) {
+		t.Errorf("change: %d %s %s", w.Code, w.Body, s.pkg.Content())
+	}
+	if w := request(s, "POST", "/api/ai/show", `{"before":true}`); w.Code != 200 || string(s.pkg.Content()) != old {
+		t.Errorf("before: %d %s", w.Code, s.pkg.Content())
+	}
+	if w := request(s, "POST", "/api/ai/show", `{"before":false}`); w.Code != 200 || !strings.Contains(string(s.pkg.Content()), "About cats") {
+		t.Errorf("after: %d %s", w.Code, s.pkg.Content())
+	}
+	request(s, "POST", "/api/edits", `[{"path":["intro"],"value":"Mine"}]`)
+	if w := request(s, "POST", "/api/ai/show", `{"before":true}`); w.Code != 422 || !strings.Contains(string(s.pkg.Content()), "Mine") {
+		t.Errorf("lost what was typed: %d %s", w.Code, s.pkg.Content())
 	}
 	request(s, "POST", "/api/ai/browse", `{"page":"https://evil.example"}`)
 	if visited != "" {
@@ -537,12 +551,43 @@ func TestVideo(t *testing.T) {
 	if request(s, "POST", "/api/fresh", `{}`); s.Unsaved() {
 		t.Error("an example must not ask before it goes away")
 	}
-	if w := request(s, "GET", "/play?part=0", ""); w.Code != 200 || !strings.Contains(w.Body.String(), "inner") || strings.Contains(w.Body.String(), "interactiveVideo") {
+	if w := request(s, "GET", "/play?part=interactiveVideo/assets/interactions/0/action", ""); w.Code != 200 || !strings.Contains(w.Body.String(), "inner") || strings.Contains(w.Body.String(), "interactiveVideo") {
 		t.Errorf("part: %d", w.Code)
 	}
-	for _, number := range []string{"1", "-1", "x"} {
-		if w := request(s, "GET", "/play?part="+number, ""); w.Code != 422 {
+	for _, number := range []string{"1", "-1", "x", "0/action/params"} {
+		if w := request(s, "GET", "/play?part=interactiveVideo/assets/interactions/"+number+"/action", ""); w.Code != 422 {
 			t.Errorf("part %s: %d", number, w.Code)
+		}
+	}
+}
+
+func TestPicture(t *testing.T) {
+	s, _ := opened(t)
+	picked := ""
+	s.AskMedia = func(kind string, many bool) ([]string, error) {
+		if !strings.Contains(MediaEndings(kind), "*.jpg") || many {
+			t.Error(kind, many)
+		}
+		if picked == "" {
+			return nil, nil
+		}
+		return []string{picked}, nil
+	}
+	if w := request(s, "POST", "/api/media", `{"kind":"image"}`); w.Code != 200 || strings.Contains(w.Body.String(), "path") {
+		t.Errorf("cancelled: %d %s", w.Code, w.Body)
+	}
+	var data bytes.Buffer
+	png.Encode(&data, image.NewGray(image.Rect(0, 0, 30, 20)))
+	for name, want := range map[string]int{"a.png": 200, "broken.jpg": 422, "a.svg": 422} {
+		picked = filepath.Join(t.TempDir(), name)
+		if want == 200 {
+			os.WriteFile(picked, data.Bytes(), 0o600)
+		} else {
+			os.WriteFile(picked, []byte("no picture"), 0o600)
+		}
+		w := request(s, "POST", "/api/media", `{"kind":"image"}`)
+		if w.Code != want || want == 200 && !strings.Contains(w.Body.String(), `"width":30`) {
+			t.Errorf("%s: %d %s", name, w.Code, w.Body)
 		}
 	}
 }

@@ -15,6 +15,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -24,36 +25,42 @@ import (
 )
 
 type fake struct {
-	answer string
-	err    error
+	answers []string
+	inputs  []string
 }
 
-func (f fake) Check(context.Context) error { return f.err }
-func (f fake) Complete(context.Context, string, string, map[string]any) (string, error) {
-	return f.answer, f.err
+func (f *fake) Check(context.Context) error { return nil }
+func (f *fake) Complete(_ context.Context, _, input string, _ map[string]any) (string, error) {
+	f.inputs = append(f.inputs, input)
+	return f.answers[min(len(f.inputs), len(f.answers))-1], nil
 }
 
-func TestMakeChecksTheDraft(t *testing.T) {
-	for _, c := range []struct {
-		kind   Kind
-		answer string
-		want   error
-	}{
-		{MultiChoice, `{"question":"Q","answers":[{"text":"a","correct":true},{"text":"b","correct":false}]}`, nil},
-		{MultiChoice, "```json\n" + `{"question":"Q","answers":[{"text":"a","correct":true},{"text":"b"}]}` + "\n```", nil},
-		{MultiChoice, `{"question":"Q","answers":[{"text":"a"},{"text":"b"}]}`, ErrFailed},
-		{MultiChoice, `Sorry`, ErrFailed},
-		{TrueFalse, `{"question":"","correct":true}`, ErrFailed},
-		{Blanks, `{"question":"Q","sentences":["One *two* three"]}`, nil},
-		{Blanks, `{"question":"Q","sentences":["One *two three"]}`, ErrFailed},
-		{MarkWords, `{"question":"Q","sentences":["none"]}`, ErrFailed},
-	} {
-		if _, err := Make(t.Context(), fake{answer: c.answer}, Request{Kind: c.kind}); !errors.Is(err, c.want) {
-			t.Errorf("%s %s: %v, want %v", c.kind, c.answer, err, c.want)
+func TestMake(t *testing.T) {
+	good := "```json\n" + `{"note":" Done ","steps":[{"op":"set","path":"text","value":"\"A\""}],"sources":[1]}` + "\n```"
+	client := &fake{answers: []string{"Sorry", strings.Replace(good, "text", "bad", 1), good}}
+	answer, err := Make(t.Context(), client, Request{Task: "cats", New: true, Language: "de", Open: "a/0", Material: "[1] Script.pdf"}, func(steps []Step) error {
+		if steps[0].Path != "text" {
+			return errors.New("there is no such field")
 		}
+		return nil
+	})
+	if err != nil || answer.Note != "Done" || !slices.Equal(answer.Sources, []int{1}) || len(client.inputs) != 3 {
+		t.Fatalf("%v %v after %d", answer, err, len(client.inputs))
 	}
-	if _, err := Make(t.Context(), fake{}, Request{Kind: "H5P.Chart"}); err == nil {
-		t.Error("a kind without drafts was accepted")
+	if !strings.Contains(client.inputs[2], "there is no such field") || !strings.Contains(client.inputs[0], "a/0") || !strings.Contains(client.inputs[0], "MATERIAL\n[1] Script.pdf") || !strings.HasSuffix(client.inputs[0], "cats") {
+		t.Error(client.inputs)
+	}
+	client = &fake{answers: []string{"Sorry"}}
+	if _, err := Make(t.Context(), client, Request{}, nil); !errors.Is(err, ErrFailed) || len(client.inputs) != tries {
+		t.Errorf("%v after %d", err, len(client.inputs))
+	}
+}
+
+func TestChoose(t *testing.T) {
+	client := &fake{answers: []string{`{"kind":"Evil","title":"T"}`, `{"kind":"Quiz","title":" Fire ","language":"de","points":["Two questions"]}`}}
+	choice, err := Choose(t.Context(), client, "fire", "", []Kind{{"Quiz", "questions"}})
+	if err != nil || choice.Kind != "Quiz" || choice.Title != "Fire" || choice.Language != "de" || len(choice.Points) != 1 || len(client.inputs) != 2 {
+		t.Error(choice, err, len(client.inputs))
 	}
 }
 
@@ -65,14 +72,30 @@ func TestClaude(t *testing.T) {
 			t.Error("key is missing")
 		}
 		json.NewDecoder(r.Body).Decode(&body)
-		w.Header().Set("Content-Type", "application/json")
+		if status == 200 {
+			w.Header().Set("Content-Type", "text/event-stream")
+		} else {
+			w.Header().Set("Content-Type", "application/json")
+		}
 		w.WriteHeader(status)
 		io.WriteString(w, answer)
 	}))
 	defer s.Close()
 	client := NewClaude("test-key", option.WithBaseURL(s.URL), option.WithMaxRetries(0))
-	schema, _ := describe(TrueFalse)
-	message := `{"type":"message","role":"assistant","content":[{"type":"text","text":"{}"}],"stop_reason":"%s"}`
+	schema := answerSchema()
+	var message string
+	for _, event := range []string{
+		`{"type":"message_start","message":{"type":"message","role":"assistant","content":[]}}`,
+		`{"type":"content_block_start","index":0,"content_block":{"type":"text","text":""}}`,
+		`{"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"{}"}}`,
+		`{"type":"content_block_stop","index":0}`,
+		`{"type":"message_delta","delta":{"stop_reason":"%s"},"usage":{"output_tokens":1}}`,
+		`{"type":"message_stop"}`,
+	} {
+		var kind struct{ Type string }
+		json.Unmarshal([]byte(event), &kind)
+		message += "event: " + kind.Type + "\ndata: " + event + "\n\n"
+	}
 	for _, c := range []struct {
 		status int
 		answer string

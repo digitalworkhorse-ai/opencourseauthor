@@ -49,6 +49,15 @@ var pageHead = template.Must(template.New("").Parse(`<!doctype html>
 // exportPage saves the exercise as one web page, which works without a
 // learning platform and without internet.
 func (s *Server) exportPage(w http.ResponseWriter, r *http.Request) {
+	s.export(w, ".html", func(out io.Writer) error { return s.writePage(out, nil) })
+}
+
+// exportScorm saves it for learning platforms that do not know H5P.
+func (s *Server) exportScorm(w http.ResponseWriter, r *http.Request) {
+	s.export(w, ".zip", s.writeScorm)
+}
+
+func (s *Server) export(w http.ResponseWriter, ending string, write func(io.Writer) error) {
 	if s.AskPage == nil {
 		fail(w, http.StatusNotImplemented, errors.New("web pages can only be saved in the window"))
 		return
@@ -56,7 +65,7 @@ func (s *Server) exportPage(w http.ResponseWriter, r *http.Request) {
 	s.mu.RLock()
 	name := ""
 	if s.pkg != nil {
-		name = strings.TrimSuffix(fileName(s.pkg), ".h5p") + ".html"
+		name = strings.TrimSuffix(fileName(s.pkg), ".h5p") + ending
 	}
 	s.mu.RUnlock()
 	if name == "" {
@@ -72,10 +81,10 @@ func (s *Server) exportPage(w http.ResponseWriter, r *http.Request) {
 		reply(w, map[string]any{"saved": false})
 		return
 	}
-	if ending := strings.ToLower(filepath.Ext(target)); ending != ".html" && ending != ".htm" {
-		target += ".html"
+	if got := strings.ToLower(filepath.Ext(target)); got != ending && got+"l" != ending {
+		target += ending
 	}
-	if err := s.savePage(target); err != nil {
+	if err := s.saveExport(target, write); err != nil {
 		if errors.Is(err, errPageTooLarge) || errors.Is(err, h5p.ErrTooLarge) {
 			err = errors.New(s.Texts().Dialogs["pageTooLarge"])
 		}
@@ -89,8 +98,8 @@ func (s *Server) exportPage(w http.ResponseWriter, r *http.Request) {
 		"youtube": s.pkg != nil && bytes.Contains(s.pkg.Content(), []byte("video/YouTube"))})
 }
 
-// savePage replaces target only when the page is complete.
-func (s *Server) savePage(target string) error {
+// saveExport replaces target only when the new file is complete.
+func (s *Server) saveExport(target string, write func(io.Writer) error) error {
 	file, err := os.CreateTemp(filepath.Dir(target), ".opencourseauthor-*")
 	if err != nil {
 		return err
@@ -99,7 +108,7 @@ func (s *Server) savePage(target string) error {
 	defer file.Close()
 	out := bufio.NewWriter(file)
 	s.mu.RLock()
-	err = s.writePage(out)
+	err = write(out)
 	s.mu.RUnlock()
 	if err == nil {
 		err = out.Flush()
@@ -116,8 +125,8 @@ func (s *Server) savePage(target string) error {
 	return os.Rename(file.Name(), target)
 }
 
-// writePage needs the lock.
-func (s *Server) writePage(w io.Writer) error {
+// writePage needs the lock. The last script is optional.
+func (s *Server) writePage(w io.Writer, last []byte) error {
 	if s.pkg == nil {
 		return errNoPackage
 	}
@@ -220,6 +229,8 @@ func (s *Server) writePage(w io.Writer) error {
 		}
 	}
 
+	// Most free licenses ask to name the author. H5P then has a button for it.
+	credits := bytes.Contains(s.pkg.Content(), []byte(`"license":"CC BY`))
 	integration, err := json.Marshal(map[string]any{
 		"url": pageBase + "h5p", "urlLibraries": pageBase + "libraries", "libraryDirectories": folders,
 		"postUserStatistics": false, "saveFreq": false, "loadedJs": []string{}, "loadedCss": []string{},
@@ -228,7 +239,7 @@ func (s *Server) writePage(w io.Writer) error {
 		"contents": map[string]any{"cid-1": map[string]any{
 			"library": main.String(), "jsonContent": string(s.pkg.Content()), "contentUrl": pageBase + "content",
 			"url": "urn:opencourseauthor:page", "metadata": map[string]string{"title": s.pkg.Manifest.Title},
-			"displayOptions":  map[string]bool{"frame": false, "export": false, "embed": false, "copyright": false, "icon": false},
+			"displayOptions":  map[string]bool{"frame": credits, "export": false, "embed": false, "copyright": credits, "icon": false},
 			"contentUserData": []any{map[string]any{"state": false}}, "scripts": []string{}, "styles": []string{},
 		}},
 	})
@@ -245,6 +256,9 @@ func (s *Server) writePage(w io.Writer) error {
 	writeScript(&first, start)
 	writeScript(&first, slices.Concat([]byte("window.H5PIntegration = "), integration, []byte(";")))
 	w.Write(first.Bytes())
+	if last != nil {
+		writeScript(&scripts, last)
+	}
 	w.Write(scripts.Bytes())
 	_, err = io.WriteString(w, "</body>\n</html>\n")
 	return err

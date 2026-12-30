@@ -21,6 +21,7 @@ import (
 const (
 	manifestName = "h5p.json"
 	contentName  = "content/content.json"
+	lumiName     = "content/config.json"
 
 	// maxJSONSize protects against archives that unpack to huge JSON files.
 	maxJSONSize = 64 << 20
@@ -35,6 +36,7 @@ type Manifest struct {
 // Package is an opened .h5p file.
 type Package struct {
 	Manifest Manifest
+	Name     string // file name to suggest while there is no path
 
 	path    string
 	archive *zip.ReadCloser   // nil for a new package
@@ -58,6 +60,22 @@ func Open(file string) (*Package, error) {
 	if err := p.load(); err != nil {
 		archive.Close()
 		return nil, fmt.Errorf("open %s: %w", filepath.Base(file), err)
+	}
+	return p, nil
+}
+
+// Read is Open for a file that is only in memory. It has no path.
+func Read(name string, data []byte) (*Package, error) {
+	archive, err := zip.NewReader(bytes.NewReader(data), int64(len(data)))
+	if err != nil {
+		return nil, fmt.Errorf("open %s: %w", name, err)
+	}
+	p := &Package{
+		Name: name, files: archive.File,
+		media: map[string][]byte{}, docs: map[string][]byte{}, dirty: map[string]bool{},
+	}
+	if err := p.load(); err != nil {
+		return nil, fmt.Errorf("open %s: %w", name, err)
 	}
 	return p, nil
 }
@@ -86,6 +104,17 @@ func (p *Package) load() error {
 	p.docs[manifestName] = raw
 	p.docs[contentName], err = p.readJSON(contentName)
 	return err
+}
+
+// leftOut says which file is not saved again. Lumi notes for itself where the
+// file is on the computer of the author, which is nobody else's business.
+func (p *Package) leftOut(f *zip.File) bool {
+	if f.Name != lumiName {
+		return false
+	}
+	raw, err := readJSON(f)
+	var config struct{ Path *string }
+	return err == nil && json.Unmarshal(raw, &config) == nil && config.Path != nil
 }
 
 // File returns a file from the package, or nil. Edited JSON files are only
@@ -309,6 +338,27 @@ func (p *Package) Save(path string) (err error) {
 	return nil
 }
 
+// Copy writes the package as it is now to path. The package itself goes on
+// without a file there.
+func (p *Package) Copy(path string) error {
+	if p.closed {
+		return errors.New("package is closed")
+	}
+	tmp, err := os.CreateTemp(filepath.Dir(path), ".opencourseauthor-*.tmp")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(tmp.Name()) // no effect once the file has been moved
+	defer tmp.Close()
+	if err := p.write(tmp); err != nil {
+		return err
+	}
+	if err := tmp.Close(); err != nil {
+		return err
+	}
+	return os.Rename(tmp.Name(), path)
+}
+
 // usedMedia returns the added files that the content mentions.
 func (p *Package) usedMedia() []string {
 	var names []string
@@ -322,7 +372,12 @@ func (p *Package) usedMedia() []string {
 }
 
 func (p *Package) fileCount() int {
-	n := len(p.files) + len(p.usedMedia())
+	n := len(p.usedMedia())
+	for _, f := range p.files {
+		if !p.leftOut(f) {
+			n++
+		}
+	}
 	for name := range p.docs {
 		if p.File(name) == nil {
 			n++
@@ -358,6 +413,9 @@ func (p *Package) write(w io.Writer) error {
 		}
 	}
 	for _, f := range p.files {
+		if p.leftOut(f) {
+			continue
+		}
 		if !p.dirty[f.Name] {
 			// Copies the stored bytes without unpacking them.
 			if err := out.Copy(f); err != nil {

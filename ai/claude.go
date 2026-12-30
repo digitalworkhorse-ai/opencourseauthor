@@ -27,9 +27,9 @@ func (c *claude) Check(ctx context.Context) error {
 }
 
 func (c *claude) Complete(ctx context.Context, instructions, input string, schema map[string]any) (string, error) {
-	answer, err := c.client.Beta.Messages.New(ctx, anthropic.BetaMessageNewParams{
+	stream := c.client.Beta.Messages.NewStreaming(ctx, anthropic.BetaMessageNewParams{
 		Model:     claudeModel,
-		MaxTokens: 16000,
+		MaxTokens: 64000,
 		System:    []anthropic.BetaTextBlockParam{{Text: instructions}},
 		Messages:  []anthropic.BetaMessageParam{anthropic.NewBetaUserMessage(anthropic.NewBetaTextBlock(input))},
 		OutputConfig: anthropic.BetaOutputConfigParam{
@@ -40,7 +40,14 @@ func (c *claude) Complete(ctx context.Context, instructions, input string, schem
 		Fallbacks: anthropic.BetaFallbacksParamOfDefault(),
 		Betas:     []anthropic.AnthropicBeta{anthropic.AnthropicBetaServerSideFallback2026_07_01},
 	})
-	if err != nil {
+	defer stream.Close()
+	var answer anthropic.BetaMessage
+	for stream.Next() {
+		if err := answer.Accumulate(stream.Current()); err != nil {
+			return "", errors.Join(ErrFailed, err)
+		}
+	}
+	if err := stream.Err(); err != nil {
 		return "", claudeError(err)
 	}
 	switch answer.StopReason {

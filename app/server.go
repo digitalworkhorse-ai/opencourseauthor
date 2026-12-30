@@ -42,13 +42,19 @@ type Server struct {
 	AskTarget func(name string) (string, error)
 	// AskVideo lets the user pick a video. It returns "" when cancelled.
 	AskVideo func() (string, error)
-	// AskPage lets the user pick where to save a web page, AskAsset a logo
+	// AskMedia lets the user pick pictures ("image") or recordings ("audio"). It
+	// returns nothing when cancelled.
+	AskMedia func(kind string, many bool) ([]string, error)
+	// AskPage lets the user pick where to save a web page or SCORM package, AskAsset a logo
 	// ("logo") or a font file ("font"). Both return "" when cancelled.
 	AskPage  func(name string) (string, error)
 	AskAsset func(kind string) (string, error)
 	// AskDesign lets the user pick where to save a design, or which one to read
 	// when name is empty. It returns "" when cancelled.
 	AskDesign func(name string) (string, error)
+	// AskMaterial lets the user pick folders or files for a collection. It
+	// returns nothing when cancelled. Without it there are no collections.
+	AskMaterial func(folder bool) ([]string, error)
 	// MayDiscard asks before unsaved changes are lost.
 	MayDiscard func() bool
 	// LanguageChanged is called when the language of the program is known or
@@ -57,15 +63,20 @@ type Server struct {
 	// SettingsFile keeps the settings, see UseSettings. Without it they are lost
 	// at the end.
 	SettingsFile string
+	// Recent is set where files stay in their place, so that they can be opened
+	// again later.
+	Recent bool
 
-	mu      sync.RWMutex
-	pkg     *h5p.Package
-	types   h5p.Libraries // come with the program
-	libs    h5p.Libraries // types and what is in the package, which wins
-	editing bool          // the H5P editor is open and may hold changes
-	fresh   []byte        // content of a new exercise before the user changed it
-	mux     *http.ServeMux
-	frames  frames
+	mu       sync.RWMutex
+	pkg      *h5p.Package
+	types    h5p.Libraries // come with the program
+	libs     h5p.Libraries // types and what is in the package, which wins
+	editing  bool          // the H5P editor is open and may hold changes
+	protocol protocol
+	fresh    []byte // content of a new exercise before the user changed it
+	draft    draft
+	mux      *http.ServeMux
+	frames   frames
 
 	unpacked unpacked
 	settings settings
@@ -74,6 +85,9 @@ type Server struct {
 	language string   // of the program
 
 	assistant assistant
+	machine   machine
+	commons   *commons
+	materials materials
 }
 
 // UseSettings loads the settings and keeps them in file from now on.
@@ -81,6 +95,11 @@ func (s *Server) UseSettings(file string) {
 	s.SettingsFile = file
 	s.loadSettings()
 	s.loadDesign()
+	if s.settings.Protocol {
+		if err := s.openProtocol(true); err != nil {
+			log.Print("protocol: ", err)
+		}
+	}
 }
 
 // New creates a server. vendor contains the folders "core" and "editor", types
@@ -90,7 +109,7 @@ func New(vendor fs.FS, types []byte) (*Server, error) {
 	if err != nil {
 		return nil, fmt.Errorf("content types: %w", err)
 	}
-	s := &Server{mux: http.NewServeMux(), language: "en"}
+	s := &Server{mux: http.NewServeMux(), language: "en", commons: newCommons()}
 	if s.types, err = h5p.ReadLibraries(archive.File); err != nil {
 		return nil, fmt.Errorf("content types: %w", err)
 	}
@@ -103,15 +122,29 @@ func New(vendor fs.FS, types []byte) (*Server, error) {
 	s.mux.HandleFunc("GET /api/state", s.state)
 	s.mux.HandleFunc("GET /api/texts", s.texts)
 	s.mux.HandleFunc("POST /api/language", s.setLanguage)
+	s.mux.HandleFunc("POST /api/protocol", s.switchProtocol)
+	s.mux.HandleFunc("POST /api/log", s.pageEvent)
 	s.mux.HandleFunc("GET /api/types", s.listTypes)
 	s.mux.HandleFunc("POST /api/translate", s.translate)
 	s.mux.HandleFunc("POST /api/new", s.create)
 	s.mux.HandleFunc("POST /api/open", s.open)
+	s.mux.HandleFunc("GET /api/recent", s.listRecent)
+	s.mux.HandleFunc("POST /api/recent", s.openRecent)
+	s.mux.HandleFunc("POST /api/drop", s.dropped)
+	s.mux.HandleFunc("POST /api/drop/open", s.droppedPackage)
 	s.mux.HandleFunc("POST /api/edits", s.edits)
 	s.mux.HandleFunc("POST /api/content", s.content)
 	s.mux.HandleFunc("POST /api/save", s.save)
 	s.mux.HandleFunc("POST /api/part", s.newPart)
+	s.mux.HandleFunc("POST /api/pictures/search", s.searchPictures)
+	s.mux.HandleFunc("POST /api/pictures/use", s.usePicture)
+	s.mux.HandleFunc("GET /api/material", s.listMaterial)
+	s.mux.HandleFunc("POST /api/material", s.changeMaterial)
+	s.mux.HandleFunc("POST /api/material/files", s.materialFiles)
+	s.mux.HandleFunc("POST /api/material/take", s.takeMaterial)
+	s.mux.HandleFunc("POST /api/material/read", s.prepareMaterial)
 	s.mux.HandleFunc("POST /api/video", s.addVideo)
+	s.mux.HandleFunc("POST /api/media", s.pickMedia)
 	s.mux.HandleFunc("POST /api/fresh", s.markFresh)
 	s.mux.HandleFunc("POST /api/toured", s.toured)
 	s.mux.HandleFunc("GET /api/design", s.getDesigns)
@@ -120,6 +153,7 @@ func New(vendor fs.FS, types []byte) (*Server, error) {
 	s.mux.HandleFunc("POST /api/design/import", s.importDesign)
 	s.mux.HandleFunc("POST /api/design/export", s.exportDesign)
 	s.mux.HandleFunc("POST /api/page", s.exportPage)
+	s.mux.HandleFunc("POST /api/scorm", s.exportScorm)
 	s.frames.init(s, vendor)
 	return s, nil
 }
@@ -133,6 +167,10 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusForbidden, errors.New("not allowed"))
 		return
 	}
+	if s.ProtocolOn() && r.Method == "POST" && r.URL.Path != "/api/log" {
+		s.recorded(w, r)
+		return
+	}
 	s.mux.ServeHTTP(w, r)
 }
 
@@ -142,7 +180,11 @@ func (s *Server) Open(file string) error {
 	if err != nil {
 		return err
 	}
-	return s.use(pkg)
+	if err := s.use(pkg); err != nil {
+		return err
+	}
+	s.remember(file)
+	return nil
 }
 
 func (s *Server) use(pkg *h5p.Package) error {
@@ -156,8 +198,10 @@ func (s *Server) use(pkg *h5p.Package) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.pkg != nil {
+		s.keepDraft()
 		s.pkg.Close()
 	}
+	s.draft = draft{}
 	s.unpacked.clear()
 	s.pkg, s.libs, s.editing, s.fresh = pkg, libs, false, nil
 	if pkg.Path() == "" {
@@ -172,18 +216,24 @@ func (s *Server) Close() {
 	defer s.mu.Unlock()
 	s.unpacked.clear()
 	if s.pkg != nil {
+		s.keepDraft()
 		s.pkg.Close()
 	}
 }
 
 // Unsaved reports whether closing now could lose changes.
 func (s *Server) Unsaved() bool {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
-	if s.pkg == nil || s.fresh != nil && s.pkg.Path() == "" && !s.editing && bytes.Equal(s.fresh, s.pkg.Content()) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.pkg == nil || !s.editing && (s.isFresh() || s.keepDraft()) {
 		return false
 	}
 	return s.editing || s.pkg.Dirty()
+}
+
+// isFresh reports whether the exercise is new and still empty.
+func (s *Server) isFresh() bool {
+	return s.fresh != nil && s.pkg.Path() == "" && bytes.Equal(s.fresh, s.pkg.Content())
 }
 
 var errNoPackage = errors.New("no file is open")
@@ -207,14 +257,15 @@ func (s *Server) writeState(w http.ResponseWriter) {
 		reply(w, map[string]any{"open": false, "frames": s.frames.base})
 		return
 	}
-	main, language, languages, parts := "", "", []string{}, []string{}
+	main, language, languages, parts, inner := "", "", []string{}, []string{}, []string{}
 	if lib := s.mainLibrary(); lib != nil {
 		main, language, languages = lib.String(), s.pkg.Language(lib, s.libs), lib.Languages()
-		for _, name := range lib.Parts() {
+		for _, name := range s.parts(lib) {
 			if s.libs[name] != nil {
 				parts = append(parts, name)
 			}
 		}
+		inner = s.inner(lib)
 	}
 	reply(w, map[string]any{
 		"open":    true,
@@ -223,16 +274,21 @@ func (s *Server) writeState(w http.ResponseWriter) {
 		"title":   s.pkg.Manifest.Title,
 		"library": main,
 		"content": json.RawMessage(s.pkg.Content()),
-		"dirty":   s.pkg.Dirty(),
+		"dirty":   s.pkg.Dirty() || s.draft.id != "",
+		"fresh":   s.isFresh(),
 		// of the buttons and messages in the exercise
 		"language": language, "languages": languages,
 		"parts": parts, // what can be put into the exercise
+		"inner": inner, // and what can be in those
 	})
 }
 
 func fileName(pkg *h5p.Package) string {
 	if pkg.Path() != "" {
 		return filepath.Base(pkg.Path())
+	}
+	if pkg.Name != "" {
+		return pkg.Name
 	}
 	name := strings.Map(func(r rune) rune {
 		if r < ' ' || strings.ContainsRune(`/\:*?"<>|`, r) {
@@ -324,6 +380,7 @@ func change[T any](s *Server, w http.ResponseWriter, r *http.Request, f func(T) 
 		fail(w, http.StatusUnprocessableEntity, err)
 		return
 	}
+	s.keepSoon()
 	s.writeState(w)
 }
 
@@ -411,6 +468,15 @@ func (s *Server) save(w http.ResponseWriter, r *http.Request) {
 			return errors.New("another file was opened")
 		}
 		err := pkg.Save(target)
+		if err == nil {
+			s.rememberLocked(target)
+			if s.draft.id != "" {
+				if err := s.removeDraft(s.draft.id); err != nil {
+					log.Print("draft: ", err)
+				}
+				s.draft = draft{}
+			}
+		}
 		// Saving opens the file again, so the libraries in it have to be found again.
 		own, findErr := pkg.Libraries()
 		maps.Copy(s.libs, own)

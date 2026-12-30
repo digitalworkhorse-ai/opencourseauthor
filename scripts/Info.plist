@@ -11,7 +11,7 @@
 	<key>CFBundleVersion</key><string>@VERSION@</string>
 	<key>LSMinimumSystemVersion</key><string>13.0</string>
 	<key>NSHighResolutionCapable</key><true/>
-	<key>CFBundleLocalizations</key><array><string>en</string><string>de</string></array>
+	<key>CFBundleLocalizations</key><array><string>en</string><string>de</string><string>es</string><string>fr</string><string>it</string><string>nl</string><string>pl</string><string>pt-BR</string><string>tr</string><string>uk</string><string>cs</string><string>sv</string><string>da</string></array>
 	<key>CFBundleDocumentTypes</key>
 	<array><dict>
 		<key>CFBundleTypeName</key><string>H5P content</string>

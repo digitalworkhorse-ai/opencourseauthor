@@ -1,0 +1,865 @@
+{
+  "name": "Svenska",
+  "page": {
+    "create": "Ny",
+    "open": "Öppna",
+    "save": "Spara",
+    "simple": "Enkel",
+    "full": "H5P-redigerare",
+    "unsaved": "Inte sparad än",
+    "saved": "Sparad",
+    "start": "Du kan också öppna och redigera .h5p-filer från Moodle och andra lärplattformar. Dra dem bara till det här fönstret.",
+    "startNew": "Ny övning",
+    "startOpen": "Öppna fil",
+    "newTitle": "Den nya övningens titel",
+    "cancel": "Avbryt",
+    "description": "Uppgift",
+    "sentences": "Meningar med luckor",
+    "sentence": "Mening",
+    "addSentence": "Lägg till mening",
+    "removeSentence": "Ta bort mening",
+    "wordText": "Text",
+    "makeGap": "Gör till lucka",
+    "makeDrag": "Gör dragbart",
+    "makeMark": "Markera som rätt",
+    "gapHint": "Markera ett ord och klicka på ”Gör till lucka”. Ordet får en stjärna på var sida.",
+    "dragHint": "Markera ett ord och klicka på ”Gör dragbart”. Ordet får en stjärna på var sida.",
+    "markHint": "Markera ett ord som eleverna ska hitta och klicka på ”Markera som rätt”. Ordet får en stjärna på var sida.",
+    "noWords": "Det finns inget ord med stjärnor än.",
+    "caseSensitive": "Stora och små bokstäver måste stämma",
+    "question": "Fråga",
+    "answers": "Svar",
+    "answer": "Svar",
+    "correct": "Rätt",
+    "add": "Lägg till svar",
+    "remove": "Ta bort svar",
+    "noCorrect": "Bocka i minst ett rätt svar i marginalen.",
+    "behaviour": "Under övningen",
+    "enableRetry": "Tillåt flera försök",
+    "enableSolutionsButton": "Erbjud lösningen",
+    "randomAnswers": "Blanda svaren",
+    "all": "Alla inställningar i H5P-redigeraren",
+    "formatted": "Den här texten har formatering. Du kan ändra den i H5P-redigeraren.",
+    "noSimpleTitle": "Den här övningen redigerar du i H5P-redigeraren",
+    "noSimple": "Det finns ingen enkel redigerare för den här typen än.",
+    "useFull": "Öppna H5P-redigeraren",
+    "stay": "Fyll i titeln först. Ändringen är inte sparad i övningen än.",
+    "noAnswer": "H5P-redigeraren svarar inte. Försök igen.",
+    "preview": "Förhandsvisning",
+    "again": "Börja om",
+    "wide": "Datorbredd",
+    "phone": "Mobilbredd",
+    "exerciseLanguage": "Övningens språk",
+    "appLanguage": "Programmets språk",
+    "system": "Som på den här datorn",
+    "allTypes": "Visa alla {count} typer",
+    "offline": "Allt här fungerar utan internet. Dina filer stannar på din dator.",
+    "video": {
+      "title": "Videons titel",
+      "choose": "Välj video",
+      "chooseHint": "MP4 eller WebM. Videon blir en del av övningen och går att spela även utan internet.",
+      "link": "Länk till YouTube eller Vimeo",
+      "linkHint": "Med en länk behöver eleverna internet.",
+      "useLink": "Använd länken",
+      "badLink": "Det här är ingen länk till en video.",
+      "replace": "Byt video",
+      "points": "I videon",
+      "insert": "Infoga något",
+      "end": "Skicka in svar",
+      "insertHint": "Spela videon i förhandsvisningen. Pausa där något ska hända och välj sedan:",
+      "at": "Tidpunkt i videon",
+      "badTime": "Skriv tidpunkten så här: 1:05",
+      "note": "Anteckning",
+      "noteText": "Anteckningens text",
+      "show": "Visa i videon",
+      "remove": "Ta bort från videon",
+      "back": "Tillbaka till videon",
+      "untitled": "Ingen text än",
+      "must": "Videon fortsätter först när allt är rätt"
+    },
+    "tour": {
+      "show": "Visa hur det fungerar",
+      "title": "Välkommen",
+      "text": "På en minut gör du din första övning. Du skriver till vänster, och till höger ser du direkt vad eleverna ser.",
+      "go": "Sätt igång",
+      "skip": "Hoppa över",
+      "next": "Nästa",
+      "stop": "Avsluta introduktionen",
+      "done": "Klar",
+      "exercise": "Min första övning",
+      "question": [
+        "Skriv en fråga",
+        "Till exempel: Vilken färg har en banan? Tryck sedan på Enter."
+      ],
+      "answers": [
+        "Skriv två svar",
+        "Ett rätt och ett fel. Med Enter kommer du till nästa."
+      ],
+      "tick": [
+        "Bocka i det rätta svaret",
+        "Bocken sätter du i marginalen till vänster."
+      ],
+      "preview": [
+        "Det här ser eleverna",
+        "Testa din övning direkt här."
+      ],
+      "save": [
+        "Spara, så är du klar",
+        "Du kan ladda upp filen till Moodle och många andra lärplattformar."
+      ]
+    },
+    "examples": {
+      "title": "Exempel att testa",
+      "InteractiveVideo": {
+        "title": "Vattnets kretslopp",
+        "points": [
+          {
+            "kind": "MultiChoice",
+            "at": 7,
+            "question": "Vad gör solen med havsvattnet?",
+            "answers": [
+              {
+                "text": "Det avdunstar och stiger uppåt.",
+                "correct": true
+              },
+              {
+                "text": "Det fryser till is.",
+                "correct": false
+              },
+              {
+                "text": "Det blir till sand.",
+                "correct": false
+              }
+            ]
+          },
+          {
+            "kind": "TrueFalse",
+            "at": 12,
+            "question": "Moln består av pyttesmå vattendroppar.",
+            "correct": true
+          },
+          {
+            "kind": "Blanks",
+            "at": 22,
+            "question": "Komplettera meningen.",
+            "sentences": [
+              "Regnvattnet rinner med floden tillbaka till *havet*."
+            ]
+          }
+        ]
+      },
+      "MultiChoice": {
+        "title": "Däggdjur",
+        "question": "Vilka djur är däggdjur?",
+        "answers": [
+          {
+            "text": "Val",
+            "correct": true
+          },
+          {
+            "text": "Haj",
+            "correct": false
+          },
+          {
+            "text": "Fladdermus",
+            "correct": true
+          },
+          {
+            "text": "Pingvin",
+            "correct": false
+          }
+        ]
+      },
+      "TrueFalse": {
+        "title": "Jorden",
+        "question": "Jorden snurrar ett varv runt sin egen axel på ungefär 24 timmar.",
+        "correct": true
+      },
+      "Blanks": {
+        "title": "Från blomma till honung",
+        "question": "Fyll i orden som saknas.",
+        "sentences": [
+          "Bin samlar *nektar* från blommor.",
+          "I bikupan gör de den till *honung*."
+        ]
+      },
+      "DragText": {
+        "title": "Städer i Europa",
+        "question": "Dra städerna till rätt plats.",
+        "sentences": [
+          "Eiffeltornet står i *Paris*.",
+          "Colosseum ligger i *Rom*.",
+          "Big Ben finns i *London*."
+        ]
+      },
+      "MarkTheWords": {
+        "title": "Hitta frukten",
+        "question": "Markera alla frukter.",
+        "sentences": [
+          "På torget säljs *äpplen*, potatis, *päron*, lök och *körsbär*."
+        ]
+      },
+      "CoursePresentation": {
+        "title": "Så växer en planta",
+        "slides": [
+          {
+            "heading": "Så växer en planta"
+          },
+          {
+            "heading": "Vad växter behöver",
+            "text": "Växter gör sin egen näring. Till det behöver de:\n- ljus\n- vatten\n- luft"
+          },
+          {
+            "heading": "Kommer du ihåg?",
+            "kind": "MultiChoice",
+            "question": "Vad behöver en planta för att växa?",
+            "answers": [
+              {
+                "text": "Ljus",
+                "correct": true
+              },
+              {
+                "text": "Vatten",
+                "correct": true
+              },
+              {
+                "text": "Mörker",
+                "correct": false
+              }
+            ]
+          },
+          {
+            "heading": "Från frö till blomma",
+            "text": "Först växer roten ut ur fröet.\nSedan sträcker sig stjälken upp mot ljuset.",
+            "kind": "Blanks",
+            "question": "Komplettera meningen.",
+            "sentences": [
+              "Det är *roten* som tar upp vatten ur jorden."
+            ]
+          }
+        ]
+      }
+    },
+    "savePage": "Spara som webbsida",
+    "savingPage": "Skapar webbsidan…",
+    "savedPage": "{file} har sparats. Dubbelklicka för att öppna filen, även utan internet.",
+    "pageYouTube": "YouTube-videon spelas bara när sidan ligger på en webbserver.",
+    "design": {
+      "title": "Tema",
+      "about": "Används för alla dina övningar, i förhandsvisningen och i sparade webbsidor.",
+      "color": "Huvudfärg",
+      "code": "Färgkod",
+      "badColor": "En färgkod ser ut så här: #1a6b8f",
+      "darker": "Vit text blir svår att läsa på din färg. Knapparna får därför den mörkare färgen {color}.",
+      "font": "Text",
+      "standard": "Som i H5P",
+      "ownFont": "Eget typsnitt…",
+      "logo": "Logotyp",
+      "pick": "Välj",
+      "removeLogo": "Ta bort logotyp",
+      "moodle": "När du laddar upp en .h5p-fil till Moodle bestämmer Moodle hur den ser ut.",
+      "yours": "Dina teman",
+      "without": "Inget tema",
+      "templates": "Nytt tema från en mall",
+      "second": "Andra färg",
+      "background": "Bakgrund",
+      "none": "Ingen",
+      "reset": "Ta bort färg",
+      "colors": "Färger",
+      "fromLogo": "Använd logotypens färger",
+      "greyLogo": "Det finns ingen stark färg i den här logotypen.",
+      "header": "Sidhuvud",
+      "headers": {
+        "none": "Bara logotyp",
+        "plain": "Med titel",
+        "color": "Färgat"
+      },
+      "place": "Justering",
+      "places": {
+        "none": "Vänster",
+        "center": "Mitten",
+        "right": "Höger"
+      },
+      "footer": "Sidfot",
+      "shapes": "Typsnitt och form",
+      "heading": "Rubriker",
+      "sameFont": "Samma som text",
+      "corner": "Hörn",
+      "corners": {
+        "square": "Raka",
+        "none": "Normala",
+        "round": "Runda"
+      },
+      "name": "Namn",
+      "remove": "Radera tema",
+      "removeText": "”{name}” raderas. Det går inte att ångra.",
+      "names": {
+        "forest": "Skog",
+        "sea": "Hav",
+        "sun": "Sol",
+        "berry": "Bär",
+        "slate": "Skiffer",
+        "board": "Svarta tavlan"
+      },
+      "top": "Logotyp och sidhuvud",
+      "share": "Exportera tema…",
+      "shareAbout": "En fil med färger, typsnitt och logotyp att dela med andra",
+      "read": "Importera tema…",
+      "readAbout": "Öppna ett tema som någon har skickat till dig",
+      "shared": "{file} har sparats. Andra kan lägga till temat här med ”Importera tema”."
+    },
+    "saveMore": "Fler sätt att spara",
+    "saveFile": "Spara som H5P-fil",
+    "saveFileAbout": "För Moodle och andra lärplattformar",
+    "savePageAbout": "En fil att dubbelklicka på, fungerar utan internet",
+    "saveScorm": "Spara som SCORM-paket",
+    "saveScormAbout": "För lärplattformar utan H5P. Rapporterar poäng och slutförande",
+    "savingScorm": "Skapar SCORM-paketet…",
+    "savedScorm": "{file} har sparats. Ladda upp filen till din lärplattform som den är, utan att packa upp den.",
+    "slides": {
+      "all": "Sidor",
+      "add": "Lägg till sida",
+      "remove": "Ta bort sida",
+      "up": "Flytta upp",
+      "down": "Flytta ned",
+      "count": "Sida {number} av {total}",
+      "empty": "Tom sida",
+      "back": "Alla sidor",
+      "backToSlide": "Tillbaka till sidan",
+      "previous": "Föregående sida",
+      "next": "Nästa sida",
+      "heading": "Sidans rubrik",
+      "text": "Text",
+      "picture": "Bild",
+      "alt": "Vad visar bilden?",
+      "replace": "Byt bild",
+      "listHint": "I början av en rad: ”- ” eller ”1. ” för en lista, ”# ” för en rubrik. Text mellan **stjärnor** blir fet.",
+      "insert": "Lägg till på sidan",
+      "take": "Ta bort från sidan",
+      "place": "Flytta och ändra storlek i H5P-redigeraren"
+    },
+    "protocolOn": "Loggen är på. Den sparar dina steg och ditt innehåll och stannar på den här datorn.",
+    "protocolOff": "Loggen är av.",
+    "forms": {
+      "title": "Titel",
+      "front": "Framsida",
+      "back": "Baksida",
+      "addCard": "Lägg till kort",
+      "remove": "Ta bort",
+      "addPicture": "Lägg till bild",
+      "removePicture": "Ta bort bild",
+      "randomCards": "Blanda korten",
+      "questions": "Frågor",
+      "addQuestion": "Lägg till fråga",
+      "right": "Rätt svar",
+      "wrong": "Fel svar",
+      "addWrong": "Lägg till fel svar",
+      "mixed": "Det rätta svaret står alltid först här. Eleverna ser svaren i slumpvis ordning.",
+      "soundEffectsEnabled": "Spela upp ljud",
+      "step": "Val {number}",
+      "rightStatement": "Rätt påstående",
+      "wrongStatement": "Fel påstående",
+      "addStatement": "Lägg till fel påstående",
+      "addStep": "Lägg till ett val till",
+      "keywords": "Förväntade nyckelord",
+      "keyword": "Nyckelord",
+      "also": "Godkänns också",
+      "keywordHint": "Varje nyckelord som finns i svaret ger poäng. Skilj likvärdiga ord åt med kommatecken.",
+      "addKeyword": "Lägg till nyckelord",
+      "sample": "Exempellösning",
+      "inOrder": "Stycken i rätt ordning",
+      "paragraph": "Stycke",
+      "addParagraph": "Lägg till stycke",
+      "orderHint": "Eleverna ser styckena i slumpvis ordning och sorterar dem.",
+      "word": "Ord",
+      "clue": "Ledtråd",
+      "addWord": "Lägg till ord",
+      "enableInstantFeedback": "Kontrollera bokstäver direkt",
+      "words": "Ord, ett per rad",
+      "slanted": "Göm ord även baklänges och på diagonalen",
+      "showVocabulary": "Visa orden som ska hittas",
+      "findTask": "Hitta alla ord.",
+      "panels": "Avsnitt att fälla ut",
+      "heading": "Rubrik",
+      "addPanel": "Lägg till avsnitt",
+      "intro": "Inledning",
+      "events": "Händelser",
+      "event": "Händelse",
+      "date": "Datum",
+      "addEvent": "Lägg till händelse",
+      "dateHint": "Det räcker med ett årtal som datum. Du kan också ange en dag, till exempel {example}.",
+      "badDate": "Ange bara ett årtal eller ett datum som {example}.",
+      "passPercentage": "Gräns för godkänt (procent)",
+      "randomQuestions": "Blanda frågorna",
+      "backwards": "Tillåt att gå tillbaka till tidigare frågor",
+      "backToQuiz": "Tillbaka till quizet",
+      "onPage": "På den här sidan",
+      "addToPage": "Lägg till på sidan",
+      "backToPage": "Tillbaka till sidan",
+      "chapters": "Kapitel",
+      "chapter": "Kapitel {number}",
+      "chapterTitle": "Kapitlets titel",
+      "addChapter": "Lägg till kapitel",
+      "allChapters": "Alla kapitel",
+      "backToChapter": "Tillbaka till kapitlet",
+      "emptyChapter": "Fortfarande tomt",
+      "defaultTableOfContents": "Visa innehållsförteckningen öppen",
+      "displaySummary": "Visa en sammanfattning av resultaten på slutet",
+      "addPictures": "Lägg till bilder",
+      "choosePictures": "Välj bilder",
+      "chooseHint": "Välj flera bilder på en gång eller dra dem till det här fönstret.",
+      "atLeast": "Den här typen av övning behöver minst {count} bilder.",
+      "found": "Text när paret har hittats",
+      "addSecond": "Lägg till en annan bild som motsvarighet",
+      "pairHint": "Utan en annan motsvarighet består paret av samma bild två gånger.",
+      "sequenceHint": "Lägg bilderna i rätt ordning här. Eleverna ser dem blandade.",
+      "before": "Före",
+      "after": "Efter",
+      "label": "Etikett",
+      "about": "Text om bilden",
+      "slider": "Dra reglaget",
+      "sideways": "Åt vänster och höger",
+      "upDown": "Uppåt och nedåt",
+      "showLabels": "Visa etiketter vid reglaget",
+      "otherMedia": "Redigera det här innehållet i H5P-redigeraren.",
+      "solution": "Lösning",
+      "solutionButton": "Text för att visa lösningen",
+      "spot": "Ställe {number}",
+      "moveSpot": "Dra för att flytta",
+      "addSpot": "Lägg till ett ställe i mitten",
+      "spots": "Ställen i bilden",
+      "hotspotHint": "Klicka på ett ställe i bilden och skriv texten till det. Dra en punkt för att flytta den.",
+      "numbered": "Numrera punkterna",
+      "spotColor": "Punkternas färg",
+      "findHint": "Klicka på stället som ska hittas. Dra det för att flytta det, eller dra i hörnet för att ändra storleken. Du kan också lägga till ställen som är fel.",
+      "feedback": "Feedback efter klicket",
+      "rightSpot": "Det här är rätt",
+      "missed": "Klick någon annanstans",
+      "missedText": "Feedback",
+      "freeLayout": "Den här övningen har en fri layout. Redigera den i H5P-redigeraren.",
+      "dragHint": "Klicka på ett ställe i bilden och skriv ordet som hör hemma där. Eleverna drar orden på plats.",
+      "dragWords": "Ord i bilden",
+      "dragWord": "Ord",
+      "moreWords": "Ord som inte hör hemma i bilden",
+      "addMoreWord": "Lägg till fel ord",
+      "values": "Värden",
+      "value": "Värde",
+      "addValue": "Lägg till värde",
+      "badValue": "Ange ett tal som inte är negativt.",
+      "color": "Färg",
+      "chartKind": "Visning",
+      "pie": "Cirkeldiagram",
+      "bars": "Stapeldiagram",
+      "sum": "Räknesätt",
+      "level": "Svårighetsgrad",
+      "fractions": "Använd även bråk",
+      "sumCount": "Antal uppgifter",
+      "addSound": "Välj inspelning",
+      "replaceSound": "Byt inspelning",
+      "sound": "Inspelning",
+      "soundHint": "MP3, M4A, OGG eller WAV. Du kan också dra filen till det här fönstret.",
+      "player": "Kontroller",
+      "playerButton": "En enkel knapp",
+      "playerFull": "Ett fält med tid och volym",
+      "dictated": "Meningar att lyssna på",
+      "addSounds": "Lägg till flera inspelningar på en gång",
+      "dictationHint": "Varje mening behöver en inspelning. Skriv meningen precis så som eleverna ska skriva den.",
+      "ignorePunctuation": "Räkna inte skiljetecken",
+      "pairTask": "Dra bilderna som hör ihop till varandra.",
+      "sequenceTask": "Lägg bilderna i rätt ordning.",
+      "moreKinds": "Visa fler",
+      "sums": {
+        "addition": "Addition",
+        "subtraction": "Subtraktion",
+        "multiplication": "Multiplikation",
+        "division": "Division",
+        "equations": "Ekvationer"
+      },
+      "levels": {
+        "basic": "Lätt",
+        "intermediate": "Medel",
+        "advanced": "Svår"
+      },
+      "choosePicture": "Välj bild",
+      "dictationTask": "Lyssna noga och skriv ned det du hör.",
+      "previewWaits": "Förhandsvisningen visas när alla bilder som behövs finns på plats."
+    },
+    "pictures": {
+      "title": "Infoga bild",
+      "words": "Vad letar du efter?",
+      "search": "Sök",
+      "own": "Välj egen bild",
+      "searching": "Söker efter bilder…",
+      "loading": "Hämtar bilden…",
+      "none": "Inga bilder passar. Prova ett annat eller enklare ord.",
+      "offline": "Det går inte att nå Wikimedia Commons. Kontrollera din internetanslutning.",
+      "sent": "Fria bilder från Wikimedia Commons. Dina sökord skickas dit. Upphovsperson och licens sparas med övningen.",
+      "ownMany": "Välj egna bilder",
+      "use": "Infoga",
+      "useMany": "Infoga ({count})",
+      "titleMany": "Infoga bilder"
+    },
+    "material": {
+      "title": "Mitt material",
+      "text": "Samla mappar och filer som du ofta behöver här. Du kan använda dem i alla övningar. Filerna ligger kvar där de är och ändras inte.",
+      "addFolder": "Lägg till mapp",
+      "addFiles": "Lägg till filer",
+      "newOne": "Ny samling",
+      "name": "Samlingens namn",
+      "remove": "Ta bort samling",
+      "leave": "Ta bort från samlingen",
+      "missing": "hittades inte",
+      "empty": "Inga lämpliga filer än",
+      "documents": "Dokument",
+      "pictures": "Bilder",
+      "videos": "Videor",
+      "use": "AI får använda det här materialet",
+      "useHint": "När AI:n skapar eller ändrar en övning skickas passande textavsnitt och bildernas filnamn till din AI-leverantör. Du kan stänga av det för varje samling.",
+      "reading": "Läser ditt material…",
+      "silent": "De här dokumenten har ingen läsbar text, till exempel för att de är inskannade: {files}",
+      "sources": "Källor: {files}",
+      "page": "s. {pages}",
+      "slide": "bild {pages}",
+      "done": "Klar",
+      "search": "Sök filnamn",
+      "mine": "Bilder från ditt material",
+      "none": "Inget i ditt material matchar.",
+      "more": "Det finns fler träffar. Begränsa sökningen med ett ord ur filnamnet.",
+      "choose": "Från mitt material"
+    },
+    "home": "Startsida",
+    "goOn": "Fortsätt med ”{file}”",
+    "exampleList": "Exempel",
+    "drop": {
+      "unknown": "Den här filen passar inte här. Du kan använda .h5p-filer, bilder (PNG, JPG, GIF), videor (MP4, WebM) och inspelningar (MP3, M4A, OGG, WAV).",
+      "openFirst": "Öppna en övning eller skapa en ny först. Sedan kan du dra in bilder, videor och inspelningar.",
+      "noPlace": "Det finns ingen plats för filen i den här vyn.",
+      "adding": "Lägger till filer…"
+    },
+    "recent": "Senast öppnade",
+    "forget": "Rensa listan",
+    "draft": "inte sparad",
+    "removeDraft": "Radera utkast",
+    "removeDraftText": "”{file}” har aldrig sparats och kan inte återställas."
+  },
+  "groups": {
+    "simple": "Mest använda",
+    "questions": "Frågor",
+    "pictures": "Bilder",
+    "cards": "Kort och spel",
+    "longer": "Längre innehåll",
+    "show": "Visa något"
+  },
+  "types": {
+    "MultiChoice": [
+      "Flervalsfråga",
+      "En fråga, ett eller flera rätt svar"
+    ],
+    "TrueFalse": [
+      "Sant eller falskt",
+      "Avgör om ett påstående stämmer"
+    ],
+    "Blanks": [
+      "Lucktext",
+      "Skriv in orden som saknas"
+    ],
+    "DragText": [
+      "Dra orden",
+      "Dra ord till luckorna i en text"
+    ],
+    "MarkTheWords": [
+      "Markera orden",
+      "Hitta rätt ord i en text"
+    ],
+    "QuestionSet": [
+      "Quiz",
+      "Flera olika slags frågor i rad"
+    ],
+    "SingleChoiceSet": [
+      "Snabbfrågor",
+      "Korta frågor med ett rätt svar var"
+    ],
+    "Summary": [
+      "Sammanfattning",
+      "Välj rätt påståenden och bygg en sammanfattning"
+    ],
+    "Essay": [
+      "Fritext",
+      "Skriv ett svar och få feedback på nyckelord"
+    ],
+    "SortParagraphs": [
+      "Sortera stycken",
+      "Lägg stycken i rätt ordning"
+    ],
+    "Dictation": [
+      "Diktamen",
+      "Lyssna och skriv ned meningar"
+    ],
+    "ArithmeticQuiz": [
+      "Räknequiz",
+      "Räkna på tid"
+    ],
+    "GuessTheAnswer": [
+      "Gissa svaret",
+      "Titta på en bild, gissa och avslöja"
+    ],
+    "DragQuestion": [
+      "Dra och släpp",
+      "Dra texter och bilder till rätt plats"
+    ],
+    "ImageHotspots": [
+      "Bild med infopunkter",
+      "Punkter på en bild som öppnar texter eller videor"
+    ],
+    "ImageHotspotQuestion": [
+      "Hitta stället",
+      "Klicka på rätt ställe i en bild"
+    ],
+    "ImagePair": [
+      "Para ihop bilder",
+      "Dra bilder som hör ihop till varandra"
+    ],
+    "ImageSequencing": [
+      "Sortera bilder",
+      "Lägg bilder i rätt ordning"
+    ],
+    "ImageSlider": [
+      "Bildgalleri",
+      "Bläddra bland flera bilder"
+    ],
+    "ImageJuxtaposition": [
+      "Före och efter",
+      "Jämför två bilder med ett reglage"
+    ],
+    "Agamotto": [
+      "Bildväxling",
+      "Tona mellan flera bilder med ett reglage"
+    ],
+    "Collage": [
+      "Collage",
+      "Ordna flera bilder"
+    ],
+    "Dialogcards": [
+      "Dialogkort",
+      "Kort att vända, till exempel för glosor"
+    ],
+    "Flashcards": [
+      "Flashcards",
+      "Bild och fråga, skriv svaret"
+    ],
+    "MemoryGame": [
+      "Hitta paren",
+      "Vänd kort och hitta bildpar"
+    ],
+    "Crossword": [
+      "Korsord",
+      "Skapas av dina ord och ledtrådar"
+    ],
+    "FindTheWords": [
+      "Ordletare",
+      "Hitta gömda ord i ett rutnät av bokstäver"
+    ],
+    "GameMap": [
+      "Spelkarta",
+      "Övningar som stationer på en karta"
+    ],
+    "InteractiveVideo": [
+      "Interaktiv video",
+      "Frågor och anteckningar på olika ställen i en video"
+    ],
+    "CoursePresentation": [
+      "Presentation",
+      "Sidor med övningar"
+    ],
+    "InteractiveBook": [
+      "Interaktiv bok",
+      "Flera kapitel med texter, videor och övningar"
+    ],
+    "Column": [
+      "Sida",
+      "Texter, medier och övningar under varandra"
+    ],
+    "BranchingScenario": [
+      "Förgrenat scenario",
+      "Besluten leder till olika vägar"
+    ],
+    "DocumentationTool": [
+      "Dokumentationsverktyg",
+      "Formulär med stöd för mål och reflektion"
+    ],
+    "Accordion": [
+      "Dragspel",
+      "Texter att fälla ut"
+    ],
+    "Timeline": [
+      "Tidslinje",
+      "Händelser i tidsordning"
+    ],
+    "Chart": [
+      "Diagram",
+      "Staplar eller cirkel av dina siffror"
+    ],
+    "Audio": [
+      "Ljud",
+      "Spela upp en inspelning"
+    ]
+  },
+  "menu": {
+    "file": "Arkiv",
+    "language": "Språk",
+    "new": "Ny",
+    "open": "Öppna…",
+    "save": "Spara",
+    "updates": "Sök efter uppdateringar…",
+    "help": "Hjälp",
+    "tour": "Introduktion",
+    "page": "Spara som webbsida…",
+    "scorm": "Spara som SCORM-paket…",
+    "protocol": "Spela in logg",
+    "protocols": "Visa loggar",
+    "material": "Mitt material…",
+    "home": "Startsida"
+  },
+  "dialogs": {
+    "unsaved": "Osparade ändringar",
+    "unsavedText": "Det kan finnas osparade ändringar. Vill du fortsätta utan att spara?",
+    "continue": "Fortsätt",
+    "cancel": "Avbryt",
+    "cannotOpen": "Det går inte att öppna filen",
+    "update": "Uppdatering",
+    "updateReady": "Version {version} är klar. Starta om nu?",
+    "restart": "Starta om",
+    "later": "Senare",
+    "updateLatest": "Du har den senaste versionen, {version}.",
+    "updateOffline": "Det gick inte att söka efter uppdateringar. Försök igen senare.",
+    "updateFailed": "Uppdateringen kunde inte installeras. Du kan fortsätta arbeta med den här versionen.",
+    "pageTooLarge": "Övningen är för stor för en enda fil. Använd mindre videor eller bilder.",
+    "logo": "Logotyp",
+    "font": "Typsnitt",
+    "design": "Tema",
+    "badDesign": "Filen innehåller inget tema eller är skadad.",
+    "newerDesign": "Temat kommer från en nyare version. Uppdatera programmet först.",
+    "heading": "Typsnitt",
+    "picture": "Bilder",
+    "material": "Dokument, bilder och videor",
+    "audio": "Inspelningar"
+  },
+  "ai": {
+    "newTask": "Vad ska det handla om? Skriv ett ämne eller klistra in en text",
+    "beginTask": "Vad behöver du? Till exempel: fem frågor om brandsäkerhet",
+    "optionalNew": "AI:n föreslår en plan och skriver sedan övningen.",
+    "sentText": "Din text skickas till {provider}, sökord för bilder till Wikimedia Commons.",
+    "changeTask": "Vad ska ändras?",
+    "make": "Skapa",
+    "go": "Ändra",
+    "choosing": "Planerar övningen…",
+    "making": "Skapar övningen…",
+    "changing": "Bearbetar övningen…",
+    "working": "Det tar oftast mindre än en minut.",
+    "sent": "Din text och den här övningen skickas till {provider}, sökord för bilder till Wikimedia Commons. Kontrollera resultatet.",
+    "optional": "Låt en AI skriva eller bearbeta övningen.",
+    "account": "AI-konto",
+    "before": "Före",
+    "after": "Efter",
+    "connect": "Anslut AI",
+    "connectText": "AI kan skriva övningar utifrån ett ämne eller en text och ändra dem när du ber om det. Du använder ditt eget konto och betalar leverantören, inte oss. Allt annat fungerar utan AI.",
+    "connected": "Ansluten till {provider}",
+    "disconnect": "Koppla från",
+    "chatgpt": "Fortsätt med ChatGPT",
+    "chatgptText": "Använder ditt ChatGPT-abonnemang eller ditt saldo. Du loggar in i webbläsaren.",
+    "waiting": "Fortsätt i webbläsaren.",
+    "usingPlan": "Använder ditt ChatGPT-abonnemang",
+    "manageUsage": "Hantera användning",
+    "gotIt": "Jag förstår",
+    "planTitle": "Du använder ditt ChatGPT-abonnemang",
+    "planText": "Det AI:n skriver i OpenCourseAuthor räknas in i användningen av ditt ChatGPT-abonnemang. Du hanterar det i inställningarna för ChatGPT.",
+    "claudeCodeText": "Använder ditt Claude-abonnemang. Claude Code måste vara installerat på den här datorn och du måste vara inloggad där. OpenCourseAuthor ser inte dina inloggningsuppgifter.",
+    "claudeCodeGet": "Konfigurera Claude Code",
+    "claudeCodeMissing": "Claude Code är inte installerat på den här datorn eller så är du inte inloggad. Öppna Claude Code, logga in och försök igen.",
+    "claudeText": "Kräver en API-nyckel från Claude Console. Det går inte att logga in med ett Claude-abonnemang i andra program, men i Max, Ultra och Team ingår ett månatligt saldo för API:et.",
+    "openaiText": "Kräver en API-nyckel från OpenAI:s plattform. Du betalar för det du använder.",
+    "key": "API-nyckel",
+    "useKey": "Anslut",
+    "createKey": "Skapa en nyckel",
+    "kept": "Nyckeln stannar i den här datorns lösenordslager.",
+    "failed": "Det kom inget användbart resultat. Din övning har inte ändrats. Försök igen eller ta mindre steg.",
+    "refused": "Leverantören avvisade begäran.",
+    "badKey": "Leverantören godkänner inte nyckeln eller inloggningen.",
+    "limit": "Kvoten på ditt konto är slut för tillfället.",
+    "offline": "Det går inte att nå leverantören.",
+    "notConnected": "Ingen AI är ansluten.",
+    "sentTextMaterial": "Din text och passande material skickas till {provider}, sökord för bilder till Wikimedia Commons.",
+    "sentMaterial": "Din text, den här övningen och passande material skickas till {provider}, sökord för bilder till Wikimedia Commons. Kontrollera resultatet.",
+    "outline": "Plan för din övning",
+    "outlineText": "Ändra eller ta bort det som inte passar. Sedan skriver AI:n övningen.",
+    "exerciseTitle": "Titel",
+    "point": "Punkt i planen",
+    "addPoint": "Lägg till punkt",
+    "removePoint": "Ta bort punkt",
+    "costs": "Beräknad kostnad: cirka {cost}, debiteras av din leverantör.",
+    "costPlan": "Det här räknas in i ditt abonnemang.",
+    "checking": "Letar efter fel i övningen…",
+    "check": "Leta efter fel",
+    "notChecked": "Felkontrollen fungerade inte.",
+    "folder": "Övningar från en mapp",
+    "folderShort": "AI:n gör en färdig övning av varje dokument i en mapp.",
+    "folderOpen": "Konfigurera mapp",
+    "folderText": "Lägg dokument i mappen. Så länge OpenCourseAuthor är öppet gör AI:n en övning av vart och ett. De färdiga övningarna hittar du där i undermappen ”{folder}”.",
+    "folderPick": "Välj mapp",
+    "folderOther": "Välj en annan mapp",
+    "folderMissing": "Mappen hittades inte.",
+    "folderKind": "Typ av övning",
+    "folderAny": "Låt AI:n bestämma",
+    "folderFormat": "Spara som",
+    "folderPage": "Webbsida",
+    "folderLimit": "Högsta antal dokument per månad",
+    "folderTask": "Önskemål för alla övningar",
+    "folderTaskHint": "t.ex. tio frågor på enkel svenska",
+    "folderCount": "Klara den här månaden: {count} av {limit}",
+    "folderWaiting": "Återstår: {count}",
+    "folderCost": "Beräknad kostnad: upp till cirka {cost} per dokument",
+    "folderFull": "Gränsen för den här månaden är nådd.",
+    "folderNow": "Arbetar med ”{file}”…",
+    "folderFailed": "Det gick inte",
+    "folderAgain": "Gör om",
+    "noText": "Ingen läsbar text",
+    "folderStart": "Slå på",
+    "folderStop": "Stäng av",
+    "folderSent": "Dokumenten skickas till {provider}, sökord för bilder till Wikimedia Commons. Kontrollera övningarna innan du delar dem.",
+    "claudeApp": "Använd i Claude-appen",
+    "claudeAppText": "Med det här tillägget skapar och ändrar Claude övningar direkt i en chatt. Du hittar dem bland dina dokument, i mappen ”OpenCourseAuthor”.",
+    "claudeAppSave": "Spara tillägget",
+    "claudeAppSaved": "Sparat. Dubbelklicka på filen för att installera tillägget i Claude-appen."
+  },
+  "h5p": {
+    "Title": "Titel",
+    "License": "Licens",
+    "License Version": "Licensversion",
+    "License Extras": "Tillägg till licensen",
+    "Years (from)": "År (från)",
+    "Years (to)": "År (till)",
+    "Year(s)": "År",
+    "Source": "Källa",
+    "Author": "Upphovsperson",
+    "Author's name": "Upphovspersonens namn",
+    "Author's role": "Upphovspersonens roll",
+    "Author comments": "Upphovspersonens kommentarer",
+    "Changelog": "Ändringslogg",
+    "Changed by": "Ändrad av",
+    "Date": "Datum",
+    "Description of change": "Beskrivning av ändringen",
+    "Copyright information": "Information om upphovsrätt",
+    "Undisclosed": "Ej angivet",
+    "Public Domain": "Public domain",
+    "Assistive Technologies label": "Etikett för skärmläsare",
+    "Fullscreen": "Helskärm",
+    "Disable fullscreen": "Avsluta helskärm",
+    "Close": "Stäng",
+    "Cancel": "Avbryt",
+    "Confirm": "Bekräfta",
+    "Confirm action": "Bekräfta åtgärden",
+    "Show more": "Visa mer",
+    "Show less": "Visa mindre",
+    "Please confirm that you wish to proceed. This action is not reversible.": "Vill du verkligen fortsätta? Det går inte att ångra."
+  }
+}

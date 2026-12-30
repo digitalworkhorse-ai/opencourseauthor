@@ -5,13 +5,21 @@
   const { play, version, size, site } = JSON.parse(document.getElementById('web').textContent);
   const worker = new Worker('worker.js?' + version);
   const words = {
-    de: ['Der Editor wird geladen', 'Nur beim ersten Mal dauert das etwas.', 'Der Editor läuft in diesem Browser nicht.', 'Programm für Mac, Windows und Ubuntu', 'Impressum', 'Datenschutz', 'Die Übung ist nur in diesem Tab. Speichere sie, bevor du ihn schließt.'],
+    de: ['Der Editor wird geladen', 'Beim ersten Mal kann das etwas dauern.', 'Der Editor funktioniert in diesem Browser leider nicht.', 'Programm für Mac, Windows und Ubuntu', 'Impressum', 'Datenschutz', 'Deine Übung existiert nur in diesem Tab. Speichere sie, bevor du ihn schließt.'],
     en: ['Loading the editor', 'This only takes a moment the first time.', 'The editor does not run in this browser.', 'Program for Mac, Windows and Ubuntu', 'Legal notice', 'Privacy', 'The exercise is only in this tab. Save it before you close it.'],
     fr: ['Chargement de l’éditeur', 'Ce n’est un peu long que la première fois.', 'L’éditeur ne fonctionne pas dans ce navigateur.', 'Programme pour Mac, Windows et Ubuntu', 'Mentions légales', 'Confidentialité', 'L’exercice n’existe que dans cet onglet. Enregistre-le avant de le fermer.'],
     es: ['Cargando el editor', 'Solo tarda un poco la primera vez.', 'El editor no funciona en este navegador.', 'Programa para Mac, Windows y Ubuntu', 'Aviso legal', 'Privacidad', 'El ejercicio solo está en esta pestaña. Guárdalo antes de cerrarla.'],
     it: ['Caricamento dell’editor', 'Ci vuole un po’ solo la prima volta.', 'L’editor non funziona in questo browser.', 'Programma per Mac, Windows e Ubuntu', 'Note legali', 'Privacy', 'L’esercizio esiste solo in questa scheda. Salvalo prima di chiuderla.'],
+    nl: ['De editor wordt geladen', 'De eerste keer kan dit even duren.', 'De editor werkt helaas niet in deze browser.', 'Programma voor Mac, Windows en Ubuntu', 'Colofon', 'Privacy', 'Je oefening bestaat alleen in dit tabblad. Sla de oefening op voordat je het sluit.'],
+    pl: ['Wczytywanie edytora', 'Za pierwszym razem może to chwilę potrwać.', 'Edytor niestety nie działa w tej przeglądarce.', 'Program dla systemów Mac, Windows i Ubuntu', 'Informacje prawne', 'Prywatność', 'Ćwiczenie istnieje tylko w tej karcie. Zapisz je, zanim ją zamkniesz.'],
+    pt: ['Carregando o editor', 'Na primeira vez, isso pode demorar um pouco.', 'Infelizmente, o editor não funciona neste navegador.', 'Programa para Mac, Windows e Ubuntu', 'Aviso legal', 'Privacidade', 'Seu exercício existe apenas nesta aba. Salve-o antes de fechá-la.'],
+    tr: ['Düzenleyici yükleniyor', 'İlk seferde biraz sürebilir.', 'Düzenleyici bu tarayıcıda çalışmıyor.', 'Mac, Windows ve Ubuntu için program', 'Yasal bilgiler', 'Gizlilik', 'Alıştırmanız yalnızca bu sekmede duruyor. Sekmeyi kapatmadan önce kaydedin.'],
+    uk: ['Завантаження редактора', 'Першого разу це може тривати трохи довше.', 'На жаль, редактор не працює в цьому браузері.', 'Програма для Mac, Windows та Ubuntu', 'Правова інформація', 'Конфіденційність', 'Ваша вправа існує лише в цій вкладці. Збережіть її, перш ніж закрити вкладку.'],
+    cs: ['Načítání editoru', 'Napoprvé to může chvíli trvat.', 'Editor v tomto prohlížeči bohužel nefunguje.', 'Program pro Mac, Windows a Ubuntu', 'Právní informace', 'Ochrana údajů', 'Cvičení existuje jen na této kartě. Než ji zavřete, uložte ho.'],
+    sv: ['Redigeraren läses in', 'Första gången kan det ta en stund.', 'Redigeraren fungerar tyvärr inte i den här webbläsaren.', 'Program för Mac, Windows och Ubuntu', 'Juridisk information', 'Integritet', 'Din övning finns bara på den här fliken. Spara den innan du stänger fliken.'],
+    da: ['Editoren indlæses', 'Første gang kan det tage et øjeblik.', 'Editoren virker desværre ikke i denne browser.', 'Program til Mac, Windows og Ubuntu', 'Juridiske oplysninger', 'Privatliv', 'Din øvelse findes kun på denne fane. Gem den, før du lukker fanen.'],
   };
-  const word = (language) => words[language] || words.en;
+  const word = (language) => words[language.slice(0, 2)] || words.en;
   const own = navigator.languages.map((code) => code.slice(0, 2)).find((code) => words[code]) || 'en';
 
   // The page while the program loads.
@@ -37,11 +45,27 @@
     if (typeof address !== 'string' || !address.startsWith('/api/')) return network(address, options);
     await started;
     const { port1, port2 } = new MessageChannel();
-    const body = options.body === undefined ? undefined : new TextEncoder().encode(options.body).buffer;
+    const body = typeof options.body === 'string' ? new TextEncoder().encode(options.body).buffer : options.body;
     const answer = new Promise((resolve) => { port1.onmessage = ({ data }) => { port1.close(); resolve(data); }; });
     send({ frame: false, method: options.method || 'GET', url: address, headers: Object.entries(options.headers || {}), body }, port2);
     const { status, headers, body: data } = await answer;
     return new Response(data, { status, headers });
+  };
+
+  // Files of the exercise have an address in the preview only, which this page
+  // cannot use. So it gets their content.
+  const shown = new Map();
+  window.webMedia = async (node, address) => {
+    await started;
+    const { port1, port2 } = new MessageChannel();
+    const answer = new Promise((resolve) => { port1.onmessage = ({ data }) => { port1.close(); resolve(data); }; });
+    send({ frame: true, method: 'GET', url: new URL(address, play).pathname, headers: [] }, port2);
+    const { status, headers, body } = await answer;
+    if (status !== 200) return;
+    URL.revokeObjectURL(shown.get(address));
+    node.src = URL.createObjectURL(new Blob([body], { type: new Headers(headers).get('Content-Type') }));
+    if (node.tagName === 'IMG') node.addEventListener('load', () => URL.revokeObjectURL(node.src), { once: true });
+    else shown.set(address, node.src);
   };
 
   // The preview has an address of its own, because exercises run scripts. Its
@@ -66,12 +90,14 @@
   });
 
   const answers = {
-    pick: (endings) => new Promise((resolve) => {
-      const input = Object.assign(document.createElement('input'), { type: 'file', accept: endings });
+    pickMany: (endings) => answers.pick(endings, true),
+    pick: (endings, multiple = false) => new Promise((resolve) => {
+      const input = Object.assign(document.createElement('input'), { type: 'file', accept: endings, multiple });
       input.addEventListener('cancel', () => resolve({}));
       input.addEventListener('change', async () => {
-        const file = input.files[0];
-        try { resolve(file ? { file: { name: file.name, data: await file.arrayBuffer() } } : {}); } catch { resolve({}); }
+        try {
+          resolve({ files: await Promise.all([...input.files].map(async (file) => ({ name: file.name, data: await file.arrayBuffer() }))) });
+        } catch { resolve({}); }
       });
       input.click();
     }),
@@ -96,7 +122,7 @@
       loading.hidden = true;
     } else if (data.type === 'ask') {
       const answer = await answers[data.kind](data.detail);
-      worker.postMessage({ type: 'answer', id: data.id, ...answer }, answer.file ? [answer.file.data] : []);
+      worker.postMessage({ type: 'answer', id: data.id, ...answer }, (answer.files || []).map((file) => file.data));
     } else if (data.type === 'download') {
       const link = Object.assign(document.createElement('a'), { download: data.name, href: URL.createObjectURL(new Blob([data.data])) });
       link.click();

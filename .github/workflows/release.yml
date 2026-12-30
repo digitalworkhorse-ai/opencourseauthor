@@ -38,8 +38,8 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "key=$key" >> "$GITHUB_OUTPUT"
       - run: sh scripts/fetch-h5p.sh
-      - run: go vet ./ai ./app ./h5p ./lang
-      - run: go test ./ai ./app ./h5p ./lang
+      - run: go vet ./ai ./app ./h5p ./lang ./material
+      - run: go test ./ai ./app ./h5p ./lang ./material
 
   mac:
     needs: test

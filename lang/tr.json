@@ -1,0 +1,865 @@
+{
+  "name": "Türkçe",
+  "page": {
+    "create": "Yeni",
+    "open": "Aç",
+    "save": "Kaydet",
+    "simple": "Basit",
+    "full": "H5P düzenleyici",
+    "unsaved": "Kaydedilmedi",
+    "saved": "Kaydedildi",
+    "start": "Moodle ve diğer öğrenme platformlarından alınan .h5p dosyalarını da açıp düzenleyebilirsiniz. Dosyaları bu pencereye sürüklemeniz yeterli.",
+    "startNew": "Yeni alıştırma",
+    "startOpen": "Dosya aç",
+    "newTitle": "Yeni alıştırmanın başlığı",
+    "cancel": "Vazgeç",
+    "description": "Görev",
+    "sentences": "Boşluklu cümleler",
+    "sentence": "Cümle",
+    "addSentence": "Cümle ekle",
+    "removeSentence": "Cümleyi kaldır",
+    "wordText": "Metin",
+    "makeGap": "Boşluk yap",
+    "makeDrag": "Sürüklenebilir yap",
+    "makeMark": "Doğru olarak işaretle",
+    "gapHint": "Bir kelime seçin, ardından “Boşluk yap” düğmesine tıklayın. Boşluklar iki yıldız arasında gösterilir.",
+    "dragHint": "Bir kelime seçin, ardından “Sürüklenebilir yap” düğmesine tıklayın. Sürüklenecek kelimeler iki yıldız arasında gösterilir.",
+    "markHint": "Öğrencilerin bulması gereken bir kelime seçin, ardından “Doğru olarak işaretle” düğmesine tıklayın. Doğru kelimeler iki yıldız arasında gösterilir.",
+    "noWords": "Henüz yıldızlar arasında bir kelime yok.",
+    "caseSensitive": "Büyük/küçük harfe dikkat edilsin",
+    "question": "Soru",
+    "answers": "Cevaplar",
+    "answer": "Cevap",
+    "correct": "Doğru",
+    "add": "Cevap ekle",
+    "remove": "Cevabı kaldır",
+    "noCorrect": "Soldaki kutulardan en az bir doğru cevabı işaretleyin.",
+    "behaviour": "Ayarlar",
+    "enableRetry": "Yeniden denemeye izin ver",
+    "enableSolutionsButton": "İsteyene çözümü göster",
+    "randomAnswers": "Cevapları karıştır",
+    "all": "Tüm ayarlar H5P düzenleyicide",
+    "formatted": "Bu metinde biçimlendirme var. Metni H5P düzenleyicide değiştirebilirsiniz.",
+    "noSimpleTitle": "Bu alıştırma H5P düzenleyicide açılır",
+    "noSimple": "Bu tür için henüz basit bir düzenleyici yok.",
+    "useFull": "H5P düzenleyiciyi aç",
+    "stay": "Önce başlığı girin. Değişiklik henüz uygulanmadı.",
+    "noAnswer": "H5P düzenleyici yanıt vermiyor. Lütfen yeniden deneyin.",
+    "preview": "Önizleme",
+    "again": "Baştan başlat",
+    "wide": "Bilgisayar görünümü",
+    "phone": "Telefon görünümü",
+    "exerciseLanguage": "Alıştırmanın dili",
+    "appLanguage": "Programın dili",
+    "system": "Sistem dili",
+    "allTypes": "Tüm alıştırma türlerini göster ({count})",
+    "offline": "Buradaki her şey internet olmadan da çalışır. Dosyalarınız bilgisayarınızda kalır.",
+    "video": {
+      "title": "Videonun başlığı",
+      "choose": "Video seç",
+      "chooseHint": "MP4 veya WebM. Video alıştırmanın içine kaydedilir ve internet olmadan da oynatılır.",
+      "link": "YouTube veya Vimeo bağlantısı",
+      "linkHint": "Bağlantı kullanırsanız öğrencilerin internete ihtiyacı olur.",
+      "useLink": "Bağlantıyı kullan",
+      "badLink": "Bu, bir video bağlantısı değil.",
+      "replace": "Videoyu değiştir",
+      "points": "Videodaki içerikler",
+      "insert": "İçerik ekle",
+      "end": "Cevapları gönder",
+      "insertHint": "Videoyu önizlemede oynatın ve istediğiniz yerde duraklatın. Ardından orada ne görüneceğini seçin:",
+      "at": "Videodaki an",
+      "badTime": "Zamanı şu şekilde yazın: 1:05",
+      "note": "Not",
+      "noteText": "Notun metni",
+      "show": "Videoda göster",
+      "remove": "Videodan kaldır",
+      "back": "Videoya dön",
+      "untitled": "Henüz metin yok",
+      "must": "Video ancak tüm cevaplar doğruysa devam etsin"
+    },
+    "tour": {
+      "show": "Nasıl çalıştığını göster",
+      "title": "Hoş geldiniz",
+      "text": "Bir dakikada ilk alıştırmanızı hazırlayacaksınız. Sol tarafa yazarsınız, öğrencilerin ne göreceği hemen sağda belirir.",
+      "go": "Başlayalım",
+      "skip": "Atla",
+      "next": "İleri",
+      "stop": "Tanıtımı bitir",
+      "done": "Bitti",
+      "exercise": "İlk alıştırmam",
+      "question": [
+        "Bir soru yazın",
+        "Örneğin: Muz ne renktir? Ardından Enter tuşuna basın."
+      ],
+      "answers": [
+        "İki cevap yazın",
+        "Biri doğru, biri yanlış olsun. Enter tuşu sizi bir sonrakine götürür."
+      ],
+      "tick": [
+        "Doğru cevabı işaretleyin",
+        "Bunun için soldaki kutuya tıklayın."
+      ],
+      "preview": [
+        "Öğrenciler bunu görür",
+        "Alıştırmanızı hemen burada deneyebilirsiniz."
+      ],
+      "save": [
+        "Kaydedin, hepsi bu",
+        "Dosyayı Moodle’a ve başka birçok öğrenme platformuna yükleyebilirsiniz."
+      ]
+    },
+    "examples": {
+      "title": "Denemek için örnekler",
+      "InteractiveVideo": {
+        "title": "Su döngüsü",
+        "points": [
+          {
+            "kind": "MultiChoice",
+            "at": 7,
+            "question": "Güneş deniz suyunu ısıtınca ne olur?",
+            "answers": [
+              {
+                "text": "Su buharlaşır ve yükselir.",
+                "correct": true
+              },
+              {
+                "text": "Su donup buz olur.",
+                "correct": false
+              },
+              {
+                "text": "Su kuma dönüşür.",
+                "correct": false
+              }
+            ]
+          },
+          {
+            "kind": "TrueFalse",
+            "at": 12,
+            "question": "Bulutlar minik su damlacıklarından oluşur.",
+            "correct": true
+          },
+          {
+            "kind": "Blanks",
+            "at": 22,
+            "question": "Cümleyi tamamlayın.",
+            "sentences": [
+              "Yağmur suyu ırmaklarla yeniden *denize* ulaşır."
+            ]
+          }
+        ]
+      },
+      "MultiChoice": {
+        "title": "Memeliler",
+        "question": "Hangi hayvanlar memelidir?",
+        "answers": [
+          {
+            "text": "Balina",
+            "correct": true
+          },
+          {
+            "text": "Köpek balığı",
+            "correct": false
+          },
+          {
+            "text": "Yarasa",
+            "correct": true
+          },
+          {
+            "text": "Penguen",
+            "correct": false
+          }
+        ]
+      },
+      "TrueFalse": {
+        "title": "Dünya",
+        "question": "Dünya kendi çevresinde günde bir kez döner.",
+        "correct": true
+      },
+      "Blanks": {
+        "title": "Çiçekten bala",
+        "question": "Eksik kelimeleri yazın.",
+        "sentences": [
+          "Arılar çiçeklerden *nektar* toplar.",
+          "Kovanda bundan *bal* yaparlar."
+        ]
+      },
+      "DragText": {
+        "title": "Avrupa şehirleri",
+        "question": "Şehirleri doğru yerlere sürükleyin.",
+        "sentences": [
+          "Eyfel Kulesi *Paris* şehrindedir.",
+          "Kolezyum *Roma* şehrindedir.",
+          "Big Ben *Londra* şehrindedir."
+        ]
+      },
+      "MarkTheWords": {
+        "title": "Meyveleri bulun",
+        "question": "Tüm meyveleri işaretleyin.",
+        "sentences": [
+          "Pazarda *elma*, patates, *armut*, soğan ve *kiraz* satılıyor."
+        ]
+      },
+      "CoursePresentation": {
+        "title": "Bir bitki nasıl büyür?",
+        "slides": [
+          {
+            "heading": "Bir bitki nasıl büyür?"
+          },
+          {
+            "heading": "Bitkilerin ihtiyaçları",
+            "text": "Bitkiler besinlerini kendileri üretir. Bunun için şunlara ihtiyaç duyarlar:\n- ışık\n- su\n- hava"
+          },
+          {
+            "heading": "Hatırlıyor musunuz?",
+            "kind": "MultiChoice",
+            "question": "Bir bitkinin büyümek için neye ihtiyacı vardır?",
+            "answers": [
+              {
+                "text": "Işık",
+                "correct": true
+              },
+              {
+                "text": "Su",
+                "correct": true
+              },
+              {
+                "text": "Karanlık",
+                "correct": false
+              }
+            ]
+          },
+          {
+            "heading": "Tohumdan çiçeğe",
+            "text": "Önce tohumdan kök çıkar.\nSonra gövde ışığa doğru uzanır.",
+            "kind": "Blanks",
+            "question": "Cümleyi tamamlayın.",
+            "sentences": [
+              "Topraktaki suyu *kök* emer."
+            ]
+          }
+        ]
+      }
+    },
+    "savePage": "Web sayfası olarak kaydet",
+    "savingPage": "Web sayfası oluşturuluyor…",
+    "savedPage": "{file} kaydedildi. Açmak için çift tıklayın, internet gerekmez.",
+    "pageYouTube": "YouTube videosu yalnızca sayfa bir web sunucusundaysa oynatılır.",
+    "design": {
+      "title": "Tasarım",
+      "about": "Tüm alıştırmalarınızda, önizlemede ve kaydedilen web sayfalarında kullanılır.",
+      "color": "Ana renk",
+      "code": "Renk kodu",
+      "badColor": "Renk kodu şöyle görünür: #1a6b8f",
+      "darker": "Seçtiğiniz rengin üzerinde beyaz yazı zor okunur. Düğmelerde bunun yerine daha koyu olan {color} kullanılır.",
+      "font": "Metin",
+      "standard": "H5P varsayılanı",
+      "ownFont": "Kendi yazı tipi dosyanız…",
+      "logo": "Logo",
+      "pick": "Seç",
+      "removeLogo": "Logoyu kaldır",
+      "moodle": "Bir .h5p dosyasını Moodle’a yüklediğinizde görünümü Moodle belirler.",
+      "yours": "Tasarımlarınız",
+      "without": "Tasarım yok",
+      "templates": "Şablondan yeni tasarım",
+      "second": "İkinci renk",
+      "background": "Arka plan",
+      "none": "Yok",
+      "reset": "Rengi kaldır",
+      "colors": "Renkler",
+      "fromLogo": "Logonun renklerini kullan",
+      "greyLogo": "Bu logoda belirgin bir renk yok.",
+      "header": "Üst bilgi",
+      "headers": {
+        "none": "Yalnızca logo",
+        "plain": "Başlıklı",
+        "color": "Renkli"
+      },
+      "place": "Hizalama",
+      "places": {
+        "none": "Sol",
+        "center": "Orta",
+        "right": "Sağ"
+      },
+      "footer": "Alt bilgi",
+      "shapes": "Yazı tipi ve biçim",
+      "heading": "Başlıklar",
+      "sameFont": "Metinle aynı",
+      "corner": "Köşeler",
+      "corners": {
+        "square": "Keskin",
+        "none": "Normal",
+        "round": "Yuvarlak"
+      },
+      "name": "Ad",
+      "remove": "Tasarımı sil",
+      "removeText": "“{name}” silinecek. Bu işlem geri alınamaz.",
+      "names": {
+        "forest": "Orman",
+        "sea": "Deniz",
+        "sun": "Güneş",
+        "berry": "Böğürtlen",
+        "slate": "Arduvaz",
+        "board": "Kara tahta"
+      },
+      "top": "Logo ve üst bilgi",
+      "share": "Tasarımı dışa aktar…",
+      "shareAbout": "Renkler, yazı tipleri ve logo tek dosyada",
+      "read": "Tasarımı içe aktar…",
+      "readAbout": "Size gönderilen bir tasarımı açın",
+      "shared": "{file} kaydedildi. Başkaları bu dosyayı burada “Tasarımı içe aktar” ile ekleyebilir."
+    },
+    "saveMore": "Diğer kaydetme seçenekleri",
+    "saveFile": "H5P dosyası olarak kaydet",
+    "saveFileAbout": "Moodle ve diğer öğrenme platformları için",
+    "savePageAbout": "Çift tıklayınca açılan tek dosya, internetsiz de çalışır",
+    "saveScorm": "SCORM paketi olarak kaydet",
+    "saveScormAbout": "H5P desteklemeyen öğrenme platformları için. Puanı ve tamamlanma durumunu iletir",
+    "savingScorm": "SCORM paketi oluşturuluyor…",
+    "savedScorm": "{file} kaydedildi. Dosyayı arşivden çıkarmadan, olduğu gibi öğrenme platformunuza yükleyin.",
+    "slides": {
+      "all": "Slaytlar",
+      "add": "Slayt ekle",
+      "remove": "Slaytı kaldır",
+      "up": "Yukarı taşı",
+      "down": "Aşağı taşı",
+      "count": "Slayt {number} / {total}",
+      "empty": "Boş slayt",
+      "back": "Tüm slaytlar",
+      "backToSlide": "Slayta dön",
+      "previous": "Önceki slayt",
+      "next": "Sonraki slayt",
+      "heading": "Slaytın başlığı",
+      "text": "Metin",
+      "picture": "Resim",
+      "alt": "Resimde ne görülüyor?",
+      "replace": "Resmi değiştir",
+      "listHint": "Satır başında: liste için “- ” veya “1. ”, başlık için “# ”. **Yıldızlar** arasındaki metin kalın olur.",
+      "insert": "Slayta ekle",
+      "take": "Slayttan kaldır",
+      "place": "Öğeleri H5P düzenleyicide taşı ve boyutlandır"
+    },
+    "protocolOn": "Günlük açık. Adımlarınızı ve içeriklerinizi kaydeder ve bu bilgisayarda kalır.",
+    "protocolOff": "Günlük kapalı.",
+    "forms": {
+      "title": "Başlık",
+      "front": "Ön yüz",
+      "back": "Arka yüz",
+      "addCard": "Kart ekle",
+      "remove": "Kaldır",
+      "addPicture": "Resim ekle",
+      "removePicture": "Resmi kaldır",
+      "randomCards": "Kartları karıştır",
+      "questions": "Sorular",
+      "addQuestion": "Soru ekle",
+      "right": "Doğru cevap",
+      "wrong": "Yanlış cevap",
+      "addWrong": "Yanlış cevap ekle",
+      "mixed": "Doğru cevap burada her zaman en üsttedir. Öğrenciler cevapları karışık sırada görür.",
+      "soundEffectsEnabled": "Sesleri çal",
+      "step": "Seçim {number}",
+      "rightStatement": "Doğru ifade",
+      "wrongStatement": "Yanlış ifade",
+      "addStatement": "Yanlış ifade ekle",
+      "addStep": "Yeni seçim ekle",
+      "keywords": "Beklenen anahtar kelimeler",
+      "keyword": "Anahtar kelime",
+      "also": "Bunlar da kabul edilir",
+      "keywordHint": "Cevapta bulunan her anahtar kelime puan kazandırır. Eş değer kelimeleri virgülle ayırın.",
+      "addKeyword": "Anahtar kelime ekle",
+      "sample": "Örnek çözüm",
+      "inOrder": "Doğru sırada paragraflar",
+      "paragraph": "Paragraf",
+      "addParagraph": "Paragraf ekle",
+      "orderHint": "Öğrenciler paragrafları karışık sırada görür ve sıralar.",
+      "word": "Kelime",
+      "clue": "İpucu",
+      "addWord": "Kelime ekle",
+      "enableInstantFeedback": "Harfleri hemen kontrol et",
+      "words": "Kelimeler, her satıra bir tane",
+      "slanted": "Kelimeleri tersten ve çapraz da gizle",
+      "showVocabulary": "Aranan kelimeleri göster",
+      "findTask": "Tüm kelimeleri bulun.",
+      "panels": "Açılır bölümler",
+      "heading": "Başlık",
+      "addPanel": "Bölüm ekle",
+      "intro": "Giriş",
+      "events": "Olaylar",
+      "event": "Olay",
+      "date": "Tarih",
+      "addEvent": "Olay ekle",
+      "dateHint": "Tarih olarak yalnızca yıl yeterlidir. Gün de girebilirsiniz, örneğin {example}.",
+      "badDate": "Yalnızca bir yıl ya da {example} gibi bir tarih girin.",
+      "passPercentage": "Geçme sınırı (yüzde)",
+      "randomQuestions": "Soruları karıştır",
+      "backwards": "Önceki sorulara dönmeye izin ver",
+      "backToQuiz": "Teste dön",
+      "onPage": "Bu sayfada",
+      "addToPage": "Sayfaya ekle",
+      "backToPage": "Sayfaya dön",
+      "chapters": "Bölümler",
+      "chapter": "Bölüm {number}",
+      "chapterTitle": "Bölüm başlığı",
+      "addChapter": "Bölüm ekle",
+      "allChapters": "Tüm bölümler",
+      "backToChapter": "Bölüme dön",
+      "emptyChapter": "Henüz boş",
+      "defaultTableOfContents": "İçindekiler açık gösterilsin",
+      "displaySummary": "Sonunda sonuçların özetini göster",
+      "addPictures": "Resim ekle",
+      "choosePictures": "Resim seç",
+      "chooseHint": "Birden çok resmi aynı anda seçin veya bu pencereye sürükleyin.",
+      "atLeast": "Bu alıştırma türü için en az {count} resim gerekir.",
+      "found": "Çift bulununca gösterilecek metin",
+      "addSecond": "Eş olarak farklı bir resim ekle",
+      "pairHint": "Farklı bir eş eklemezseniz çift, aynı resmin iki kopyasından oluşur.",
+      "sequenceHint": "Resimleri burada doğru sıraya koyun. Öğrenciler onları karışık görür.",
+      "before": "Önce",
+      "after": "Sonra",
+      "label": "Etiket",
+      "about": "Resimle ilgili metin",
+      "slider": "Kaydırıcının yönü",
+      "sideways": "Sağa ve sola",
+      "upDown": "Yukarı ve aşağı",
+      "showLabels": "Kaydırıcıda etiketleri göster",
+      "otherMedia": "Bu içeriği H5P düzenleyicide düzenleyin.",
+      "solution": "Çözüm",
+      "solutionButton": "Çözümü açma düğmesinin metni",
+      "spot": "Nokta {number}",
+      "moveSpot": "Taşımak için sürükleyin",
+      "addSpot": "Ortaya bir nokta ekle",
+      "spots": "Resimdeki noktalar",
+      "hotspotHint": "Resimde bir yere tıklayın ve oraya ait metni yazın. Noktaları sürükleyerek taşıyabilirsiniz.",
+      "numbered": "Noktaları numaralandır",
+      "spotColor": "Noktaların rengi",
+      "findHint": "Resimde bulunması gereken yere tıklayın. Taşımak için sürükleyin, boyutlandırmak için köşesinden çekin. Eklediğiniz diğer yerler yanlış da olabilir.",
+      "feedback": "Tıklama sonrası geri bildirim",
+      "rightSpot": "Burası doğru",
+      "missed": "Başka bir yere tıklanırsa",
+      "missedText": "Geri bildirim",
+      "freeLayout": "Bu alıştırma serbest yerleşimli. H5P düzenleyicide düzenleyin.",
+      "dragHint": "Resimde bir yere tıklayın ve oraya ait kelimeyi yazın. Öğrenciler kelimeleri yerlerine sürükler.",
+      "dragWords": "Resimdeki kelimeler",
+      "dragWord": "Kelime",
+      "moreWords": "Resme ait olmayan kelimeler",
+      "addMoreWord": "Yanlış kelime ekle",
+      "values": "Değerler",
+      "value": "Değer",
+      "addValue": "Değer ekle",
+      "badValue": "Negatif olmayan bir sayı girin.",
+      "color": "Renk",
+      "chartKind": "Görünüm",
+      "pie": "Pasta grafik",
+      "bars": "Çubuk grafik",
+      "sum": "İşlem türü",
+      "level": "Zorluk",
+      "fractions": "Kesirleri de kullan",
+      "sumCount": "İşlem sayısı",
+      "addSound": "Ses kaydı seç",
+      "replaceSound": "Ses kaydını değiştir",
+      "sound": "Ses kaydı",
+      "soundHint": "MP3, M4A, OGG veya WAV. Dosyayı bu pencereye de sürükleyebilirsiniz.",
+      "player": "Oynatma denetimi",
+      "playerButton": "Basit bir düğme",
+      "playerFull": "Süre ve ses düzeyi içeren çubuk",
+      "dictated": "Dinlenecek cümleler",
+      "addSounds": "Aynı anda birden çok ses kaydı ekle",
+      "dictationHint": "Her cümle için bir ses kaydı gerekir. Cümleyi, öğrencilerin yazması gerektiği gibi yazın.",
+      "ignorePunctuation": "Noktalama işaretlerini değerlendirme",
+      "pairTask": "Birbirine ait resimleri üst üste sürükleyin.",
+      "sequenceTask": "Resimleri doğru sıraya koyun.",
+      "moreKinds": "Daha fazla göster",
+      "sums": {
+        "addition": "Toplama",
+        "subtraction": "Çıkarma",
+        "multiplication": "Çarpma",
+        "division": "Bölme",
+        "equations": "Denklemler"
+      },
+      "levels": {
+        "basic": "Kolay",
+        "intermediate": "Orta",
+        "advanced": "Zor"
+      },
+      "choosePicture": "Resim seç",
+      "dictationTask": "Dikkatle dinleyin ve duyduklarınızı yazın.",
+      "previewWaits": "Gerekli tüm resimler eklendiğinde önizleme görünür."
+    },
+    "pictures": {
+      "title": "Resim ekle",
+      "words": "Ne arıyorsunuz?",
+      "search": "Ara",
+      "own": "Bilgisayardan resim seç",
+      "searching": "Resimler aranıyor…",
+      "loading": "Resim yükleniyor…",
+      "none": "Uygun resim bulunamadı. Başka veya daha basit bir kelime deneyin.",
+      "offline": "Wikimedia Commons sitesine ulaşılamıyor. İnternet bağlantınızı kontrol edin.",
+      "sent": "Wikimedia Commons’tan özgür lisanslı resimler. Arama kelimeleriniz oraya gönderilir. Eser sahibi ve lisans bilgisi alıştırmayla birlikte kaydedilir.",
+      "ownMany": "Bilgisayardan resimler seç",
+      "use": "Ekle",
+      "useMany": "Ekle ({count})",
+      "titleMany": "Resim ekle"
+    },
+    "material": {
+      "title": "Materyallerim",
+      "text": "Sık sık ihtiyaç duyduğunuz klasör ve dosyaları buraya ekleyin. Bunları her alıştırmada kullanabilirsiniz. Dosyalar yerinde kalır ve değiştirilmez.",
+      "addFolder": "Klasör ekle",
+      "addFiles": "Dosya ekle",
+      "newOne": "Yeni koleksiyon",
+      "name": "Koleksiyonun adı",
+      "remove": "Koleksiyonu kaldır",
+      "leave": "Koleksiyondan çıkar",
+      "missing": "bulunamadı",
+      "empty": "Henüz uygun dosya yok",
+      "documents": "Belgeler",
+      "pictures": "Resimler",
+      "videos": "Videolar",
+      "use": "Yapay zekâ bu materyalleri kullanabilir",
+      "useHint": "Yapay zekâ bir alıştırma oluşturduğunda veya değiştirdiğinde, ilgili metin bölümleri ve resimlerin dosya adları yapay zekâ sağlayıcınıza gönderilir. Bunu her koleksiyon için ayrı ayrı kapatabilirsiniz.",
+      "reading": "Materyalleriniz okunuyor…",
+      "silent": "Şu belgelerde okunabilir metin yok, örneğin taranmış olabilirler: {files}",
+      "sources": "Kaynaklar: {files}",
+      "page": "s. {pages}",
+      "slide": "slayt {pages}",
+      "done": "Bitti",
+      "search": "Dosya adlarında ara",
+      "mine": "Materyallerinizdeki resimler",
+      "none": "Materyallerinizde uygun bir şey bulunamadı.",
+      "more": "Başka sonuçlar da var. Dosya adından bir kelimeyle aramayı daraltın.",
+      "choose": "Materyallerimden seç"
+    },
+    "home": "Başlangıç sayfası",
+    "goOn": "“{file}” ile devam et",
+    "exampleList": "Örnekler",
+    "drop": {
+      "unknown": "Bu dosya burada kullanılamaz. Kullanabileceğiniz dosyalar: .h5p dosyaları, resimler (PNG, JPG, GIF), videolar (MP4, WebM) ve ses kayıtları (MP3, M4A, OGG, WAV).",
+      "openFirst": "Önce bir alıştırma açın veya yeni bir tane oluşturun. Ardından resim, video ve ses kayıtlarını buraya sürükleyebilirsiniz.",
+      "noPlace": "Bu görünümde bu dosya için yer yok.",
+      "adding": "Dosyalar ekleniyor…"
+    },
+    "recent": "Son açılanlar",
+    "forget": "Listeyi temizle",
+    "draft": "kaydedilmedi",
+    "removeDraft": "Taslağı sil",
+    "removeDraftText": "“{file}” hiç kaydedilmedi. Silerseniz geri getirilemez."
+  },
+  "groups": {
+    "simple": "En çok kullanılanlar",
+    "questions": "Sorular",
+    "pictures": "Resimler",
+    "cards": "Kartlar ve oyunlar",
+    "longer": "Daha uzun içerikler",
+    "show": "Gösterme ve anlatma"
+  },
+  "types": {
+    "MultiChoice": [
+      "Çoktan seçmeli",
+      "Bir soru, bir veya daha fazla doğru cevap"
+    ],
+    "TrueFalse": [
+      "Doğru/Yanlış",
+      "Bir ifadenin doğru olup olmadığına karar verme"
+    ],
+    "Blanks": [
+      "Boşluk doldurma",
+      "Eksik kelimeleri yazma"
+    ],
+    "DragText": [
+      "Kelimeleri sürükleme",
+      "Kelimeleri metindeki boşluklara sürükleme"
+    ],
+    "MarkTheWords": [
+      "Kelimeleri işaretleme",
+      "Metindeki doğru kelimeleri bulma"
+    ],
+    "QuestionSet": [
+      "Test",
+      "Art arda farklı türde sorular"
+    ],
+    "SingleChoiceSet": [
+      "Hızlı sorular",
+      "Her birinin tek doğru cevabı olan kısa sorular"
+    ],
+    "Summary": [
+      "Özet",
+      "Doğru ifadeleri seçerek özet oluşturma"
+    ],
+    "Essay": [
+      "Serbest metin",
+      "Cevap yazma ve anahtar kelimelere göre geri bildirim alma"
+    ],
+    "SortParagraphs": [
+      "Paragrafları sıralama",
+      "Paragrafları doğru sıraya koyma"
+    ],
+    "Dictation": [
+      "Dikte",
+      "Cümleleri dinleyip yazma"
+    ],
+    "ArithmeticQuiz": [
+      "Aritmetik testi",
+      "Süreye karşı işlem yapma"
+    ],
+    "GuessTheAnswer": [
+      "Cevabı tahmin etme",
+      "Resme bakma, tahmin etme, cevabı açma"
+    ],
+    "DragQuestion": [
+      "Sürükle ve bırak",
+      "Metin ve resimleri doğru yere sürükleme"
+    ],
+    "ImageHotspots": [
+      "Bilgi noktalı resim",
+      "Metin veya video açan noktalar"
+    ],
+    "ImageHotspotQuestion": [
+      "Doğru yeri bulma",
+      "Resimde doğru yere tıklama"
+    ],
+    "ImagePair": [
+      "Resim eşleştirme",
+      "Birbirine ait resimleri bir araya getirme"
+    ],
+    "ImageSequencing": [
+      "Resim sıralama",
+      "Resimleri doğru sıraya koyma"
+    ],
+    "ImageSlider": [
+      "Resim galerisi",
+      "Birden çok resme göz atma"
+    ],
+    "ImageJuxtaposition": [
+      "Öncesi ve sonrası",
+      "İki resmi kaydırıcıyla karşılaştırma"
+    ],
+    "Agamotto": [
+      "Değişen resim",
+      "Kaydırıcıyla bir resimden diğerine geçme"
+    ],
+    "Collage": [
+      "Kolaj",
+      "Birden çok resmi yan yana yerleştirme"
+    ],
+    "Dialogcards": [
+      "Diyalog kartları",
+      "Çevrilen kartlar, örneğin yeni kelimeler için"
+    ],
+    "Flashcards": [
+      "Bilgi kartları",
+      "Resim ve soru, cevabı yazma"
+    ],
+    "MemoryGame": [
+      "Hafıza oyunu",
+      "Resim çiftlerini bulma"
+    ],
+    "Crossword": [
+      "Çapraz bulmaca",
+      "Kelimelerinizden ve ipuçlarınızdan oluşturulur"
+    ],
+    "FindTheWords": [
+      "Kelime avı",
+      "Harf tablosunda gizli kelimeleri bulma"
+    ],
+    "GameMap": [
+      "Oyun haritası",
+      "Harita üzerinde aşama aşama alıştırmalar"
+    ],
+    "InteractiveVideo": [
+      "Etkileşimli video",
+      "Videonun belirli anlarında soru ve notlar"
+    ],
+    "CoursePresentation": [
+      "Sunum",
+      "Alıştırmalı slaytlar"
+    ],
+    "InteractiveBook": [
+      "Etkileşimli kitap",
+      "Metin, video ve alıştırma içeren bölümler"
+    ],
+    "Column": [
+      "Sayfa",
+      "Alt alta metin, medya ve alıştırmalar"
+    ],
+    "BranchingScenario": [
+      "Dallanan senaryo",
+      "Kararlar farklı yollara götürür"
+    ],
+    "DocumentationTool": [
+      "Belgeleme aracı",
+      "Hedefler ve değerlendirme için yönlendirmeli form"
+    ],
+    "Accordion": [
+      "Akordeon",
+      "Açılıp kapanan metinler"
+    ],
+    "Timeline": [
+      "Zaman çizelgesi",
+      "Zaman sırasına göre olaylar"
+    ],
+    "Chart": [
+      "Grafik",
+      "Sayılarınızdan çubuk veya pasta grafik"
+    ],
+    "Audio": [
+      "Ses",
+      "Bir ses kaydını çalma"
+    ]
+  },
+  "menu": {
+    "file": "Dosya",
+    "language": "Dil",
+    "new": "Yeni",
+    "open": "Aç…",
+    "save": "Kaydet",
+    "updates": "Güncellemeleri Denetle…",
+    "help": "Yardım",
+    "tour": "Tanıtım",
+    "page": "Web Sayfası Olarak Kaydet…",
+    "scorm": "SCORM Paketi Olarak Kaydet…",
+    "protocol": "Günlük Tut",
+    "protocols": "Günlükleri Göster",
+    "material": "Materyallerim…",
+    "home": "Başlangıç Sayfası"
+  },
+  "dialogs": {
+    "unsaved": "Kaydedilmemiş değişiklikler",
+    "unsavedText": "Kaydedilmemiş değişiklikler olabilir. Kaydetmeden devam edilsin mi?",
+    "continue": "Devam et",
+    "cancel": "Vazgeç",
+    "cannotOpen": "Bu dosya açılamıyor",
+    "update": "Güncelleme",
+    "updateReady": "Yeni sürüm hazır: {version}. Şimdi yeniden başlatılsın mı?",
+    "restart": "Yeniden başlat",
+    "later": "Daha sonra",
+    "updateLatest": "En son sürümü kullanıyorsunuz: {version}.",
+    "updateOffline": "Güncellemeler denetlenemedi. Lütfen daha sonra yeniden deneyin.",
+    "updateFailed": "Güncelleme yüklenemedi. Bu sürümle çalışmaya devam edebilirsiniz.",
+    "pageTooLarge": "Alıştırma tek bir dosya için çok büyük. Daha küçük video veya resimler kullanın.",
+    "logo": "Logo",
+    "font": "Yazı tipleri",
+    "design": "Tasarım",
+    "badDesign": "Bu dosya hasarlı veya tasarım içermiyor.",
+    "newerDesign": "Bu tasarım daha yeni bir sürümle oluşturulmuş. Önce programı güncelleyin.",
+    "heading": "Yazı tipleri",
+    "picture": "Resimler",
+    "material": "Belgeler, resimler ve videolar",
+    "audio": "Ses kayıtları"
+  },
+  "ai": {
+    "newTask": "Konu nedir? Bir konu yazın veya metin yapıştırın",
+    "beginTask": "Neye ihtiyacınız var? Örneğin: yangın güvenliği hakkında beş soru",
+    "optionalNew": "Yapay zekâ önce bir plan önerir, sonra alıştırmayı yazar.",
+    "sentText": "Metniniz {provider} hizmetine, resim arama kelimeleri Wikimedia Commons’a gönderilir.",
+    "changeTask": "Ne değişsin?",
+    "make": "Oluştur",
+    "go": "Değiştir",
+    "choosing": "Alıştırma planlanıyor…",
+    "making": "Alıştırma oluşturuluyor…",
+    "changing": "Alıştırma yeniden düzenleniyor…",
+    "working": "Bu genellikle bir dakikadan kısa sürer.",
+    "sent": "Metniniz ve bu alıştırma {provider} hizmetine, resim arama kelimeleri Wikimedia Commons’a gönderilir. Lütfen sonucu kontrol edin.",
+    "optional": "Alıştırmayı yapay zekâya yazdırın veya düzenletin.",
+    "account": "Yapay zekâ hesabı",
+    "before": "Önce",
+    "after": "Sonra",
+    "connect": "Yapay zekâya bağlan",
+    "connectText": "Yapay zekâ, bir konudan veya metinden alıştırma yazabilir ve isteğinize göre değiştirebilir. Kendi hesabınızı kullanırsınız, ücreti bize değil sağlayıcıya ödersiniz. Diğer her şey yapay zekâ olmadan da çalışır.",
+    "connected": "{provider} ile bağlı",
+    "disconnect": "Bağlantıyı kes",
+    "chatgpt": "ChatGPT ile devam et",
+    "chatgptText": "ChatGPT aboneliğinizi veya kredi bakiyenizi kullanır. Oturumu tarayıcınızda açarsınız.",
+    "waiting": "Lütfen tarayıcınızda devam edin.",
+    "usingPlan": "ChatGPT aboneliği kullanılıyor",
+    "manageUsage": "Kullanımı yönet",
+    "gotIt": "Anladım",
+    "planTitle": "ChatGPT aboneliğinizi kullanıyorsunuz",
+    "planText": "Yapay zekânın OpenCourseAuthor içinde yazdıkları ChatGPT aboneliğinizin kullanımından düşer. Bunu ChatGPT ayarlarından yönetebilirsiniz.",
+    "claudeCodeText": "Claude aboneliğinizi kullanır. Claude Code bu bilgisayarda yüklü olmalı ve oturumunuz açık olmalıdır. OpenCourseAuthor oturum bilgilerinizi görmez.",
+    "claudeCodeGet": "Claude Code’u kur",
+    "claudeCodeMissing": "Claude Code bu bilgisayarda yüklü değil veya oturum açılmamış. Claude Code’u açın, oturum açın ve yeniden deneyin.",
+    "claudeText": "Claude Console’dan alınan bir API anahtarı gerekir. Başka programlarda Claude aboneliğiyle oturum açılamaz, ancak Max, Ultra ve Team aylık API kredisi içerir.",
+    "openaiText": "OpenAI platformundan alınan bir API anahtarı gerekir. Kullandığınız kadar ödersiniz.",
+    "key": "API anahtarı",
+    "useKey": "Bağlan",
+    "createKey": "Anahtar oluştur",
+    "kept": "Anahtar bu bilgisayarın parola deposunda saklanır.",
+    "failed": "Kullanılabilir bir sonuç alınamadı. Alıştırmanız değiştirilmedi. Yeniden deneyin veya daha küçük adımlarla ilerleyin.",
+    "refused": "Sağlayıcı bu isteği reddetti.",
+    "badKey": "Sağlayıcı bu anahtarı veya oturumu kabul etmiyor.",
+    "limit": "Hesabınızın kullanım hakkı şu anda tükenmiş.",
+    "offline": "Sağlayıcıya ulaşılamıyor.",
+    "notConnected": "Yapay zekâ bağlı değil.",
+    "sentTextMaterial": "Metniniz ve ilgili materyaller {provider} hizmetine, resim arama kelimeleri Wikimedia Commons’a gönderilir.",
+    "sentMaterial": "Metniniz, bu alıştırma ve ilgili materyaller {provider} hizmetine, resim arama kelimeleri Wikimedia Commons’a gönderilir. Lütfen sonucu kontrol edin.",
+    "outline": "Alıştırmanızın planı",
+    "outlineText": "Uymayanları değiştirin veya kaldırın. Ardından yapay zekâ alıştırmayı yazar.",
+    "exerciseTitle": "Başlık",
+    "point": "Plan maddesi",
+    "addPoint": "Madde ekle",
+    "removePoint": "Maddeyi kaldır",
+    "costs": "Tahmini maliyet: yaklaşık {cost}. Ücreti sağlayıcınız tahsil eder.",
+    "costPlan": "Bu, aboneliğinizin kullanımından düşer.",
+    "checking": "Alıştırmada hata aranıyor…",
+    "check": "Hataları kontrol et",
+    "notChecked": "Hata kontrolü yapılamadı.",
+    "folder": "Klasörden alıştırmalar",
+    "folderShort": "Yapay zekâ, klasördeki her belgeyi hazır bir alıştırmaya dönüştürür.",
+    "folderOpen": "Klasör ayarla",
+    "folderText": "Belgeleri klasöre koyun. OpenCourseAuthor açık olduğu sürece yapay zekâ her belgeden bir alıştırma hazırlar. Hazır alıştırmaları orada, “{folder}” alt klasöründe bulursunuz.",
+    "folderPick": "Klasör seç",
+    "folderOther": "Başka klasör seç",
+    "folderMissing": "Klasör bulunamadı.",
+    "folderKind": "Alıştırma türü",
+    "folderAny": "Yapay zekâ karar versin",
+    "folderFormat": "Kaydetme biçimi",
+    "folderPage": "Web sayfası",
+    "folderLimit": "Ayda en fazla belge",
+    "folderTask": "Tüm alıştırmalar için istekler",
+    "folderTaskHint": "örn. sade bir dille on soru",
+    "folderCount": "Bu ay tamamlanan: {count} / {limit}",
+    "folderWaiting": "Bekleyen: {count}",
+    "folderCost": "Tahmini maliyet: belge başına en fazla yaklaşık {cost}",
+    "folderFull": "Bu ayın sınırına ulaşıldı.",
+    "folderNow": "“{file}” işleniyor…",
+    "folderFailed": "Başarısız oldu",
+    "folderAgain": "Yeniden yap",
+    "noText": "Okunabilir metin yok",
+    "folderStart": "Etkinleştir",
+    "folderStop": "Durdur",
+    "folderSent": "Belgeler {provider} hizmetine, resim arama kelimeleri Wikimedia Commons’a gönderilir. Alıştırmaları paylaşmadan önce kontrol edin.",
+    "claudeApp": "Claude uygulamasında kullan",
+    "claudeAppText": "Bu uzantıyla Claude, alıştırmaları doğrudan sohbet içinde oluşturur ve değiştirir. Onları belgelerinizdeki “OpenCourseAuthor” klasöründe bulursunuz.",
+    "claudeAppSave": "Uzantıyı kaydet",
+    "claudeAppSaved": "Kaydedildi. Claude uygulamasına yüklemek için dosyaya çift tıklayın."
+  },
+  "h5p": {
+    "Title": "Başlık",
+    "License": "Lisans",
+    "License Version": "Lisans sürümü",
+    "License Extras": "Lisans ekleri",
+    "Years (from)": "Yıl (başlangıç)",
+    "Years (to)": "Yıl (bitiş)",
+    "Year(s)": "Yıl",
+    "Source": "Kaynak",
+    "Author": "Yazar",
+    "Author's name": "Yazarın adı",
+    "Author's role": "Yazarın rolü",
+    "Author comments": "Yazarın notları",
+    "Changelog": "Değişiklik günlüğü",
+    "Changed by": "Değiştiren",
+    "Date": "Tarih",
+    "Description of change": "Değişikliğin açıklaması",
+    "Copyright information": "Telif hakkı bilgileri",
+    "Undisclosed": "Belirtilmemiş",
+    "Public Domain": "Kamu malı",
+    "Assistive Technologies label": "Ekran okuyucu etiketi",
+    "Fullscreen": "Tam ekran",
+    "Disable fullscreen": "Tam ekrandan çık",
+    "Close": "Kapat",
+    "Cancel": "Vazgeç",
+    "Confirm": "Onayla",
+    "Confirm action": "İşlemi onayla",
+    "Show more": "Daha fazla göster",
+    "Show less": "Daha az göster",
+    "Please confirm that you wish to proceed. This action is not reversible.": "Devam etmek istediğinizi onaylayın. Bu işlem geri alınamaz."
+  }
+}

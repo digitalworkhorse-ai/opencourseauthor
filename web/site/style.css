@@ -22,6 +22,7 @@ header :focus-visible { outline-color: #fff; }
 header nav { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 28px; min-height: 60px; padding: 8px max(24px, 100vw - 1240px) 8px var(--edge); }
 header a { text-decoration: none; padding: 6px 0; }
 header a:hover { text-decoration: underline; }
+header .github { display: inline-flex; align-items: center; gap: 7px; }
 header .name { font-weight: 650; margin-right: auto; }
 
 /* The red line runs down the whole page. What people tick stands left of it. */
@@ -86,7 +87,8 @@ footer nav { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 20px; }
   :root { --edge: 44px; }
   main::before, footer::before { left: 22px; }
   header nav { padding-right: 20px; gap: 0 20px; }
-  header .name { flex-basis: 100%; }
+  header .name { flex-basis: 70%; }
+  header a:not(.name, [hreflang]) { order: 1; }
   main, footer { padding-right: 20px; }
   .top { grid-template-columns: minmax(0, 1fr); padding-top: 44px; gap: 56px; }
   section { padding-top: 64px; }

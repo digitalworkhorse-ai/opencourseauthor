@@ -1,0 +1,865 @@
+{
+  "name": "Nederlands",
+  "page": {
+    "create": "Nieuw",
+    "open": "Openen",
+    "save": "Opslaan",
+    "simple": "Eenvoudig",
+    "full": "H5P-editor",
+    "unsaved": "Nog niet opgeslagen",
+    "saved": "Opgeslagen",
+    "start": "Je kunt ook .h5p-bestanden uit Moodle en andere leeromgevingen openen en bewerken. Sleep ze gewoon naar dit venster.",
+    "startNew": "Nieuwe oefening",
+    "startOpen": "Bestand openen",
+    "newTitle": "Titel van de nieuwe oefening",
+    "cancel": "Annuleren",
+    "description": "Opdracht",
+    "sentences": "Zinnen met invulvelden",
+    "sentence": "Zin",
+    "addSentence": "Zin toevoegen",
+    "removeSentence": "Zin verwijderen",
+    "wordText": "Tekst",
+    "makeGap": "Invulveld maken",
+    "makeDrag": "Sleepwoord maken",
+    "makeMark": "Als juist markeren",
+    "gapHint": "Selecteer een woord en klik op “Invulveld maken”. Het woord krijgt aan beide kanten een sterretje.",
+    "dragHint": "Selecteer een woord en klik op “Sleepwoord maken”. Het woord krijgt aan beide kanten een sterretje.",
+    "markHint": "Selecteer een woord dat leerlingen moeten vinden en klik op “Als juist markeren”. Het woord krijgt aan beide kanten een sterretje.",
+    "noWords": "Er staat nog geen woord tussen sterretjes.",
+    "caseSensitive": "Hoofdletters en kleine letters moeten kloppen",
+    "question": "Vraag",
+    "answers": "Antwoorden",
+    "answer": "Antwoord",
+    "correct": "Juist",
+    "add": "Antwoord toevoegen",
+    "remove": "Antwoord verwijderen",
+    "noCorrect": "Vink links minstens één juist antwoord aan.",
+    "behaviour": "Tijdens het oefenen",
+    "enableRetry": "Meerdere pogingen toestaan",
+    "enableSolutionsButton": "Oplossing aanbieden",
+    "randomAnswers": "Antwoorden husselen",
+    "all": "Alle instellingen in de H5P-editor",
+    "formatted": "Deze tekst bevat opmaak. Je kunt hem bewerken in de H5P-editor.",
+    "noSimpleTitle": "Deze oefening bewerk je in de H5P-editor",
+    "noSimple": "Voor deze soort oefening is er nog geen eenvoudige editor.",
+    "useFull": "H5P-editor openen",
+    "stay": "Vul eerst de titel in. Je wijziging is nog niet overgenomen.",
+    "noAnswer": "De H5P-editor reageert niet. Probeer het opnieuw.",
+    "preview": "Voorbeeld",
+    "again": "Opnieuw beginnen",
+    "wide": "Computerweergave",
+    "phone": "Telefoonweergave",
+    "exerciseLanguage": "Taal van de oefening",
+    "appLanguage": "Taal van het programma",
+    "system": "Zoals op deze computer",
+    "allTypes": "Alle {count} soorten tonen",
+    "offline": "Alles hier werkt zonder internet. Je bestanden blijven op je computer.",
+    "video": {
+      "title": "Titel van de video",
+      "choose": "Video kiezen",
+      "chooseHint": "MP4 of WebM. De video wordt onderdeel van de oefening en speelt ook zonder internet af.",
+      "link": "Link van YouTube of Vimeo",
+      "linkHint": "Bij een link hebben leerlingen internet nodig.",
+      "useLink": "Link gebruiken",
+      "badLink": "Dit is geen link naar een video.",
+      "replace": "Andere video",
+      "points": "In de video",
+      "insert": "Iets invoegen",
+      "end": "Antwoorden verzenden",
+      "insertHint": "Speel de video af in het voorbeeld. Pauzeer waar iets moet gebeuren en kies dan:",
+      "at": "Tijdstip in de video",
+      "badTime": "Schrijf het tijdstip zo: 1:05",
+      "note": "Notitie",
+      "noteText": "Tekst van de notitie",
+      "show": "In de video bekijken",
+      "remove": "Uit de video verwijderen",
+      "back": "Terug naar de video",
+      "untitled": "Nog geen tekst",
+      "must": "Video gaat pas verder als alles juist is"
+    },
+    "tour": {
+      "show": "Laat zien hoe het werkt",
+      "title": "Welkom",
+      "text": "In één minuut maak je je eerste oefening. Links schrijf je, rechts zie je meteen wat leerlingen zien.",
+      "go": "Aan de slag",
+      "skip": "Overslaan",
+      "next": "Volgende",
+      "stop": "Introductie beëindigen",
+      "done": "Klaar",
+      "exercise": "Mijn eerste oefening",
+      "question": [
+        "Schrijf een vraag",
+        "Bijvoorbeeld: Welke kleur heeft een banaan? Druk daarna op Enter."
+      ],
+      "answers": [
+        "Schrijf twee antwoorden",
+        "Een juist en een onjuist antwoord. Met Enter ga je naar het volgende."
+      ],
+      "tick": [
+        "Vink het juiste antwoord aan",
+        "Het vinkje zet je links in de kantlijn."
+      ],
+      "preview": [
+        "Dit zien leerlingen",
+        "Probeer je oefening hier meteen uit."
+      ],
+      "save": [
+        "Opslaan en klaar",
+        "Je kunt het bestand uploaden naar Moodle en veel andere leeromgevingen."
+      ]
+    },
+    "examples": {
+      "title": "Voorbeelden om uit te proberen",
+      "InteractiveVideo": {
+        "title": "De waterkringloop",
+        "points": [
+          {
+            "kind": "MultiChoice",
+            "at": 7,
+            "question": "Wat doet de zon met het zeewater?",
+            "answers": [
+              {
+                "text": "Het verdampt en stijgt op.",
+                "correct": true
+              },
+              {
+                "text": "Het bevriest tot ijs.",
+                "correct": false
+              },
+              {
+                "text": "Het verandert in zand.",
+                "correct": false
+              }
+            ]
+          },
+          {
+            "kind": "TrueFalse",
+            "at": 12,
+            "question": "Wolken bestaan uit piepkleine waterdruppels.",
+            "correct": true
+          },
+          {
+            "kind": "Blanks",
+            "at": 22,
+            "question": "Maak de zin af.",
+            "sentences": [
+              "Het regenwater stroomt via de rivier terug naar de *zee*."
+            ]
+          }
+        ]
+      },
+      "MultiChoice": {
+        "title": "Zoogdieren",
+        "question": "Welke dieren zijn zoogdieren?",
+        "answers": [
+          {
+            "text": "Walvis",
+            "correct": true
+          },
+          {
+            "text": "Haai",
+            "correct": false
+          },
+          {
+            "text": "Vleermuis",
+            "correct": true
+          },
+          {
+            "text": "Pinguïn",
+            "correct": false
+          }
+        ]
+      },
+      "TrueFalse": {
+        "title": "De aarde",
+        "question": "De aarde draait in ongeveer 24 uur één keer om haar as.",
+        "correct": true
+      },
+      "Blanks": {
+        "title": "Van bloem tot honing",
+        "question": "Vul de ontbrekende woorden in.",
+        "sentences": [
+          "Bijen verzamelen *nectar* uit bloemen.",
+          "In de bijenkorf maken ze er *honing* van."
+        ]
+      },
+      "DragText": {
+        "title": "Steden in Europa",
+        "question": "Sleep de steden naar de juiste plek.",
+        "sentences": [
+          "De Eiffeltoren staat in *Parijs*.",
+          "Het Colosseum staat in *Rome*.",
+          "De Big Ben staat in *Londen*."
+        ]
+      },
+      "MarkTheWords": {
+        "title": "Zoek het fruit",
+        "question": "Markeer alle soorten fruit.",
+        "sentences": [
+          "Op de markt verkopen ze *appels*, aardappelen, *peren*, uien en *kersen*."
+        ]
+      },
+      "CoursePresentation": {
+        "title": "Hoe een plant groeit",
+        "slides": [
+          {
+            "heading": "Hoe een plant groeit"
+          },
+          {
+            "heading": "Wat planten nodig hebben",
+            "text": "Planten maken hun eigen voedsel. Daarvoor hebben ze nodig:\n- licht\n- water\n- lucht"
+          },
+          {
+            "heading": "Weet je het nog?",
+            "kind": "MultiChoice",
+            "question": "Wat heeft een plant nodig om te groeien?",
+            "answers": [
+              {
+                "text": "Licht",
+                "correct": true
+              },
+              {
+                "text": "Water",
+                "correct": true
+              },
+              {
+                "text": "Duisternis",
+                "correct": false
+              }
+            ]
+          },
+          {
+            "heading": "Van zaadje tot bloem",
+            "text": "Eerst groeit de wortel uit het zaadje.\nDaarna groeit de stengel omhoog naar het licht.",
+            "kind": "Blanks",
+            "question": "Maak de zin af.",
+            "sentences": [
+              "De *wortel* neemt water op uit de grond."
+            ]
+          }
+        ]
+      }
+    },
+    "savePage": "Opslaan als webpagina",
+    "savingPage": "Webpagina wordt gemaakt…",
+    "savedPage": "{file} is opgeslagen. Dubbelklik om het bestand te openen, ook zonder internet.",
+    "pageYouTube": "De YouTube-video speelt alleen af als de pagina op een webserver staat.",
+    "design": {
+      "title": "Ontwerp",
+      "about": "Geldt voor al je oefeningen, in het voorbeeld en in opgeslagen webpagina’s.",
+      "color": "Hoofdkleur",
+      "code": "Kleurcode",
+      "badColor": "Een kleurcode ziet er zo uit: #1a6b8f",
+      "darker": "Witte tekst is op jouw kleur slecht leesbaar. Voor knoppen wordt daarom het donkerdere {color} gebruikt.",
+      "font": "Tekst",
+      "standard": "Zoals in H5P",
+      "ownFont": "Eigen lettertype…",
+      "logo": "Logo",
+      "pick": "Kiezen",
+      "removeLogo": "Logo verwijderen",
+      "moodle": "Als je een .h5p-bestand uploadt naar Moodle, bepaalt Moodle hoe het eruitziet.",
+      "yours": "Jouw ontwerpen",
+      "without": "Geen ontwerp",
+      "templates": "Nieuw ontwerp op basis van een sjabloon",
+      "second": "Tweede kleur",
+      "background": "Achtergrond",
+      "none": "Geen",
+      "reset": "Kleur verwijderen",
+      "colors": "Kleuren",
+      "fromLogo": "Kleuren uit logo gebruiken",
+      "greyLogo": "Er zit geen krachtige kleur in dit logo.",
+      "header": "Koptekst",
+      "headers": {
+        "none": "Alleen logo",
+        "plain": "Met titel",
+        "color": "Gekleurd"
+      },
+      "place": "Uitlijning",
+      "places": {
+        "none": "Links",
+        "center": "Midden",
+        "right": "Rechts"
+      },
+      "footer": "Voettekst",
+      "shapes": "Lettertype en vorm",
+      "heading": "Koppen",
+      "sameFont": "Zelfde als tekst",
+      "corner": "Hoeken",
+      "corners": {
+        "square": "Recht",
+        "none": "Normaal",
+        "round": "Rond"
+      },
+      "name": "Naam",
+      "remove": "Ontwerp verwijderen",
+      "removeText": "“{name}” wordt verwijderd. Dit kun je niet ongedaan maken.",
+      "names": {
+        "forest": "Bos",
+        "sea": "Zee",
+        "sun": "Zon",
+        "berry": "Bes",
+        "slate": "Leisteen",
+        "board": "Schoolbord"
+      },
+      "top": "Logo en koptekst",
+      "share": "Ontwerp exporteren…",
+      "shareAbout": "Eén bestand met kleuren, lettertypen en logo om te delen",
+      "read": "Ontwerp importeren…",
+      "readAbout": "Een ontwerp openen dat iemand je heeft gestuurd",
+      "shared": "{file} is opgeslagen. Anderen kunnen het hier toevoegen met “Ontwerp importeren”."
+    },
+    "saveMore": "Meer manieren om op te slaan",
+    "saveFile": "Opslaan als H5P-bestand",
+    "saveFileAbout": "Voor Moodle en andere leeromgevingen",
+    "savePageAbout": "Eén bestand om op te dubbelklikken, werkt zonder internet",
+    "saveScorm": "Opslaan als SCORM-pakket",
+    "saveScormAbout": "Voor leeromgevingen zonder H5P. Geeft score en voltooiing door",
+    "savingScorm": "SCORM-pakket wordt gemaakt…",
+    "savedScorm": "{file} is opgeslagen. Upload het bestand naar je leeromgeving zoals het is, zonder het uit te pakken.",
+    "slides": {
+      "all": "Dia’s",
+      "add": "Dia toevoegen",
+      "remove": "Dia verwijderen",
+      "up": "Omhoog",
+      "down": "Omlaag",
+      "count": "Dia {number} van {total}",
+      "empty": "Lege dia",
+      "back": "Alle dia’s",
+      "backToSlide": "Terug naar de dia",
+      "previous": "Vorige dia",
+      "next": "Volgende dia",
+      "heading": "Kop van de dia",
+      "text": "Tekst",
+      "picture": "Afbeelding",
+      "alt": "Wat is er op de afbeelding te zien?",
+      "replace": "Andere afbeelding",
+      "listHint": "Aan het begin van een regel: “- ” of “1. ” voor een lijst, “# ” voor een kop. Tekst tussen **sterretjes** wordt vet.",
+      "insert": "Op de dia zetten",
+      "take": "Van de dia halen",
+      "place": "Verplaatsen en schalen in de H5P-editor"
+    },
+    "protocolOn": "Het logboek staat aan. Het houdt je stappen en inhoud bij en blijft op deze computer.",
+    "protocolOff": "Het logboek staat uit.",
+    "forms": {
+      "title": "Titel",
+      "front": "Voorkant",
+      "back": "Achterkant",
+      "addCard": "Kaart toevoegen",
+      "remove": "Verwijderen",
+      "addPicture": "Afbeelding toevoegen",
+      "removePicture": "Afbeelding verwijderen",
+      "randomCards": "Kaarten schudden",
+      "questions": "Vragen",
+      "addQuestion": "Vraag toevoegen",
+      "right": "Juist antwoord",
+      "wrong": "Onjuist antwoord",
+      "addWrong": "Onjuist antwoord toevoegen",
+      "mixed": "Het juiste antwoord staat hier altijd bovenaan. Leerlingen zien de antwoorden in willekeurige volgorde.",
+      "soundEffectsEnabled": "Geluiden afspelen",
+      "step": "Keuze {number}",
+      "rightStatement": "Juiste stelling",
+      "wrongStatement": "Onjuiste stelling",
+      "addStatement": "Onjuiste stelling toevoegen",
+      "addStep": "Nog een keuze toevoegen",
+      "keywords": "Verwachte trefwoorden",
+      "keyword": "Trefwoord",
+      "also": "Ook goed",
+      "keywordHint": "Elk trefwoord in het antwoord levert punten op. Zet komma’s tussen woorden die even goed zijn.",
+      "addKeyword": "Trefwoord toevoegen",
+      "sample": "Voorbeeldoplossing",
+      "inOrder": "Alinea’s in de juiste volgorde",
+      "paragraph": "Alinea",
+      "addParagraph": "Alinea toevoegen",
+      "orderHint": "Leerlingen zien de alinea’s in willekeurige volgorde en sorteren ze.",
+      "word": "Woord",
+      "clue": "Aanwijzing",
+      "addWord": "Woord toevoegen",
+      "enableInstantFeedback": "Letters meteen controleren",
+      "words": "Woorden, één per regel",
+      "slanted": "Woorden ook achterstevoren en schuin verstoppen",
+      "showVocabulary": "Te zoeken woorden tonen",
+      "findTask": "Zoek alle woorden.",
+      "panels": "Uitklapbare onderdelen",
+      "heading": "Kop",
+      "addPanel": "Onderdeel toevoegen",
+      "intro": "Inleiding",
+      "events": "Gebeurtenissen",
+      "event": "Gebeurtenis",
+      "date": "Datum",
+      "addEvent": "Gebeurtenis toevoegen",
+      "dateHint": "Een jaartal is genoeg als datum. Je kunt ook een dag invullen, bijvoorbeeld {example}.",
+      "badDate": "Vul alleen een jaartal in of een datum zoals {example}.",
+      "passPercentage": "Geslaagd vanaf (procent)",
+      "randomQuestions": "Vragen husselen",
+      "backwards": "Teruggaan naar eerdere vragen toestaan",
+      "backToQuiz": "Terug naar de quiz",
+      "onPage": "Op deze pagina",
+      "addToPage": "Aan de pagina toevoegen",
+      "backToPage": "Terug naar de pagina",
+      "chapters": "Hoofdstukken",
+      "chapter": "Hoofdstuk {number}",
+      "chapterTitle": "Titel van het hoofdstuk",
+      "addChapter": "Hoofdstuk toevoegen",
+      "allChapters": "Alle hoofdstukken",
+      "backToChapter": "Terug naar het hoofdstuk",
+      "emptyChapter": "Nog leeg",
+      "defaultTableOfContents": "Inhoudsopgave geopend tonen",
+      "displaySummary": "Aan het eind een overzicht van de resultaten tonen",
+      "addPictures": "Afbeeldingen toevoegen",
+      "choosePictures": "Afbeeldingen kiezen",
+      "chooseHint": "Kies meerdere afbeeldingen tegelijk of sleep ze naar dit venster.",
+      "atLeast": "Deze soort oefening heeft minstens {count} afbeeldingen nodig.",
+      "found": "Tekst als het paar gevonden is",
+      "addSecond": "Andere afbeelding als tegenhanger toevoegen",
+      "pairHint": "Zonder tegenhanger bestaat een paar uit twee keer dezelfde afbeelding.",
+      "sequenceHint": "Zet de afbeeldingen hier in de juiste volgorde. Leerlingen zien ze door elkaar.",
+      "before": "Voor",
+      "after": "Na",
+      "label": "Label",
+      "about": "Tekst bij de afbeelding",
+      "slider": "Schuifregelaar bewegen",
+      "sideways": "Naar links en rechts",
+      "upDown": "Omhoog en omlaag",
+      "showLabels": "Labels bij de schuifregelaar tonen",
+      "otherMedia": "Deze inhoud bewerk je in de H5P-editor.",
+      "solution": "Oplossing",
+      "solutionButton": "Tekst om de oplossing te onthullen",
+      "spot": "Plek {number}",
+      "moveSpot": "Sleep om te verplaatsen",
+      "addSpot": "Plek in het midden toevoegen",
+      "spots": "Plekken in de afbeelding",
+      "hotspotHint": "Klik op een plek in de afbeelding en schrijf de tekst erbij. Sleep een punt om het te verplaatsen.",
+      "numbered": "Punten nummeren",
+      "spotColor": "Kleur van de punten",
+      "findHint": "Klik op de plek die gevonden moet worden. Sleep de plek om die te verplaatsen, of sleep aan de hoek om de grootte te wijzigen. Je kunt ook onjuiste plekken toevoegen.",
+      "feedback": "Feedback na het klikken",
+      "rightSpot": "Dit is juist",
+      "missed": "Klik op een andere plek",
+      "missedText": "Feedback",
+      "freeLayout": "Deze oefening heeft een vrije indeling. Je bewerkt die in de H5P-editor.",
+      "dragHint": "Klik op een plek in de afbeelding en schrijf het woord op dat daar hoort. Leerlingen slepen de woorden naar hun plek.",
+      "dragWords": "Woorden in de afbeelding",
+      "dragWord": "Woord",
+      "moreWords": "Woorden die niet in de afbeelding horen",
+      "addMoreWord": "Onjuist woord toevoegen",
+      "values": "Waarden",
+      "value": "Waarde",
+      "addValue": "Waarde toevoegen",
+      "badValue": "Vul een getal in dat niet negatief is.",
+      "color": "Kleur",
+      "chartKind": "Weergave",
+      "pie": "Cirkeldiagram",
+      "bars": "Staafdiagram",
+      "sum": "Soort som",
+      "level": "Moeilijkheid",
+      "fractions": "Ook breuken gebruiken",
+      "sumCount": "Aantal sommen",
+      "addSound": "Opname kiezen",
+      "replaceSound": "Opname vervangen",
+      "sound": "Opname",
+      "soundHint": "MP3, M4A, OGG of WAV. Je kunt het bestand ook naar dit venster slepen.",
+      "player": "Bediening",
+      "playerButton": "Eenvoudige knop",
+      "playerFull": "Balk met tijd en volume",
+      "dictated": "Zinnen om te beluisteren",
+      "addSounds": "Meerdere opnamen tegelijk toevoegen",
+      "dictationHint": "Bij elke zin hoort een opname. Schrijf de zin precies zoals leerlingen hem moeten schrijven.",
+      "ignorePunctuation": "Leestekens niet meetellen",
+      "pairTask": "Sleep de afbeeldingen die bij elkaar horen naar elkaar toe.",
+      "sequenceTask": "Zet de afbeeldingen in de juiste volgorde.",
+      "moreKinds": "Meer tonen",
+      "sums": {
+        "addition": "Optellen",
+        "subtraction": "Aftrekken",
+        "multiplication": "Vermenigvuldigen",
+        "division": "Delen",
+        "equations": "Vergelijkingen"
+      },
+      "levels": {
+        "basic": "Makkelijk",
+        "intermediate": "Gemiddeld",
+        "advanced": "Moeilijk"
+      },
+      "choosePicture": "Afbeelding kiezen",
+      "dictationTask": "Luister goed en schrijf op wat je hoort.",
+      "previewWaits": "Het voorbeeld verschijnt zodra alle benodigde afbeeldingen er zijn."
+    },
+    "pictures": {
+      "title": "Afbeelding invoegen",
+      "words": "Wat zoek je?",
+      "search": "Zoeken",
+      "own": "Eigen afbeelding kiezen",
+      "searching": "Afbeeldingen zoeken…",
+      "loading": "Afbeelding laden…",
+      "none": "Geen passende afbeeldingen. Probeer een ander of eenvoudiger woord.",
+      "offline": "Wikimedia Commons is niet bereikbaar. Controleer je internetverbinding.",
+      "sent": "Vrije afbeeldingen van Wikimedia Commons. Je zoekwoorden worden daarheen gestuurd. Maker en licentie worden bij de oefening opgeslagen.",
+      "ownMany": "Eigen afbeeldingen kiezen",
+      "use": "Invoegen",
+      "useMany": "Invoegen ({count})",
+      "titleMany": "Afbeeldingen invoegen"
+    },
+    "material": {
+      "title": "Mijn materiaal",
+      "text": "Bewaar hier mappen en bestanden die je steeds weer nodig hebt. Je kunt ze in elke oefening gebruiken. De bestanden blijven waar ze zijn en worden niet gewijzigd.",
+      "addFolder": "Map toevoegen",
+      "addFiles": "Bestanden toevoegen",
+      "newOne": "Nieuwe verzameling",
+      "name": "Naam van de verzameling",
+      "remove": "Verzameling verwijderen",
+      "leave": "Uit de verzameling verwijderen",
+      "missing": "niet gevonden",
+      "empty": "Nog geen geschikte bestanden",
+      "documents": "Documenten",
+      "pictures": "Afbeeldingen",
+      "videos": "Video’s",
+      "use": "AI mag dit materiaal gebruiken",
+      "useHint": "Als de AI een oefening maakt of wijzigt, worden passende tekstfragmenten en de bestandsnamen van afbeeldingen naar je AI-aanbieder gestuurd. Je kunt dit per verzameling uitzetten.",
+      "reading": "Je materiaal wordt gelezen…",
+      "silent": "Deze documenten bevatten geen leesbare tekst, bijvoorbeeld omdat het scans zijn: {files}",
+      "sources": "Bronnen: {files}",
+      "page": "p. {pages}",
+      "slide": "dia {pages}",
+      "done": "Klaar",
+      "search": "Bestandsnamen zoeken",
+      "mine": "Afbeeldingen uit je materiaal",
+      "none": "Niets gevonden in je materiaal.",
+      "more": "Er zijn meer resultaten. Verfijn de zoekopdracht met een woord uit de bestandsnaam.",
+      "choose": "Uit mijn materiaal"
+    },
+    "home": "Startpagina",
+    "goOn": "Verder met “{file}”",
+    "exampleList": "Voorbeelden",
+    "drop": {
+      "unknown": "Dit bestand past hier niet. Je kunt .h5p-bestanden, afbeeldingen (PNG, JPG, GIF), video’s (MP4, WebM) en opnamen (MP3, M4A, OGG, WAV) gebruiken.",
+      "openFirst": "Open eerst een oefening of maak een nieuwe. Daarna kun je er afbeeldingen, video’s en opnamen naartoe slepen.",
+      "noPlace": "In deze weergave is geen plek voor dit bestand.",
+      "adding": "Bestanden toevoegen…"
+    },
+    "recent": "Onlangs geopend",
+    "forget": "Lijst wissen",
+    "draft": "niet opgeslagen",
+    "removeDraft": "Concept verwijderen",
+    "removeDraftText": "“{file}” is nooit opgeslagen en kan niet worden hersteld."
+  },
+  "groups": {
+    "simple": "Meest gebruikt",
+    "questions": "Vragen",
+    "pictures": "Afbeeldingen",
+    "cards": "Kaarten en spellen",
+    "longer": "Langere inhoud",
+    "show": "Iets laten zien"
+  },
+  "types": {
+    "MultiChoice": [
+      "Meerkeuzevraag",
+      "Eén vraag, een of meer juiste antwoorden"
+    ],
+    "TrueFalse": [
+      "Waar of onwaar",
+      "Bepaal of een stelling klopt"
+    ],
+    "Blanks": [
+      "Invuloefening",
+      "Typ de ontbrekende woorden"
+    ],
+    "DragText": [
+      "Woorden slepen",
+      "Sleep woorden naar de lege plekken in een tekst"
+    ],
+    "MarkTheWords": [
+      "Woorden markeren",
+      "Zoek de juiste woorden in een tekst"
+    ],
+    "QuestionSet": [
+      "Quiz",
+      "Verschillende soorten vragen achter elkaar"
+    ],
+    "SingleChoiceSet": [
+      "Snelle vragen",
+      "Korte vragen met elk één juist antwoord"
+    ],
+    "Summary": [
+      "Samenvatting",
+      "Kies de juiste stellingen en bouw zo een samenvatting"
+    ],
+    "Essay": [
+      "Open vraag",
+      "Schrijf een antwoord en krijg feedback op trefwoorden"
+    ],
+    "SortParagraphs": [
+      "Alinea’s sorteren",
+      "Zet alinea’s in de juiste volgorde"
+    ],
+    "Dictation": [
+      "Dictee",
+      "Luister naar zinnen en schrijf ze op"
+    ],
+    "ArithmeticQuiz": [
+      "Rekenquiz",
+      "Sommen tegen de klok"
+    ],
+    "GuessTheAnswer": [
+      "Raad het antwoord",
+      "Bekijk een afbeelding, raad en onthul"
+    ],
+    "DragQuestion": [
+      "Slepen en neerzetten",
+      "Sleep teksten en afbeeldingen naar de juiste plek"
+    ],
+    "ImageHotspots": [
+      "Afbeelding met infopunten",
+      "Punten op een afbeelding die teksten of video’s openen"
+    ],
+    "ImageHotspotQuestion": [
+      "Zoek de plek",
+      "Klik op de juiste plek in een afbeelding"
+    ],
+    "ImagePair": [
+      "Afbeeldingen koppelen",
+      "Sleep afbeeldingen die bij elkaar horen naar elkaar toe"
+    ],
+    "ImageSequencing": [
+      "Afbeeldingen sorteren",
+      "Zet afbeeldingen in de juiste volgorde"
+    ],
+    "ImageSlider": [
+      "Afbeeldingengalerij",
+      "Blader door meerdere afbeeldingen"
+    ],
+    "ImageJuxtaposition": [
+      "Voor en na",
+      "Vergelijk twee afbeeldingen met een schuifregelaar"
+    ],
+    "Agamotto": [
+      "Wisselende afbeelding",
+      "Laat afbeeldingen in elkaar overgaan met een schuifregelaar"
+    ],
+    "Collage": [
+      "Collage",
+      "Rangschik meerdere afbeeldingen"
+    ],
+    "Dialogcards": [
+      "Dialoogkaarten",
+      "Kaarten om om te draaien, bijvoorbeeld voor woordjes"
+    ],
+    "Flashcards": [
+      "Flashcards",
+      "Afbeelding en vraag, typ het antwoord"
+    ],
+    "MemoryGame": [
+      "Geheugenspel",
+      "Zoek paren van afbeeldingen"
+    ],
+    "Crossword": [
+      "Kruiswoordpuzzel",
+      "Gemaakt van jouw woorden en aanwijzingen"
+    ],
+    "FindTheWords": [
+      "Woordzoeker",
+      "Zoek verborgen woorden in een letterraster"
+    ],
+    "GameMap": [
+      "Leerroute",
+      "Oefeningen als fasen op een kaart"
+    ],
+    "InteractiveVideo": [
+      "Interactieve video",
+      "Vragen en notities op bepaalde momenten in een video"
+    ],
+    "CoursePresentation": [
+      "Presentatie",
+      "Dia’s met oefeningen"
+    ],
+    "InteractiveBook": [
+      "Interactief boek",
+      "Meerdere hoofdstukken met teksten, video’s en oefeningen"
+    ],
+    "Column": [
+      "Pagina",
+      "Teksten, media en oefeningen onder elkaar"
+    ],
+    "BranchingScenario": [
+      "Keuzescenario",
+      "Beslissingen leiden naar verschillende routes"
+    ],
+    "DocumentationTool": [
+      "Documentatietool",
+      "Begeleid formulier voor doelen en reflectie"
+    ],
+    "Accordion": [
+      "Accordeon",
+      "Teksten om uit te klappen"
+    ],
+    "Timeline": [
+      "Tijdlijn",
+      "Gebeurtenissen in chronologische volgorde"
+    ],
+    "Chart": [
+      "Diagram",
+      "Staaf- of cirkeldiagram van jouw getallen"
+    ],
+    "Audio": [
+      "Audio",
+      "Een opname afspelen"
+    ]
+  },
+  "menu": {
+    "file": "Archief",
+    "language": "Taal",
+    "new": "Nieuw",
+    "open": "Open…",
+    "save": "Bewaar",
+    "updates": "Zoek naar updates…",
+    "help": "Help",
+    "tour": "Introductie",
+    "page": "Bewaar als webpagina…",
+    "scorm": "Bewaar als SCORM-pakket…",
+    "protocol": "Houd logboek bij",
+    "protocols": "Toon logboeken",
+    "material": "Mijn materiaal…",
+    "home": "Startpagina"
+  },
+  "dialogs": {
+    "unsaved": "Niet-opgeslagen wijzigingen",
+    "unsavedText": "Mogelijk zijn er wijzigingen die nog niet zijn opgeslagen. Doorgaan zonder op te slaan?",
+    "continue": "Doorgaan",
+    "cancel": "Annuleren",
+    "cannotOpen": "Dit bestand kan niet worden geopend",
+    "update": "Update",
+    "updateReady": "Versie {version} staat klaar. Nu opnieuw starten?",
+    "restart": "Opnieuw starten",
+    "later": "Later",
+    "updateLatest": "Je hebt de nieuwste versie, {version}.",
+    "updateOffline": "Het zoeken naar updates is niet gelukt. Probeer het later opnieuw.",
+    "updateFailed": "De update kon niet worden geïnstalleerd. Je kunt met deze versie blijven werken.",
+    "pageTooLarge": "De oefening is te groot voor één bestand. Gebruik kleinere video’s of afbeeldingen.",
+    "logo": "Logo",
+    "font": "Lettertypen",
+    "design": "Ontwerp",
+    "badDesign": "Dit bestand bevat geen ontwerp of is beschadigd.",
+    "newerDesign": "Dit ontwerp komt uit een nieuwere versie. Werk eerst het programma bij.",
+    "heading": "Lettertypen",
+    "picture": "Afbeeldingen",
+    "material": "Documenten, afbeeldingen en video’s",
+    "audio": "Opnamen"
+  },
+  "ai": {
+    "newTask": "Waar gaat het over? Vul een onderwerp in of plak een tekst",
+    "beginTask": "Wat heb je nodig? Bijvoorbeeld: vijf vragen over brandveiligheid",
+    "optionalNew": "De AI stelt een plan voor en schrijft daarna de oefening.",
+    "sentText": "Je tekst gaat naar {provider}, zoekwoorden voor afbeeldingen gaan naar Wikimedia Commons.",
+    "changeTask": "Wat moet er anders?",
+    "make": "Maken",
+    "go": "Wijzigen",
+    "choosing": "Oefening wordt gepland…",
+    "making": "Oefening wordt gemaakt…",
+    "changing": "Oefening wordt aangepast…",
+    "working": "Dit duurt meestal minder dan een minuut.",
+    "sent": "Je tekst en deze oefening gaan naar {provider}, zoekwoorden voor afbeeldingen gaan naar Wikimedia Commons. Controleer het resultaat.",
+    "optional": "Laat een AI de oefening schrijven of aanpassen.",
+    "account": "AI-account",
+    "before": "Voor",
+    "after": "Na",
+    "connect": "AI koppelen",
+    "connectText": "AI kan oefeningen schrijven op basis van een onderwerp of tekst en ze op verzoek aanpassen. Je gebruikt je eigen account en betaalt de aanbieder, niet ons. Al het andere werkt zonder AI.",
+    "connected": "Gekoppeld met {provider}",
+    "disconnect": "Ontkoppelen",
+    "chatgpt": "Doorgaan met ChatGPT",
+    "chatgptText": "Gebruikt je ChatGPT-abonnement of tegoed. Je logt in via je browser.",
+    "waiting": "Ga verder in je browser.",
+    "usingPlan": "Gebruikt je ChatGPT-abonnement",
+    "manageUsage": "Gebruik beheren",
+    "gotIt": "Begrepen",
+    "planTitle": "Je gebruikt je ChatGPT-abonnement",
+    "planText": "Wat de AI in OpenCourseAuthor schrijft, telt mee voor het gebruik van je ChatGPT-abonnement. Je beheert dit in de instellingen van ChatGPT.",
+    "claudeCodeText": "Gebruikt je Claude-abonnement. Claude Code moet op deze computer geïnstalleerd zijn en je moet er ingelogd zijn. OpenCourseAuthor ziet je inloggegevens niet.",
+    "claudeCodeGet": "Claude Code instellen",
+    "claudeCodeMissing": "Claude Code is niet geïnstalleerd op deze computer of je bent niet ingelogd. Open Claude Code, log in en probeer het opnieuw.",
+    "claudeText": "Je hebt een API-sleutel uit de Claude Console nodig. Inloggen met een Claude-abonnement kan niet in andere programma’s, maar bij Max, Ultra en Team hoort een maandelijks tegoed voor de API.",
+    "openaiText": "Je hebt een API-sleutel van het OpenAI-platform nodig. Je betaalt voor wat je gebruikt.",
+    "key": "API-sleutel",
+    "useKey": "Koppelen",
+    "createKey": "Sleutel maken",
+    "kept": "De sleutel blijft in de wachtwoordopslag van deze computer.",
+    "failed": "Er kwam geen bruikbaar resultaat terug. Je oefening is niet gewijzigd. Probeer het opnieuw of vraag minder tegelijk.",
+    "refused": "De aanbieder heeft dit verzoek geweigerd.",
+    "badKey": "De aanbieder accepteert deze sleutel of aanmelding niet.",
+    "limit": "Het tegoed van je account is op dit moment op.",
+    "offline": "De aanbieder is niet bereikbaar.",
+    "notConnected": "Er is geen AI gekoppeld.",
+    "sentTextMaterial": "Je tekst en passend materiaal gaan naar {provider}, zoekwoorden voor afbeeldingen gaan naar Wikimedia Commons.",
+    "sentMaterial": "Je tekst, deze oefening en passend materiaal gaan naar {provider}, zoekwoorden voor afbeeldingen gaan naar Wikimedia Commons. Controleer het resultaat.",
+    "outline": "Plan voor je oefening",
+    "outlineText": "Wijzig of verwijder wat niet past. Daarna schrijft de AI de oefening.",
+    "exerciseTitle": "Titel",
+    "point": "Punt in het plan",
+    "addPoint": "Punt toevoegen",
+    "removePoint": "Punt verwijderen",
+    "costs": "Geschatte kosten: ongeveer {cost}, in rekening gebracht door je aanbieder.",
+    "costPlan": "Dit telt mee voor je abonnement.",
+    "checking": "Oefening wordt op fouten gecontroleerd…",
+    "check": "Op fouten controleren",
+    "notChecked": "De controle op fouten is niet gelukt.",
+    "folder": "Oefeningen uit een map",
+    "folderShort": "De AI maakt van elk document in een map een kant-en-klare oefening.",
+    "folderOpen": "Map instellen",
+    "folderText": "Zet documenten in de map. Zolang OpenCourseAuthor geopend is, maakt de AI van elk document een oefening. De kant-en-klare oefeningen vind je daar in de submap “{folder}”.",
+    "folderPick": "Map kiezen",
+    "folderOther": "Andere map kiezen",
+    "folderMissing": "De map is niet gevonden.",
+    "folderKind": "Soort oefening",
+    "folderAny": "Laat de AI kiezen",
+    "folderFormat": "Opslaan als",
+    "folderPage": "Webpagina",
+    "folderLimit": "Maximumaantal documenten per maand",
+    "folderTask": "Wensen voor alle oefeningen",
+    "folderTaskHint": "bijv. tien vragen in eenvoudige taal",
+    "folderCount": "Klaar deze maand: {count} van {limit}",
+    "folderWaiting": "Nog te doen: {count}",
+    "folderCost": "Geschatte kosten: tot ongeveer {cost} per document",
+    "folderFull": "Het maximum voor deze maand is bereikt.",
+    "folderNow": "Bezig met “{file}”…",
+    "folderFailed": "Niet gelukt",
+    "folderAgain": "Opnieuw",
+    "noText": "Geen leesbare tekst",
+    "folderStart": "Aanzetten",
+    "folderStop": "Uitzetten",
+    "folderSent": "De documenten worden naar {provider} gestuurd, zoekwoorden voor afbeeldingen naar Wikimedia Commons. Controleer de oefeningen voordat je ze deelt.",
+    "claudeApp": "In de Claude-app gebruiken",
+    "claudeAppText": "Met deze extensie maakt en wijzigt Claude oefeningen direct in een chat. Je vindt ze bij je documenten, in de map “OpenCourseAuthor”.",
+    "claudeAppSave": "Extensie opslaan",
+    "claudeAppSaved": "Opgeslagen. Dubbelklik op het bestand om het in de Claude-app te installeren."
+  },
+  "h5p": {
+    "Title": "Titel",
+    "License": "Licentie",
+    "License Version": "Licentieversie",
+    "License Extras": "Extra licentiegegevens",
+    "Years (from)": "Jaar (van)",
+    "Years (to)": "Jaar (tot)",
+    "Year(s)": "Jaar/jaren",
+    "Source": "Bron",
+    "Author": "Auteur",
+    "Author's name": "Naam van de auteur",
+    "Author's role": "Rol van de auteur",
+    "Author comments": "Opmerkingen van de auteur",
+    "Changelog": "Wijzigingen",
+    "Changed by": "Gewijzigd door",
+    "Date": "Datum",
+    "Description of change": "Beschrijving van de wijziging",
+    "Copyright information": "Informatie over auteursrecht",
+    "Undisclosed": "Niet vermeld",
+    "Public Domain": "Publiek domein",
+    "Assistive Technologies label": "Label voor schermlezers",
+    "Fullscreen": "Volledig scherm",
+    "Disable fullscreen": "Volledig scherm afsluiten",
+    "Close": "Sluiten",
+    "Cancel": "Annuleren",
+    "Confirm": "Bevestigen",
+    "Confirm action": "Actie bevestigen",
+    "Show more": "Meer tonen",
+    "Show less": "Minder tonen",
+    "Please confirm that you wish to proceed. This action is not reversible.": "Weet je zeker dat je wilt doorgaan? Dit kun je niet ongedaan maken."
+  }
+}

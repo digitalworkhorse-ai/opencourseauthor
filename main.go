@@ -2,6 +2,7 @@
 package main
 
 import (
+	"context"
 	"flag"
 	"fmt"
 	"log"
@@ -23,6 +24,8 @@ var (
 )
 
 func main() {
+	protocol := flag.Bool("protocol", false, "write down what happens, see Help in the menu")
+	mcp := flag.Bool("mcp", false, "answer an assistant on the standard input, see app/mcp.go")
 	serve := flag.String("serve", "", "for development: serve on this local port instead of opening a window")
 	flag.Parse()
 
@@ -31,8 +34,24 @@ func main() {
 		log.Fatal(err)
 	}
 	defer server.Close()
+	if *mcp {
+		home, err := os.UserHomeDir()
+		if err == nil {
+			err = server.ServeTools(context.Background(), os.Stdin, os.Stdout, filepath.Join(home, "Documents", "OpenCourseAuthor"))
+		}
+		if err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
 	if folder, err := os.UserConfigDir(); err == nil {
+		server.Recent = true
 		server.UseSettings(filepath.Join(folder, "OpenCourseAuthor", "settings.json"))
+	}
+	if *protocol {
+		if err := server.SetProtocol(true); err != nil {
+			log.Print(err)
+		}
 	}
 	if err := server.ServeFrames(); err != nil {
 		log.Fatal(err)
@@ -44,6 +63,7 @@ func main() {
 	}
 	if *serve != "" {
 		server.UseAI(ai.Keychain{}, func(address string) { fmt.Println("open in the browser:", address) })
+		server.WatchFolder(context.Background())
 		address := net.JoinHostPort("127.0.0.1", *serve)
 		fmt.Println("http://" + address)
 		log.Fatal(http.ListenAndServe(address, app.LocalOnly(address, server)))

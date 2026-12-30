@@ -1,5 +1,5 @@
 'use strict';
-// Drafts with the AI account of the user. The program talks to the provider,
+// Changes with the AI account of the user. The program talks to the provider,
 // keys and sign-ins are never on this page again after they were entered.
 
 let aiRequest; // running request, can be cancelled
@@ -17,30 +17,6 @@ async function callAI(path, body = {}) {
 }
 
 const browse = (page) => call('/api/ai/browse', { page }).catch((error) => showError(error.message));
-
-// Every kind says how a draft becomes the content that people would type.
-const fromDraft = {
-  'H5P.MultiChoice': (draft) => [
-    { path: ['question'], value: toHTML(draft.question, 'p') },
-    { path: ['answers'], value: draft.answers.map(({ text, correct }) => newAnswer(text, correct)) },
-  ],
-  'H5P.TrueFalse': (draft) => [
-    { path: ['question'], value: toHTML(draft.question, 'p') },
-    { path: ['correct'], value: String(!!draft.correct) },
-  ],
-  'H5P.Blanks': (draft) => [
-    { path: ['text'], value: toHTML(draft.question, 'p') },
-    { path: ['questions'], value: draft.sentences.map((line) => toHTML(line, 'p')) },
-  ],
-  'H5P.DragText': (draft) => [
-    { path: ['taskDescription'], value: toHTML(draft.question, 'p') },
-    { path: ['textField'], value: escapeText(draft.sentences.join('\n')) },
-  ],
-  'H5P.MarkTheWords': (draft) => [
-    { path: ['taskDescription'], value: toHTML(draft.question, 'p') },
-    { path: ['textField'], value: toParagraphs(draft.sentences.join('\n')) },
-  ],
-};
 
 async function showAI() {
   const a = texts.ai;
@@ -98,37 +74,220 @@ async function showAI() {
     }));
     dialog.replaceChildren(el('h2', { textContent: a.connect }), el('p', { textContent: a.connectText }), problem,
       el('div', { className: 'provider' }, el('h3', { textContent: 'ChatGPT' }), el('p', { className: 'note', textContent: a.chatgptText }), signIn),
+      el('div', { className: 'provider' }, el('h3', { textContent: 'Claude Code' }), el('p', { className: 'note', textContent: a.claudeCodeText }),
+        el('div', { className: 'buttons' }, button({ textContent: a.useKey }, () => busy('…', async () => show(await callAI('connect', { provider: 'claudecode' }))))), link(a.claudeCodeGet, 'claudecode')),
       keyForm('claude', 'Claude', a.claudeText), keyForm('openai', 'OpenAI', a.openaiText),
-      el('p', { className: 'note', textContent: a.kept }), el('div', { className: 'buttons end' }, cancel()));
+      el('p', { className: 'note', textContent: a.kept }), claudeApp(), el('div', { className: 'buttons end' }, cancel()));
   };
 
-  const write = ({ provider, name }) => {
-    const topic = el('textarea', { rows: 5, placeholder: a.topic });
-    topic.setAttribute('aria-label', a.topic);
-    const make = button({ className: 'primary', textContent: a.make }, () => {
-      const kind = kindOf();
-      if (!topic.value.trim()) { topic.focus(); return; }
-      busy(a.working, async () => {
-        const draft = await callAI('draft', { topic: topic.value, kind });
-        await edit(...fromDraft[kind](draft));
-        dialog.close();
-        render();
+  // The Claude app can use this program as a tool.
+  const claudeApp = () => el('div', { className: 'provider' }, el('h3', { textContent: a.claudeApp }), el('p', { className: 'note', textContent: a.claudeAppText }),
+    el('div', { className: 'buttons' }, button({ textContent: a.claudeAppSave }, (event) => {
+      const place = event.currentTarget.parentElement;
+      busy('…', async () => {
+        if ((await callAI('bundle')).saved) place.replaceChildren(el('p', { className: 'note', role: 'status', textContent: a.claudeAppSaved }));
       });
-    });
-    const account = el('p', { className: 'note' }, provider === 'chatgpt' ? a.usingPlan : a.connected.replace('{provider}', name), ' ');
-    if (provider === 'chatgpt') account.append(link(a.manageUsage, 'chatgpt'), ' ');
-    account.append(button({ className: 'all', textContent: a.disconnect }, () => busy('…', async () => show(await callAI('disconnect')))));
-    dialog.replaceChildren(el('h2', { textContent: a.draft }), topic,
-      el('p', { className: 'note', textContent: a.sent.replace('{provider}', name) }),
-      el('p', { className: 'note', textContent: a.replaces }), problem,
-      el('div', { className: 'buttons' }, make, cancel()), account);
-    topic.focus();
+    })));
+
+  const account = ({ provider, name }) => {
+    dialog.replaceChildren(el('h2', { textContent: a.account }),
+      el('p', { textContent: provider === 'chatgpt' ? a.usingPlan : a.connected.replace('{provider}', name) }), problem, claudeApp(),
+      el('div', { className: 'buttons' }, button({ className: 'primary', textContent: a.gotIt }, () => dialog.close()),
+        ...(provider === 'chatgpt' ? [button({ textContent: a.manageUsage }, () => browse('chatgpt'))] : []),
+        button({ textContent: a.disconnect }, () => busy('…', async () => show(await callAI('disconnect'))))));
   };
 
-  const show = (next) => (next.provider ? write(next) : connect());
+  const show = (next) => {
+    aiAccount = next;
+    showAssist();
+    if (next.provider) account(next);
+    else connect();
+  };
   show(await call('/api/ai'));
   document.body.append(dialog);
   dialog.showModal();
 }
 
-const aiButton = () => button({ className: 'all', textContent: texts.ai.draft }, () => run(showAI));
+// The field below the sheet: one sentence fills a new exercise or changes it.
+let aiAccount; // {provider, name}, asked for once
+let compare; // the last change: {note, content, before}
+
+// The H5P editor writes some values in its own way. So its content is taken
+// once after it has loaded, to see later whether somebody changed anything.
+const editorText = async () => JSON.stringify(await askEditor());
+async function untouched() {
+  for (let i = 0; i < 40; i++) {
+    await new Promise((resolve) => { setTimeout(resolve, 500); });
+    if (mode !== 'full' || !$('h5p')) return undefined;
+    try {
+      const text = await editorText();
+      if (text === await editorText()) return text;
+    } catch { /* still loading */ }
+  }
+  return undefined;
+}
+
+// Shows on the sheet that the AI writes, and at which step it is.
+function showWriting(step) {
+  let sheet = document.querySelector('.writing');
+  if (!step) { sheet?.remove(); return; }
+  if (!sheet) {
+    const line = (y, width, number) => [stroke(`M34 ${y}h${width}`, 'write line' + number), stroke(`M10 ${y - 1}l4 4 7-9`, 'tick write line' + number)];
+    sheet = el('div', { className: 'writing' }, drawing(130, 96, [stroke('M26 4v88', 'margin'), ...line(18, 84, 1), ...line(38, 58, 2), ...line(58, 72, 3), ...line(78, 44, 4)]),
+      el('p', { role: 'status' }), el('p', { className: 'note', textContent: texts.ai.working }));
+    $('desk').append(sheet);
+  }
+  sheet.querySelector('p').textContent = step;
+}
+
+// Plans an exercise for the task and makes an empty one. Returns the plan.
+async function createFor(task) {
+  ({ types, languages: typeLanguages } = await call('/api/types'));
+  const plan = await callAI('choose', { task });
+  const agreed = await showPlanned(plan);
+  if (!agreed || !await startFile(agreed.library, agreed.title, typeLanguages.includes(plan.language) ? plan.language : lang)) return undefined;
+  return agreed.points;
+}
+
+// Names the documents behind a change: "Sources: Script.pdf (p. 3, 5–7)".
+const sourceText = (sources) => (sources?.length ? t.material.sources.replace('{files}', () => sources.map(({ file, pages, slides }) =>
+  file + (pages ? ` (${(slides ? t.material.slide : t.material.page).replace('{pages}', pages)})` : '')).join(', ')) : '');
+
+async function showResult(result, more) {
+  state = await call('/api/state');
+  compare = { note: [more, result.note, sourceText(result.sources)].filter(Boolean).join(' '), content: JSON.stringify(state.content), changed: result.changed, before: false };
+  render();
+  refreshPreview();
+  if (mode === 'full') compare.untouched = untouched();
+}
+
+// Lets the AI look for wrong and ambiguous answers. first is what it said
+// about a new exercise, which stays as it is if the check does not work.
+async function checkAnswers(task, first) {
+  showWriting(texts.ai.checking);
+  try {
+    const result = await callAI('change', { task, check: true, keep: Boolean(first) });
+    await showResult(first ? { ...result, sources: result.sources?.length ? result.sources : first.sources } : result, first?.note);
+  } catch (error) {
+    if (!first) throw error;
+    if (error.name !== 'AbortError') compare.note += ' ' + texts.ai.notChecked;
+  }
+}
+
+function setupAssist() {
+  const a = texts.ai;
+  const form = $('assist');
+  const task = el('textarea', { id: 'task', rows: 1 });
+  const go = el('button', { className: 'primary', textContent: a.go });
+  const stop = button({ type: 'button', textContent: t.cancel, hidden: true }, () => aiRequest?.abort());
+  const note = el('p', { className: 'note', role: 'status' });
+  form.replaceChildren(icon('write'), el('div', { className: 'buttons' }, task, go, stop), note);
+  const fit = () => { task.style.height = 'auto'; task.style.height = task.scrollHeight + 'px'; };
+  task.addEventListener('input', fit);
+  task.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) { event.preventDefault(); form.requestSubmit(); }
+  });
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (go.disabled) return;
+    const check = event.submitter === null && form.dataset.check;
+    delete form.dataset.check;
+    if (!check && !task.value.trim()) { task.focus(); return; }
+    run(async () => {
+      if (!aiAccount?.provider) { await showAI(); return; }
+      // Nothing else can change the exercise until the answer is there.
+      go.disabled = task.readOnly = $('work').inert = true;
+      go.hidden = !(stop.hidden = false);
+      note.replaceChildren();
+      const begin = choosing || !state.open;
+      let made = false;
+      let plan;
+      try {
+        if (materialInUse().length) {
+          showWriting(t.material.reading);
+          await call('/api/material/read', {}); // takes a moment the first time
+        }
+        if (check) {
+          if (mode === 'full') await collect(false);
+          await checkAnswers('');
+          made = true;
+          return;
+        }
+        if (choosing || !state.open) {
+          showWriting(a.choosing);
+          if (!(plan = await createFor(task.value))) return;
+        } else if (mode === 'full') await collect(false);
+        const fresh = state.fresh;
+        showWriting(fresh ? a.making : a.changing);
+        const open = inside !== null ? pointPath().slice(0, -1) : slide !== null ? sectionPath() : [];
+        const wish = task.value;
+        const result = await callAI('change', { task: wish, plan, open: open.join('/') });
+        made = true;
+        await showResult(result);
+        if (result.changed) {
+          task.value = '';
+          fit();
+        }
+        if (fresh && result.changed) await checkAnswers(wish, result);
+      } catch (error) {
+        if (error.name !== 'AbortError') throw error;
+      } finally {
+        if (begin && !made && state.open && !choosing) { // not into an empty exercise
+          choosing = 'home';
+          render();
+        }
+        showWriting();
+        go.disabled = task.readOnly = $('work').inert = false;
+        go.hidden = !(stop.hidden = true);
+        showAssist();
+      }
+    });
+  });
+  if (!window.webFooter) call('/api/ai').then((next) => { aiAccount = next; showAssist(); }, () => {});
+}
+
+function showAssist() {
+  const a = texts.ai;
+  const form = $('assist');
+  form.hidden = Boolean(window.webFooter) || !aiAccount || (state.open && !choosing && mode === 'design');
+  const begin = choosing || !state.open;
+  form.classList.toggle('begin', begin);
+  if (form.hidden || form.querySelector('.primary').disabled) return;
+  const label = begin ? a.beginTask : state.fresh ? a.newTask : a.changeTask;
+  form.querySelector('.primary').textContent = begin || state.fresh ? a.make : a.go;
+  $('task').placeholder = label;
+  $('task').style.height = 'auto'; // the width may have changed
+  $('task').style.height = $('task').scrollHeight + 'px';
+  $('task').setAttribute('aria-label', label);
+  const note = form.querySelector('.note');
+  if (begin || compare && compare.content !== JSON.stringify(state.content)) compare = undefined; // somebody went on
+  if (compare) {
+    const which = (before, text) => {
+      const node = button({ type: 'button', textContent: text }, () => run(async () => {
+        if (compare?.before === before) return;
+        const loaded = mode === 'full' && await compare.untouched; // waits for the editor
+        if (mode === 'full' && await editorText() !== loaded) {
+          await collect(false); // somebody went on in the H5P editor
+          compare = undefined;
+          showAssist();
+          return;
+        }
+        state = await call('/api/ai/show', { before });
+        Object.assign(compare, { before, content: JSON.stringify(state.content) });
+        render();
+        refreshPreview();
+        if (mode === 'full') compare.untouched = untouched();
+      }));
+      node.setAttribute('aria-pressed', compare.before === before);
+      return node;
+    };
+    note.replaceChildren(el('span', { textContent: compare.note }), ...(compare.changed
+      ? [el('span', { className: 'switcher', role: 'group' }, which(true, a.before), which(false, a.after))] : []));
+    return;
+  }
+  const sent = materialInUse().length ? (begin ? a.sentTextMaterial : a.sentMaterial) : begin ? a.sentText : a.sent;
+  note.replaceChildren(el('span', { textContent: aiAccount.provider ? sent.replace('{provider}', () => aiAccount.name) : begin ? a.optionalNew : a.optional }),
+    ...(aiAccount.provider && !begin && !state.fresh ? [button({ type: 'button', className: 'all', textContent: a.check }, () => { form.dataset.check = 'yes'; form.requestSubmit(); })] : []),
+    ...(material.possible && !begin ? [materialButton({ className: 'all' })] : []),
+    button({ type: 'button', className: 'all', textContent: aiAccount.provider ? a.account : a.connect }, () => run(showAI)));
+}

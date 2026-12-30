@@ -35,7 +35,7 @@ The system font, one family. Question 22 px, answers 16 px, everything else 14 p
 
 ## Motion
 
-Motion explains, it does not decorate. All of it is off with "reduce motion".
+Motion explains, it does not decorate. All of it is off with "reduce motion". While the AI works, lines are written on an empty sheet, and the text says which step it is.
 
 - A new view, a new row: 200 ms, from 8 px below. Never from invisible, because a covered window stops at the first picture. While somebody types, nothing moves.
 - The pictures of the six simple types show once what learners do: tick, drag, fill in. Again when the pointer is on them.
@@ -46,9 +46,11 @@ Motion explains, it does not decorate. All of it is off with "reduce motion".
 - Enter in the question goes to the first answer. Enter in the last answer adds one.
 - What the simple editor cannot keep, it does not touch. It says so next to the field.
 - The H5P editor keeps its own look, so people recognise it.
-- The six types with a simple editor come first and have a line drawing in our own colours. All others are text on ruled lines behind "Show all".
+- The most used types come first and have a line drawing in our own colours. All others are text on ruled lines behind "Show all".
+- Two things that belong together (front and back, word and clue) stand side by side like in a vocabulary book.
+- The start page has three steps, each with an icon in the margin or on its row: say what you need, choose a type by its picture, or go another way (open, material, examples, introduction). Explanations are tooltips there.
 - The introduction lets people build a real exercise. It goes on when they have done the step, and can be left at any time.
-- AI is one quiet link next to the settings. No sparkles, no colour of its own. The dialog says where the text goes before it is sent.
+- AI is one field: above the sheet on the start page, below it in every exercise. No sparkles, no colour of its own, no chat. The line below says where the text goes before it is sent, and afterwards what changed, with before and after.
 - "Design" is a view next to "Simple" and "H5P editor". The preview stays beside it, so every change is visible at once.
 - All ways to save are in one place: the save button writes the .h5p file, the arrow next to it offers the web page.
 - A new design starts from a template. Fields are only shown for the design in use.

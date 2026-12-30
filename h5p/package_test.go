@@ -266,3 +266,21 @@ func TestLibraryOrder(t *testing.T) {
 		t.Errorf("wrong editor libraries: %v", e)
 	}
 }
+
+// Lumi stores where the file is on the computer of the author.
+func TestSaveLeavesOutLocalPath(t *testing.T) {
+	for config, kept := range map[string]bool{`{"path":"C:\\Users\\someone\\quiz.h5p"}`: false, `{"steps":[1]}`: true} {
+		path := fixture(t, file{"h5p.json", `{"title":"Quiz","mainLibrary":"H5P.QuestionSet"}`},
+			file{"content/content.json", testContent}, file{"content/config.json", config}, file{"content/images/a.png", "picture"})
+		p := open(t, path)
+		for range 2 { // the second time it is already gone
+			if err := p.Save(path); err != nil {
+				t.Fatal(err)
+			}
+		}
+		got := contents(t, path)
+		if _, ok := got["content/config.json"]; ok != kept || got["content/images/a.png"] != "picture" {
+			t.Errorf("%s: kept %v", config, ok)
+		}
+	}
+}

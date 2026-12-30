@@ -51,10 +51,12 @@ onmessage = ({ data, ports }) => {
   else if (data.type === 'answer') {
     const done = questions.get(data.id);
     questions.delete(data.id);
-    if (!data.file) { done(data.yes ? 'yes' : ''); return; }
-    const path = `/files/${++picked}/${data.file.name}`;
-    memory.put(path, new Uint8Array(data.file.data));
-    done(path);
+    if (!data.files?.length) { done(data.yes ? 'yes' : ''); return; }
+    done(data.files.map((file) => {
+      const path = `/files/${++picked}/${file.name}`;
+      memory.put(path, new Uint8Array(file.data));
+      return path;
+    }).join('\n'));
   } else if (running) answer(data, ports[0]);
   else early.push([data, ports[0]]);
 };

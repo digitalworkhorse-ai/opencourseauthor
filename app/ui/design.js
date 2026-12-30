@@ -186,19 +186,21 @@ function confirmRemoval() {
 const tell = (text) => { $('notice').textContent = text; $('notice').hidden = !text; };
 
 // Also called by the menu of the program.
-const savePage = () => {
+const exportAs = (address, saving, done) => {
   if (!state.open || choosing) return;
   document.activeElement?.blur(); // takes over the field in use
   run(async () => {
     if (mode === 'full') await collect(false);
-    tell(t.savingPage);
+    tell(saving);
     try {
-      const { saved, file, youtube } = await call('/api/page', {});
-      tell(!saved ? '' : t.savedPage.replace('{file}', file) + (youtube ? ' ' + t.pageYouTube : ''));
+      const { saved, file, youtube } = await call(address, {});
+      tell(saved ? done(file, youtube) : '');
     } catch (error) {
       tell('');
       throw error;
     }
   });
 };
-window.savePage = savePage;
+const savePage = () => exportAs('/api/page', t.savingPage, (file, youtube) => t.savedPage.replace('{file}', file) + (youtube ? ' ' + t.pageYouTube : ''));
+const saveScorm = () => exportAs('/api/scorm', t.savingScorm, (file) => t.savedScorm.replace('{file}', file));
+Object.assign(window, { savePage, saveScorm });

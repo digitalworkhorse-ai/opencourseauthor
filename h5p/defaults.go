@@ -16,6 +16,14 @@ type field struct {
 	DefaultNum   *float64        `json:"defaultNum"`
 	IsSubContent bool            `json:"isSubContent"`
 	Options      json.RawMessage `json:"options"` // names of libraries, if the type is library
+	Label        string          `json:"label"`
+	Description  string          `json:"description"`
+	Importance   string          `json:"importance"`
+	Optional     loose           `json:"optional"`
+	Common       bool            `json:"common"` // texts of buttons, the same in every exercise
+	Widget       string          `json:"widget"`
+	Tags         []string        `json:"tags"` // allowed in a text with formatting
+	Max          *float64        `json:"max"`
 }
 
 // translated is the part of a translation that changes default values. It has
@@ -24,6 +32,14 @@ type translated struct {
 	Default json.RawMessage `json:"default"`
 	Fields  []translated    `json:"fields"`
 	Field   *translated     `json:"field"`
+}
+
+// loose also reads "true" in quotes, as the crossword has it.
+type loose bool
+
+func (l *loose) UnmarshalJSON(raw []byte) error {
+	*l = string(raw) == "true" || string(raw) == `"true"`
+	return nil
 }
 
 // Defaults returns the content that an empty form stands for, with the default

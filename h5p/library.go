@@ -77,10 +77,13 @@ func (l *Library) File(name string) *zip.File { return l.files[name] }
 func (l *Library) ReadText(name string) (string, bool) {
 	f := l.files[name]
 	if f == nil {
-		return "", false
+		return l.withMissing(name, nil)
 	}
 	raw, err := readJSON(f)
-	return string(raw), err == nil
+	if err != nil {
+		return "", false
+	}
+	return l.withMissing(name, raw)
 }
 
 // Languages returns the languages the library is translated to.
@@ -89,6 +92,11 @@ func (l *Library) Languages() []string {
 	for file := range l.files {
 		dir, base := path.Split(file)
 		if name, ok := strings.CutSuffix(base, ".json"); ok && dir == "language/" && name != "en" && !strings.HasPrefix(name, ".") {
+			found = append(found, name)
+		}
+	}
+	for name := range missing()[l.MachineName] {
+		if l.files["language/"+name+".json"] == nil {
 			found = append(found, name)
 		}
 	}

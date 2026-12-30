@@ -2,7 +2,10 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"log"
+	"os"
+	"path/filepath"
 	"runtime"
 	"strings"
 	"sync"
@@ -62,6 +65,7 @@ func window(server *app.Server) error {
 			log.Print(err)
 		}
 	})
+	server.WatchFolder(context.Background())
 	page := "/"
 	if runtime.GOOS == "darwin" {
 		page = "/?titlebar" // the green bar is the title bar
@@ -84,8 +88,32 @@ func window(server *app.Server) error {
 	server.AskVideo = func() (string, error) {
 		return desktop.Dialog.OpenFile().AddFilter("Video", "*.mp4;*.webm").AttachToWindow(win).PromptForSingleSelection()
 	}
+	server.AskMaterial = func(folder bool) ([]string, error) {
+		dialog := desktop.Dialog.OpenFile().AttachToWindow(win)
+		if folder {
+			dialog.CanChooseDirectories(true).CanChooseFiles(false)
+			path, err := dialog.PromptForSingleSelection()
+			if path == "" {
+				return nil, err
+			}
+			return []string{path}, err
+		}
+		return dialog.AddFilter(server.Texts().Dialogs["material"], app.MaterialEndings()).PromptForMultipleSelection()
+	}
+	server.AskMedia = func(kind string, many bool) ([]string, error) {
+		label := server.Texts().Dialogs[map[string]string{"image": "picture", "audio": "audio"}[kind]]
+		dialog := desktop.Dialog.OpenFile().AddFilter(label, app.MediaEndings(kind)).AttachToWindow(win)
+		if many {
+			return dialog.PromptForMultipleSelection()
+		}
+		file, err := dialog.PromptForSingleSelection()
+		if file == "" {
+			return nil, err
+		}
+		return []string{file}, err
+	}
 	server.AskPage = func(name string) (string, error) {
-		return desktop.Dialog.SaveFile().SetFilename(name).AddFilter("HTML", "*.html").AttachToWindow(win).PromptForSingleSelection()
+		return desktop.Dialog.SaveFile().SetFilename(name).AddFilter(strings.ToUpper(filepath.Ext(name)[1:]), "*"+filepath.Ext(name)).AttachToWindow(win).PromptForSingleSelection()
 	}
 	server.AskAsset = func(kind string) (string, error) {
 		return desktop.Dialog.OpenFile().AddFilter(server.Texts().Dialogs[kind], app.AssetEndings(kind)).AttachToWindow(win).PromptForSingleSelection()
@@ -126,9 +154,12 @@ func window(server *app.Server) error {
 			return func(*application.Context) { win.ExecJS(script) }
 		}
 		file.Add(text["new"]).SetAccelerator("CmdOrCtrl+N").OnClick(run("newFile()"))
+		file.Add(text["home"]).OnClick(run("goHome()"))
 		file.Add(text["open"]).SetAccelerator("CmdOrCtrl+O").OnClick(run("openFile()"))
 		file.Add(text["save"]).SetAccelerator("CmdOrCtrl+S").OnClick(run("save()"))
+		file.Add(text["material"]).OnClick(run("showMaterial()"))
 		file.Add(text["page"]).OnClick(run("savePage()"))
+		file.Add(text["scorm"]).OnClick(run("saveScorm()"))
 		if checkForUpdates != nil {
 			file.AddSeparator()
 			file.Add(text["updates"]).OnClick(func(*application.Context) { go checkForUpdates() })
@@ -139,7 +170,20 @@ func window(server *app.Server) error {
 			languages.AddRadio(l.Name, l.Name == server.Texts().Name).OnClick(run("setLanguage('" + l.Code + "')"))
 		}
 		menu.AddRole(application.WindowMenu)
-		menu.AddSubmenu(text["help"]).Add(text["tour"]).OnClick(run("startTour()"))
+		help := menu.AddSubmenu(text["help"])
+		help.Add(text["tour"]).OnClick(run("startTour()"))
+		if folder := server.ProtocolFolder(); folder != "" {
+			help.AddSeparator()
+			on := server.ProtocolOn()
+			help.AddCheckbox(text["protocol"], on).OnClick(run(fmt.Sprintf("setProtocol(%t)", !on)))
+			help.Add(text["protocols"]).OnClick(func(*application.Context) {
+				if err := os.MkdirAll(folder, 0o700); err != nil {
+					log.Print(err)
+				} else if err := desktop.Env.OpenFileManager(folder, false); err != nil {
+					log.Print(err)
+				}
+			})
+		}
 		desktop.Menu.SetApplicationMenu(menu)
 	}
 	setMenu()

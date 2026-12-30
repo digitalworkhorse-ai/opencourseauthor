@@ -61,7 +61,7 @@ func TestLanguagesAreComplete(t *testing.T) {
 }
 
 func TestPick(t *testing.T) {
-	for want, wanted := range map[string][]string{"de": {"de-AT", "fr"}, "fr": {"xx", "fr"}, "en": {"", "xx-YY"}} {
+	for want, wanted := range map[string][]string{"de": {"de-AT", "fr"}, "fr": {"xx", "fr"}, "en": {"", "xx-YY"}, "pt-br": {"pt-PT"}, "cs": {"pt-PT", "cs-CZ"}} {
 		if got := Pick(wanted...); got != want {
 			t.Errorf("Pick(%q) = %q, want %q", wanted, got, want)
 		}

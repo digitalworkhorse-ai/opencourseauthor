@@ -1,0 +1,865 @@
+{
+  "name": "Polski",
+  "page": {
+    "create": "Nowe",
+    "open": "Otwórz",
+    "save": "Zapisz",
+    "simple": "Prosty",
+    "full": "Edytor H5P",
+    "unsaved": "Niezapisane",
+    "saved": "Zapisane",
+    "start": "Możesz też otwierać i edytować pliki .h5p z Moodle i innych platform edukacyjnych. Po prostu przeciągnij je do tego okna.",
+    "startNew": "Nowe ćwiczenie",
+    "startOpen": "Otwórz plik",
+    "newTitle": "Tytuł nowego ćwiczenia",
+    "cancel": "Anuluj",
+    "description": "Polecenie",
+    "sentences": "Zdania z lukami",
+    "sentence": "Zdanie",
+    "addSentence": "Dodaj zdanie",
+    "removeSentence": "Usuń zdanie",
+    "wordText": "Tekst",
+    "makeGap": "Zamień na lukę",
+    "makeDrag": "Ustaw do przeciągania",
+    "makeMark": "Ustaw jako rozwiązanie",
+    "gapHint": "Zaznacz słowo i kliknij „Zamień na lukę”. Luki są oznaczone gwiazdkami z obu stron.",
+    "dragHint": "Zaznacz słowo i kliknij „Ustaw do przeciągania”. Słowa do przeciągania są oznaczone gwiazdkami z obu stron.",
+    "markHint": "Zaznacz słowo, które uczniowie mają znaleźć, i kliknij „Ustaw jako rozwiązanie”. Rozwiązania są oznaczone gwiazdkami z obu stron.",
+    "noWords": "Żadne słowo nie jest jeszcze oznaczone gwiazdkami.",
+    "caseSensitive": "Uwzględniaj wielkość liter",
+    "question": "Pytanie",
+    "answers": "Odpowiedzi",
+    "answer": "Odpowiedź",
+    "correct": "Poprawna",
+    "add": "Dodaj odpowiedź",
+    "remove": "Usuń odpowiedź",
+    "noCorrect": "Zaznacz po lewej co najmniej jedną poprawną odpowiedź.",
+    "behaviour": "Ustawienia",
+    "enableRetry": "Pozwalaj na kolejne próby",
+    "enableSolutionsButton": "Pozwalaj wyświetlić rozwiązanie",
+    "randomAnswers": "Mieszaj odpowiedzi",
+    "all": "Wszystkie ustawienia w edytorze H5P",
+    "formatted": "Ten tekst zawiera formatowanie. Możesz go zmienić w edytorze H5P.",
+    "noSimpleTitle": "To ćwiczenie edytujesz w edytorze H5P",
+    "noSimple": "Dla tego typu ćwiczenia nie ma jeszcze prostego edytora.",
+    "useFull": "Otwórz edytor H5P",
+    "stay": "Najpierw wpisz tytuł. Zmiana nie została jeszcze zastosowana.",
+    "noAnswer": "Edytor H5P nie odpowiada. Spróbuj ponownie.",
+    "preview": "Podgląd",
+    "again": "Zacznij od nowa",
+    "wide": "Widok na komputerze",
+    "phone": "Widok na telefonie",
+    "exerciseLanguage": "Język ćwiczenia",
+    "appLanguage": "Język programu",
+    "system": "Język systemu",
+    "allTypes": "Pokaż wszystkie typy ćwiczeń ({count})",
+    "offline": "Wszystko działa tu bez internetu. Twoje pliki zostają na tym komputerze.",
+    "video": {
+      "title": "Tytuł wideo",
+      "choose": "Wybierz wideo",
+      "chooseHint": "MP4 lub WebM. Wideo staje się częścią ćwiczenia i działa także bez internetu.",
+      "link": "Link do YouTube lub Vimeo",
+      "linkHint": "Uczniowie będą wtedy potrzebować internetu.",
+      "useLink": "Użyj linku",
+      "badLink": "Ten link nie prowadzi do wideo.",
+      "replace": "Zmień wideo",
+      "points": "Elementy w wideo",
+      "insert": "Wstaw element",
+      "end": "Prześlij odpowiedzi",
+      "insertHint": "Odtwórz wideo w podglądzie i zatrzymaj je w wybranym miejscu. Potem wskaż, co ma się tam pojawić:",
+      "at": "Moment w wideo",
+      "badTime": "Wpisz czas w ten sposób: 1:05",
+      "note": "Notatka",
+      "noteText": "Treść notatki",
+      "show": "Pokaż w wideo",
+      "remove": "Usuń z wideo",
+      "back": "Wróć do wideo",
+      "untitled": "Jeszcze bez tekstu",
+      "must": "Wznawiaj wideo dopiero po poprawnych odpowiedziach"
+    },
+    "tour": {
+      "show": "Krótkie wprowadzenie",
+      "title": "Witaj",
+      "text": "W minutę przygotujesz swoje pierwsze ćwiczenie. Po lewej wpisujesz treść, a po prawej od razu widzisz to, co zobaczą uczniowie.",
+      "go": "Zaczynamy",
+      "skip": "Pomiń",
+      "next": "Dalej",
+      "stop": "Zakończ wprowadzenie",
+      "done": "Gotowe",
+      "exercise": "Moje pierwsze ćwiczenie",
+      "question": [
+        "Wpisz pytanie",
+        "Na przykład: Jakiego koloru jest banan? Potem naciśnij Enter."
+      ],
+      "answers": [
+        "Wpisz dwie odpowiedzi",
+        "Jedną poprawną i jedną błędną. Klawisz Enter przenosi do następnej."
+      ],
+      "tick": [
+        "Zaznacz poprawną odpowiedź",
+        "Kliknij pole wyboru po lewej stronie."
+      ],
+      "preview": [
+        "To zobaczą uczniowie",
+        "Możesz tu od razu wypróbować swoje ćwiczenie."
+      ],
+      "save": [
+        "Zapisz i gotowe",
+        "Plik możesz przesłać do Moodle i wielu innych platform edukacyjnych."
+      ]
+    },
+    "examples": {
+      "title": "Przykłady do wypróbowania",
+      "InteractiveVideo": {
+        "title": "Obieg wody w przyrodzie",
+        "points": [
+          {
+            "kind": "MultiChoice",
+            "at": 7,
+            "question": "Co się dzieje, gdy słońce ogrzewa morze?",
+            "answers": [
+              {
+                "text": "Woda paruje i unosi się w górę.",
+                "correct": true
+              },
+              {
+                "text": "Woda zamarza i zmienia się w lód.",
+                "correct": false
+              },
+              {
+                "text": "Woda zamienia się w piasek.",
+                "correct": false
+              }
+            ]
+          },
+          {
+            "kind": "TrueFalse",
+            "at": 12,
+            "question": "Chmury składają się z maleńkich kropelek wody.",
+            "correct": true
+          },
+          {
+            "kind": "Blanks",
+            "at": 22,
+            "question": "Uzupełnij zdanie.",
+            "sentences": [
+              "Woda deszczowa spływa rzekami z powrotem do *morza*."
+            ]
+          }
+        ]
+      },
+      "MultiChoice": {
+        "title": "Ssaki",
+        "question": "Które zwierzęta są ssakami?",
+        "answers": [
+          {
+            "text": "Wieloryb",
+            "correct": true
+          },
+          {
+            "text": "Rekin",
+            "correct": false
+          },
+          {
+            "text": "Nietoperz",
+            "correct": true
+          },
+          {
+            "text": "Pingwin",
+            "correct": false
+          }
+        ]
+      },
+      "TrueFalse": {
+        "title": "Ziemia",
+        "question": "Ziemia obraca się wokół własnej osi raz na dobę.",
+        "correct": true
+      },
+      "Blanks": {
+        "title": "Od kwiatu do miodu",
+        "question": "Uzupełnij brakujące słowa.",
+        "sentences": [
+          "Pszczoły zbierają z kwiatów *nektar*.",
+          "W ulu robią z niego *miód*."
+        ]
+      },
+      "DragText": {
+        "title": "Miasta w Europie",
+        "question": "Przeciągnij nazwy miast we właściwe miejsca.",
+        "sentences": [
+          "Wieża Eiffla stoi w *Paryżu*.",
+          "Koloseum znajduje się w *Rzymie*.",
+          "Big Ben znajduje się w *Londynie*."
+        ]
+      },
+      "MarkTheWords": {
+        "title": "Znajdź owoce",
+        "question": "Zaznacz wszystkie owoce.",
+        "sentences": [
+          "Na targu można kupić *jabłka*, ziemniaki, *gruszki*, cebulę i *czereśnie*."
+        ]
+      },
+      "CoursePresentation": {
+        "title": "Jak rośnie roślina",
+        "slides": [
+          {
+            "heading": "Jak rośnie roślina"
+          },
+          {
+            "heading": "Czego potrzebują rośliny",
+            "text": "Rośliny same wytwarzają swój pokarm. Potrzebują do tego:\n- światła\n- wody\n- powietrza"
+          },
+          {
+            "heading": "Co pamiętasz?",
+            "kind": "MultiChoice",
+            "question": "Czego roślina potrzebuje do wzrostu?",
+            "answers": [
+              {
+                "text": "Światła",
+                "correct": true
+              },
+              {
+                "text": "Wody",
+                "correct": true
+              },
+              {
+                "text": "Ciemności",
+                "correct": false
+              }
+            ]
+          },
+          {
+            "heading": "Od nasiona do kwiatu",
+            "text": "Najpierw z nasiona wyrasta korzeń.\nPotem łodyga pnie się ku światłu.",
+            "kind": "Blanks",
+            "question": "Uzupełnij zdanie.",
+            "sentences": [
+              "Wodę z gleby pobiera *korzeń*."
+            ]
+          }
+        ]
+      }
+    },
+    "savePage": "Zapisz jako stronę internetową",
+    "savingPage": "Tworzenie strony internetowej…",
+    "savedPage": "Plik {file} został zapisany. Kliknij go dwukrotnie, aby otworzyć ćwiczenie, także bez internetu.",
+    "pageYouTube": "Wideo z YouTube działa tylko wtedy, gdy strona znajduje się na serwerze internetowym.",
+    "design": {
+      "title": "Motyw",
+      "about": "Obowiązuje we wszystkich twoich ćwiczeniach: w podglądzie i na zapisanych stronach internetowych.",
+      "color": "Kolor główny",
+      "code": "Kod koloru",
+      "badColor": "Wpisz kod koloru w ten sposób: #1a6b8f",
+      "darker": "Biały tekst na tym kolorze byłby słabo czytelny. Przyciski mają dlatego ciemniejszy kolor {color}.",
+      "font": "Tekst",
+      "standard": "Standard H5P",
+      "ownFont": "Własny plik czcionki…",
+      "logo": "Logo",
+      "pick": "Wybierz",
+      "removeLogo": "Usuń logo",
+      "moodle": "Po przesłaniu pliku .h5p do Moodle o wyglądzie decyduje Moodle.",
+      "yours": "Twoje motywy",
+      "without": "Bez motywu",
+      "templates": "Nowy motyw z szablonu",
+      "second": "Drugi kolor",
+      "background": "Tło",
+      "none": "Brak",
+      "reset": "Usuń kolor",
+      "colors": "Kolory",
+      "fromLogo": "Użyj kolorów z logo",
+      "greyLogo": "W tym logo nie ma wyrazistego koloru.",
+      "header": "Nagłówek strony",
+      "headers": {
+        "none": "Tylko logo",
+        "plain": "Z tytułem",
+        "color": "Kolorowy"
+      },
+      "place": "Wyrównanie",
+      "places": {
+        "none": "Do lewej",
+        "center": "Do środka",
+        "right": "Do prawej"
+      },
+      "footer": "Stopka",
+      "shapes": "Czcionka i kształt",
+      "heading": "Nagłówki",
+      "sameFont": "Jak tekst",
+      "corner": "Rogi",
+      "corners": {
+        "square": "Ostre",
+        "none": "Normalne",
+        "round": "Zaokrąglone"
+      },
+      "name": "Nazwa",
+      "remove": "Usuń motyw",
+      "removeText": "Motyw „{name}” zostanie usunięty. Tego nie można cofnąć.",
+      "names": {
+        "forest": "Las",
+        "sea": "Morze",
+        "sun": "Słońce",
+        "berry": "Jagoda",
+        "slate": "Łupek",
+        "board": "Tablica"
+      },
+      "top": "Logo i nagłówek strony",
+      "share": "Eksportuj motyw…",
+      "shareAbout": "Jeden plik z kolorami, czcionkami i logo, który możesz przekazać innym",
+      "read": "Importuj motyw…",
+      "readAbout": "Otwórz motyw otrzymany od innej osoby",
+      "shared": "Plik {file} został zapisany. Inni mogą go dodać w tym miejscu poleceniem „Importuj motyw”."
+    },
+    "saveMore": "Inne formaty",
+    "saveFile": "Zapisz jako plik H5P",
+    "saveFileAbout": "Do Moodle i innych platform edukacyjnych",
+    "savePageAbout": "Jeden plik otwierany w przeglądarce, działa bez internetu",
+    "saveScorm": "Zapisz jako pakiet SCORM",
+    "saveScormAbout": "Do platform edukacyjnych bez H5P, przekazuje wynik i ukończenie",
+    "savingScorm": "Tworzenie pakietu SCORM…",
+    "savedScorm": "Plik {file} został zapisany. Prześlij go na swoją platformę edukacyjną bez rozpakowywania.",
+    "slides": {
+      "all": "Slajdy",
+      "add": "Dodaj slajd",
+      "remove": "Usuń slajd",
+      "up": "Przesuń w górę",
+      "down": "Przesuń w dół",
+      "count": "Slajd {number} z {total}",
+      "empty": "Pusty slajd",
+      "back": "Wszystkie slajdy",
+      "backToSlide": "Wróć do slajdu",
+      "previous": "Poprzedni slajd",
+      "next": "Następny slajd",
+      "heading": "Nagłówek slajdu",
+      "text": "Tekst",
+      "picture": "Obrazek",
+      "alt": "Co przedstawia obrazek?",
+      "replace": "Zmień obrazek",
+      "listHint": "Na początku wiersza: „- ” lub „1. ” tworzy listę, a „# ” nagłówek. Tekst między **gwiazdkami** będzie pogrubiony.",
+      "insert": "Dodaj do slajdu",
+      "take": "Usuń ze slajdu",
+      "place": "Zmień układ w edytorze H5P"
+    },
+    "protocolOn": "Dziennik jest włączony. Zapisuje twoje działania i treści i zostaje na tym komputerze.",
+    "protocolOff": "Dziennik jest wyłączony.",
+    "forms": {
+      "title": "Tytuł",
+      "front": "Przód",
+      "back": "Tył",
+      "addCard": "Dodaj kartę",
+      "remove": "Usuń",
+      "addPicture": "Dodaj obrazek",
+      "removePicture": "Usuń obrazek",
+      "randomCards": "Mieszaj karty",
+      "questions": "Pytania",
+      "addQuestion": "Dodaj pytanie",
+      "right": "Poprawna odpowiedź",
+      "wrong": "Błędna odpowiedź",
+      "addWrong": "Dodaj błędną odpowiedź",
+      "mixed": "Poprawna odpowiedź jest tu zawsze pierwsza. Uczniowie widzą odpowiedzi w losowej kolejności.",
+      "soundEffectsEnabled": "Odtwarzaj dźwięki",
+      "step": "Wybór {number}",
+      "rightStatement": "Prawdziwe stwierdzenie",
+      "wrongStatement": "Fałszywe stwierdzenie",
+      "addStatement": "Dodaj fałszywe stwierdzenie",
+      "addStep": "Dodaj kolejny wybór",
+      "keywords": "Oczekiwane słowa kluczowe",
+      "keyword": "Słowo kluczowe",
+      "also": "Zaliczane również",
+      "keywordHint": "Każde słowo kluczowe znalezione w odpowiedzi daje punkty. Równorzędne słowa oddziel przecinkami.",
+      "addKeyword": "Dodaj słowo kluczowe",
+      "sample": "Przykładowe rozwiązanie",
+      "inOrder": "Akapity we właściwej kolejności",
+      "paragraph": "Akapit",
+      "addParagraph": "Dodaj akapit",
+      "orderHint": "Uczniowie widzą akapity w losowej kolejności i je porządkują.",
+      "word": "Hasło",
+      "clue": "Wskazówka",
+      "addWord": "Dodaj hasło",
+      "enableInstantFeedback": "Sprawdzaj litery od razu",
+      "words": "Słowa, po jednym w wierszu",
+      "slanted": "Ukrywaj słowa także wspak i na ukos",
+      "showVocabulary": "Pokazuj szukane słowa",
+      "findTask": "Znajdź wszystkie słowa.",
+      "panels": "Rozwijane sekcje",
+      "heading": "Nagłówek",
+      "addPanel": "Dodaj sekcję",
+      "intro": "Wstęp",
+      "events": "Wydarzenia",
+      "event": "Wydarzenie",
+      "date": "Data",
+      "addEvent": "Dodaj wydarzenie",
+      "dateHint": "Jako data wystarczy rok. Możesz też podać dzień, na przykład {example}.",
+      "badDate": "Wpisz sam rok lub datę w postaci {example}.",
+      "passPercentage": "Próg zaliczenia (w procentach)",
+      "randomQuestions": "Mieszaj pytania",
+      "backwards": "Pozwalaj wracać do wcześniejszych pytań",
+      "backToQuiz": "Wróć do quizu",
+      "onPage": "Na tej stronie",
+      "addToPage": "Dodaj do strony",
+      "backToPage": "Wróć do strony",
+      "chapters": "Rozdziały",
+      "chapter": "Rozdział {number}",
+      "chapterTitle": "Tytuł rozdziału",
+      "addChapter": "Dodaj rozdział",
+      "allChapters": "Wszystkie rozdziały",
+      "backToChapter": "Wróć do rozdziału",
+      "emptyChapter": "Jeszcze pusty",
+      "defaultTableOfContents": "Pokazuj spis treści od razu",
+      "displaySummary": "Na końcu pokazuj podsumowanie wyników",
+      "addPictures": "Dodaj obrazki",
+      "choosePictures": "Wybierz obrazki",
+      "chooseHint": "Wybierz kilka obrazków naraz lub przeciągnij je do tego okna.",
+      "atLeast": "Najmniejsza liczba obrazków w tym typie ćwiczenia: {count}.",
+      "found": "Tekst po znalezieniu pary",
+      "addSecond": "Dodaj inny obrazek do pary",
+      "pairHint": "Bez drugiego obrazka parę tworzą dwa takie same obrazki.",
+      "sequenceHint": "Ułóż tu obrazki we właściwej kolejności. Uczniowie zobaczą je pomieszane.",
+      "before": "Przed",
+      "after": "Po",
+      "label": "Podpis",
+      "about": "Tekst do obrazka",
+      "slider": "Kierunek suwaka",
+      "sideways": "W lewo i w prawo",
+      "upDown": "W górę i w dół",
+      "showLabels": "Pokazuj podpisy przy suwaku",
+      "otherMedia": "Ten element edytujesz w edytorze H5P.",
+      "solution": "Rozwiązanie",
+      "solutionButton": "Tekst przycisku odsłaniającego rozwiązanie",
+      "spot": "Miejsce {number}",
+      "moveSpot": "Przeciągnij, aby przesunąć",
+      "addSpot": "Dodaj miejsce na środku",
+      "spots": "Miejsca na obrazku",
+      "hotspotHint": "Kliknij miejsce na obrazku i wpisz do niego tekst. Punkty możesz przesuwać, przeciągając je.",
+      "numbered": "Numeruj punkty",
+      "spotColor": "Kolor punktów",
+      "findHint": "Kliknij miejsce, które trzeba znaleźć. Przeciągnij je, aby je przesunąć, lub przeciągnij jego róg, aby zmienić rozmiar. Kolejne miejsca mogą też być błędne.",
+      "feedback": "Informacja zwrotna po kliknięciu",
+      "rightSpot": "To jest poprawne miejsce",
+      "missed": "Kliknięcie w innym miejscu",
+      "missedText": "Informacja zwrotna",
+      "freeLayout": "To ćwiczenie ma własny układ. Edytujesz je w edytorze H5P.",
+      "dragHint": "Kliknij miejsce na obrazku i wpisz słowo, które tam pasuje. Uczniowie przeciągają słowa na właściwe miejsca.",
+      "dragWords": "Słowa na obrazku",
+      "dragWord": "Słowo",
+      "moreWords": "Słowa, które nie pasują do obrazka",
+      "addMoreWord": "Dodaj błędne słowo",
+      "values": "Wartości",
+      "value": "Wartość",
+      "addValue": "Dodaj wartość",
+      "badValue": "Wpisz liczbę, która nie jest ujemna.",
+      "color": "Kolor",
+      "chartKind": "Rodzaj wykresu",
+      "pie": "Wykres kołowy",
+      "bars": "Wykres słupkowy",
+      "sum": "Rodzaj działania",
+      "level": "Poziom trudności",
+      "fractions": "Używaj też ułamków",
+      "sumCount": "Liczba zadań",
+      "addSound": "Wybierz nagranie",
+      "replaceSound": "Zmień nagranie",
+      "sound": "Nagranie",
+      "soundHint": "MP3, M4A, OGG lub WAV. Możesz też przeciągnąć plik do tego okna.",
+      "player": "Odtwarzacz",
+      "playerButton": "Prosty przycisk",
+      "playerFull": "Pasek z czasem i głośnością",
+      "dictated": "Zdania do odsłuchania",
+      "addSounds": "Dodaj kilka nagrań naraz",
+      "dictationHint": "Każde zdanie wymaga nagrania. Zapisz je dokładnie tak, jak mają je napisać uczniowie.",
+      "ignorePunctuation": "Nie oceniaj interpunkcji",
+      "pairTask": "Przeciągnij na siebie obrazki, które do siebie pasują.",
+      "sequenceTask": "Ułóż obrazki we właściwej kolejności.",
+      "moreKinds": "Pokaż więcej",
+      "sums": {
+        "addition": "Dodawanie",
+        "subtraction": "Odejmowanie",
+        "multiplication": "Mnożenie",
+        "division": "Dzielenie",
+        "equations": "Równania"
+      },
+      "levels": {
+        "basic": "Łatwy",
+        "intermediate": "Średni",
+        "advanced": "Trudny"
+      },
+      "choosePicture": "Wybierz obrazek",
+      "dictationTask": "Słuchaj uważnie i zapisz to, co słyszysz.",
+      "previewWaits": "Podgląd pojawi się, gdy dodasz wszystkie potrzebne obrazki."
+    },
+    "pictures": {
+      "title": "Wstaw obrazek",
+      "words": "Czego szukasz?",
+      "search": "Szukaj",
+      "own": "Wybierz własny obrazek",
+      "searching": "Szukanie obrazków…",
+      "loading": "Wczytywanie obrazka…",
+      "none": "Brak pasujących obrazków. Spróbuj użyć innego lub prostszego słowa.",
+      "offline": "Nie można połączyć się z Wikimedia Commons. Sprawdź połączenie z internetem.",
+      "sent": "Wolne obrazki z Wikimedia Commons. Wyszukiwane słowa są tam wysyłane. Autor i licencja zostaną zapisane w ćwiczeniu.",
+      "ownMany": "Wybierz własne obrazki",
+      "use": "Wstaw",
+      "useMany": "Wstaw ({count})",
+      "titleMany": "Wstaw obrazki"
+    },
+    "material": {
+      "title": "Moje materiały",
+      "text": "Dodaj tu foldery i pliki, których często potrzebujesz. Możesz ich używać w każdym ćwiczeniu. Pliki zostają na swoim miejscu i nie są zmieniane.",
+      "addFolder": "Dodaj folder",
+      "addFiles": "Dodaj pliki",
+      "newOne": "Nowa kolekcja",
+      "name": "Nazwa kolekcji",
+      "remove": "Usuń kolekcję",
+      "leave": "Usuń z kolekcji",
+      "missing": "nie znaleziono",
+      "empty": "Brak odpowiednich plików",
+      "documents": "Dokumenty",
+      "pictures": "Obrazki",
+      "videos": "Wideo",
+      "use": "AI może korzystać z tych materiałów",
+      "useHint": "Gdy AI tworzy lub zmienia ćwiczenie, pasujące fragmenty tekstu i nazwy plików obrazków są wysyłane do twojego dostawcy AI. Możesz to wyłączyć osobno dla każdej kolekcji.",
+      "reading": "Odczytywanie materiałów…",
+      "silent": "Te dokumenty nie zawierają tekstu, który można odczytać, na przykład dlatego, że są skanami: {files}",
+      "sources": "Źródła: {files}",
+      "page": "s. {pages}",
+      "slide": "slajd {pages}",
+      "done": "Gotowe",
+      "search": "Szukaj w nazwach plików",
+      "mine": "Obrazki z twoich materiałów",
+      "none": "W twoich materiałach nic nie pasuje.",
+      "more": "Jest więcej wyników. Zawęź wyszukiwanie słowem z nazwy pliku.",
+      "choose": "Z moich materiałów"
+    },
+    "home": "Strona startowa",
+    "goOn": "Wróć do „{file}”",
+    "exampleList": "Przykłady",
+    "drop": {
+      "unknown": "Ten plik tu nie pasuje. Możesz użyć plików .h5p, obrazków (PNG, JPG, GIF), wideo (MP4, WebM) i nagrań (MP3, M4A, OGG, WAV).",
+      "openFirst": "Najpierw otwórz ćwiczenie lub utwórz nowe. Potem możesz przeciągać obrazki, wideo i nagrania.",
+      "noPlace": "W tym widoku nie ma miejsca na ten plik.",
+      "adding": "Dodawanie plików…"
+    },
+    "recent": "Ostatnio otwierane",
+    "forget": "Wyczyść listę",
+    "draft": "niezapisane",
+    "removeDraft": "Usuń wersję roboczą",
+    "removeDraftText": "Ćwiczenie „{file}” nie zostało nigdy zapisane i nie będzie można go odzyskać."
+  },
+  "groups": {
+    "simple": "Najczęściej używane",
+    "questions": "Pytania",
+    "pictures": "Obrazki",
+    "cards": "Karty i gry",
+    "longer": "Dłuższe treści",
+    "show": "Prezentowanie treści"
+  },
+  "types": {
+    "MultiChoice": [
+      "Pytanie wyboru",
+      "Jedno pytanie, jedna lub kilka poprawnych odpowiedzi"
+    ],
+    "TrueFalse": [
+      "Prawda czy fałsz",
+      "Oceń, czy stwierdzenie jest prawdziwe"
+    ],
+    "Blanks": [
+      "Uzupełnij luki",
+      "Wpisz brakujące słowa"
+    ],
+    "DragText": [
+      "Przeciągnij słowa",
+      "Przeciągnij słowa w luki w tekście"
+    ],
+    "MarkTheWords": [
+      "Zaznacz słowa",
+      "Znajdź właściwe słowa w tekście"
+    ],
+    "QuestionSet": [
+      "Quiz",
+      "Kilka pytań różnego typu po kolei"
+    ],
+    "SingleChoiceSet": [
+      "Szybkie pytania",
+      "Krótkie pytania z jedną poprawną odpowiedzią"
+    ],
+    "Summary": [
+      "Podsumowanie",
+      "Ułóż podsumowanie z prawdziwych stwierdzeń"
+    ],
+    "Essay": [
+      "Odpowiedź otwarta",
+      "Napisz odpowiedź i otrzymaj informację zwrotną o słowach kluczowych"
+    ],
+    "SortParagraphs": [
+      "Uporządkuj akapity",
+      "Ułóż akapity we właściwej kolejności"
+    ],
+    "Dictation": [
+      "Dyktando",
+      "Słuchaj zdań i je zapisuj"
+    ],
+    "ArithmeticQuiz": [
+      "Quiz rachunkowy",
+      "Liczenie na czas"
+    ],
+    "GuessTheAnswer": [
+      "Odgadnij odpowiedź",
+      "Obejrzyj obrazek, zgadnij i odsłoń rozwiązanie"
+    ],
+    "DragQuestion": [
+      "Przeciągnij i upuść",
+      "Przeciągnij teksty i obrazki na właściwe miejsca"
+    ],
+    "ImageHotspots": [
+      "Obrazek z punktami",
+      "Punkty na obrazku, które otwierają teksty lub wideo"
+    ],
+    "ImageHotspotQuestion": [
+      "Znajdź miejsce",
+      "Kliknij właściwe miejsce na obrazku"
+    ],
+    "ImagePair": [
+      "Dopasuj obrazki",
+      "Połącz obrazki, które do siebie pasują"
+    ],
+    "ImageSequencing": [
+      "Uporządkuj obrazki",
+      "Ułóż obrazki we właściwej kolejności"
+    ],
+    "ImageSlider": [
+      "Galeria obrazków",
+      "Przeglądaj kolejne obrazki"
+    ],
+    "ImageJuxtaposition": [
+      "Przed i po",
+      "Porównaj dwa obrazki za pomocą suwaka"
+    ],
+    "Agamotto": [
+      "Przenikanie obrazków",
+      "Przechodź suwakiem od obrazka do obrazka"
+    ],
+    "Collage": [
+      "Kolaż",
+      "Ułóż razem kilka obrazków"
+    ],
+    "Dialogcards": [
+      "Fiszki",
+      "Karty do odwracania, na przykład ze słówkami"
+    ],
+    "Flashcards": [
+      "Karty z pytaniami",
+      "Obrazek i pytanie, odpowiedź trzeba wpisać"
+    ],
+    "MemoryGame": [
+      "Znajdź pary",
+      "Odkrywaj karty i szukaj par obrazków"
+    ],
+    "Crossword": [
+      "Krzyżówka",
+      "Powstaje z twoich haseł i wskazówek"
+    ],
+    "FindTheWords": [
+      "Wykreślanka",
+      "Znajdź słowa ukryte w siatce liter"
+    ],
+    "GameMap": [
+      "Mapa gry",
+      "Ćwiczenia jako etapy na mapie"
+    ],
+    "InteractiveVideo": [
+      "Interaktywne wideo",
+      "Wideo z pytaniami i notatkami"
+    ],
+    "CoursePresentation": [
+      "Prezentacja",
+      "Slajdy z ćwiczeniami"
+    ],
+    "InteractiveBook": [
+      "Interaktywna książka",
+      "Kilka rozdziałów z tekstami, wideo i ćwiczeniami"
+    ],
+    "Column": [
+      "Strona",
+      "Teksty, multimedia i ćwiczenia jedno pod drugim"
+    ],
+    "BranchingScenario": [
+      "Scenariusz z decyzjami",
+      "Każda decyzja prowadzi inną drogą"
+    ],
+    "DocumentationTool": [
+      "Cele i refleksja",
+      "Formularz do zapisania celów i ich podsumowania"
+    ],
+    "Accordion": [
+      "Akordeon",
+      "Teksty do rozwijania"
+    ],
+    "Timeline": [
+      "Oś czasu",
+      "Wydarzenia w porządku chronologicznym"
+    ],
+    "Chart": [
+      "Wykres",
+      "Słupkowy lub kołowy, z twoich liczb"
+    ],
+    "Audio": [
+      "Audio",
+      "Odtwórz nagranie"
+    ]
+  },
+  "menu": {
+    "file": "Plik",
+    "language": "Język",
+    "new": "Nowe",
+    "open": "Otwórz…",
+    "save": "Zachowaj",
+    "updates": "Sprawdź uaktualnienia…",
+    "help": "Pomoc",
+    "tour": "Wprowadzenie",
+    "page": "Zachowaj jako stronę internetową…",
+    "scorm": "Zachowaj jako pakiet SCORM…",
+    "protocol": "Zapisuj dziennik",
+    "protocols": "Pokaż dzienniki",
+    "material": "Moje materiały…",
+    "home": "Strona startowa"
+  },
+  "dialogs": {
+    "unsaved": "Niezapisane zmiany",
+    "unsavedText": "Niektóre zmiany mogą być niezapisane. Kontynuować bez zapisywania?",
+    "continue": "Kontynuuj",
+    "cancel": "Anuluj",
+    "cannotOpen": "Nie można otworzyć tego pliku",
+    "update": "Uaktualnienie",
+    "updateReady": "Wersja {version} jest gotowa. Uruchomić program ponownie teraz?",
+    "restart": "Uruchom ponownie",
+    "later": "Później",
+    "updateLatest": "Masz najnowszą wersję: {version}.",
+    "updateOffline": "Nie udało się sprawdzić uaktualnień. Spróbuj ponownie później.",
+    "updateFailed": "Nie udało się zainstalować uaktualnienia. Możesz dalej pracować w obecnej wersji.",
+    "pageTooLarge": "Ćwiczenie jest za duże na jeden plik. Użyj mniejszych wideo lub obrazków.",
+    "logo": "Logo",
+    "font": "Czcionki",
+    "design": "Motyw",
+    "badDesign": "Ten plik nie zawiera motywu lub jest uszkodzony.",
+    "newerDesign": "Ten motyw pochodzi z nowszej wersji. Najpierw uaktualnij program.",
+    "heading": "Czcionki",
+    "picture": "Obrazki",
+    "material": "Dokumenty, obrazki i wideo",
+    "audio": "Nagrania"
+  },
+  "ai": {
+    "newTask": "O czym ma być ćwiczenie? Wpisz temat lub wklej tekst",
+    "beginTask": "Czego potrzebujesz? Na przykład: pięć pytań o bezpieczeństwo pożarowe",
+    "optionalNew": "AI zaproponuje plan, a potem napisze ćwiczenie.",
+    "sentText": "Twój tekst trafi do {provider}, a słowa do wyszukania obrazków do Wikimedia Commons.",
+    "changeTask": "Co chcesz zmienić?",
+    "make": "Utwórz",
+    "go": "Zmień",
+    "choosing": "Planowanie ćwiczenia…",
+    "making": "Tworzenie ćwiczenia…",
+    "changing": "Poprawianie ćwiczenia…",
+    "working": "Zwykle trwa to mniej niż minutę.",
+    "sent": "Twój tekst i to ćwiczenie trafią do {provider}, a słowa do wyszukania obrazków do Wikimedia Commons. Sprawdź wynik.",
+    "optional": "AI może napisać lub poprawić ćwiczenie.",
+    "account": "Konto AI",
+    "before": "Przed zmianą",
+    "after": "Po zmianie",
+    "connect": "Połącz z AI",
+    "connectText": "AI może tworzyć ćwiczenia na podstawie tematu lub tekstu i zmieniać je na twoją prośbę. Korzystasz z własnego konta i płacisz dostawcy, a nie nam. Wszystko inne działa bez AI.",
+    "connected": "Połączono z {provider}",
+    "disconnect": "Rozłącz",
+    "chatgpt": "Kontynuuj z ChatGPT",
+    "chatgptText": "Korzysta z twojego abonamentu ChatGPT lub ze środków na koncie. Logujesz się w przeglądarce.",
+    "waiting": "Dokończ logowanie w przeglądarce.",
+    "usingPlan": "Używany jest abonament ChatGPT",
+    "manageUsage": "Zarządzaj wykorzystaniem",
+    "gotIt": "Rozumiem",
+    "planTitle": "Korzystasz z abonamentu ChatGPT",
+    "planText": "To, co AI pisze w OpenCourseAuthor, wlicza się do limitu twojego abonamentu ChatGPT. Możesz nim zarządzać w ustawieniach ChatGPT.",
+    "claudeCodeText": "Korzysta z twojego abonamentu Claude. Na tym komputerze musi być zainstalowany program Claude Code, w którym trzeba się zalogować. OpenCourseAuthor nie widzi twoich danych logowania.",
+    "claudeCodeGet": "Skonfiguruj Claude Code",
+    "claudeCodeMissing": "Na tym komputerze nie ma programu Claude Code albo trzeba się w nim zalogować. Otwórz Claude Code, zaloguj się i spróbuj ponownie.",
+    "claudeText": "Wymaga klucza API z Claude Console. W innych programach nie można zalogować się abonamentem Claude, ale Max, Ultra i Team obejmują miesięczne środki na API.",
+    "openaiText": "Wymaga klucza API z platformy OpenAI. Płacisz za faktyczne użycie.",
+    "key": "Klucz API",
+    "useKey": "Połącz",
+    "createKey": "Utwórz klucz",
+    "kept": "Klucz zostaje w magazynie haseł tego komputera.",
+    "failed": "Nie udało się uzyskać przydatnego wyniku. Twoje ćwiczenie nie zostało zmienione. Spróbuj ponownie lub zmieniaj mniej naraz.",
+    "refused": "Dostawca odrzucił tę prośbę.",
+    "badKey": "Dostawca nie akceptuje tego klucza lub logowania.",
+    "limit": "Limit na twoim koncie jest obecnie wyczerpany.",
+    "offline": "Nie można połączyć się z dostawcą.",
+    "notConnected": "Nie połączono z AI.",
+    "sentTextMaterial": "Twój tekst i pasujące materiały trafią do {provider}, a słowa do wyszukania obrazków do Wikimedia Commons.",
+    "sentMaterial": "Twój tekst, to ćwiczenie i pasujące materiały trafią do {provider}, a słowa do wyszukania obrazków do Wikimedia Commons. Sprawdź wynik.",
+    "outline": "Plan ćwiczenia",
+    "outlineText": "Zmień lub usuń to, co nie pasuje. Potem AI napisze ćwiczenie.",
+    "exerciseTitle": "Tytuł",
+    "point": "Punkt planu",
+    "addPoint": "Dodaj punkt",
+    "removePoint": "Usuń punkt",
+    "costs": "Szacowany koszt: około {cost}. Opłatę pobiera twój dostawca.",
+    "costPlan": "Wlicza się to do limitu twojego abonamentu.",
+    "checking": "Szukanie błędów w ćwiczeniu…",
+    "check": "Sprawdź błędy",
+    "notChecked": "Nie udało się sprawdzić błędów.",
+    "folder": "Ćwiczenia z folderu",
+    "folderShort": "AI zamienia każdy dokument z folderu w gotowe ćwiczenie.",
+    "folderOpen": "Skonfiguruj folder",
+    "folderText": "Umieść dokumenty w folderze. Gdy OpenCourseAuthor jest otwarty, AI tworzy z każdego z nich ćwiczenie. Gotowe ćwiczenia znajdziesz tam w podfolderze „{folder}”.",
+    "folderPick": "Wybierz folder",
+    "folderOther": "Wybierz inny folder",
+    "folderMissing": "Nie znaleziono folderu.",
+    "folderKind": "Typ ćwiczenia",
+    "folderAny": "Decyduje AI",
+    "folderFormat": "Zapisz jako",
+    "folderPage": "Strona internetowa",
+    "folderLimit": "Maksymalna liczba dokumentów w miesiącu",
+    "folderTask": "Życzenia do wszystkich ćwiczeń",
+    "folderTaskHint": "np. dziesięć pytań prostym językiem",
+    "folderCount": "Gotowe w tym miesiącu: {count} z {limit}",
+    "folderWaiting": "Pozostało: {count}",
+    "folderCost": "Szacowany koszt: do około {cost} za każdy dokument",
+    "folderFull": "Limit na ten miesiąc został osiągnięty.",
+    "folderNow": "Przetwarzanie „{file}”…",
+    "folderFailed": "Nie udało się",
+    "folderAgain": "Powtórz",
+    "noText": "Brak tekstu do odczytania",
+    "folderStart": "Włącz",
+    "folderStop": "Wyłącz",
+    "folderSent": "Dokumenty są wysyłane do {provider}, a słowa do wyszukania obrazków do Wikimedia Commons. Sprawdź ćwiczenia, zanim je udostępnisz.",
+    "claudeApp": "Używaj w aplikacji Claude",
+    "claudeAppText": "Dzięki temu rozszerzeniu Claude tworzy i zmienia ćwiczenia bezpośrednio w rozmowie. Znajdziesz je w swoich dokumentach, w folderze „OpenCourseAuthor”.",
+    "claudeAppSave": "Zapisz rozszerzenie",
+    "claudeAppSaved": "Zapisano. Kliknij plik dwukrotnie, aby zainstalować go w aplikacji Claude."
+  },
+  "h5p": {
+    "Title": "Tytuł",
+    "License": "Licencja",
+    "License Version": "Wersja licencji",
+    "License Extras": "Dodatkowe informacje o licencji",
+    "Years (from)": "Rok (od)",
+    "Years (to)": "Rok (do)",
+    "Year(s)": "Rok lub lata",
+    "Source": "Źródło",
+    "Author": "Autor",
+    "Author's name": "Imię i nazwisko autora",
+    "Author's role": "Rola autora",
+    "Author comments": "Uwagi autora",
+    "Changelog": "Historia zmian",
+    "Changed by": "Autor zmiany",
+    "Date": "Data",
+    "Description of change": "Opis zmiany",
+    "Copyright information": "Informacje o prawach autorskich",
+    "Undisclosed": "Nie podano",
+    "Public Domain": "Domena publiczna",
+    "Assistive Technologies label": "Etykieta dla czytników ekranu",
+    "Fullscreen": "Pełny ekran",
+    "Disable fullscreen": "Zamknij pełny ekran",
+    "Close": "Zamknij",
+    "Cancel": "Anuluj",
+    "Confirm": "Potwierdź",
+    "Confirm action": "Potwierdź działanie",
+    "Show more": "Pokaż więcej",
+    "Show less": "Pokaż mniej",
+    "Please confirm that you wish to proceed. This action is not reversible.": "Czy na pewno chcesz kontynuować? Tego działania nie można cofnąć."
+  }
+}

@@ -11,6 +11,7 @@ import (
 	"log"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"syscall/js"
 
 	"github.com/digitalworkhorse-ai/opencourseauthor/app"
@@ -67,7 +68,11 @@ func main() {
 		return pick(".h5p")
 	}
 	server.AskVideo = func() (string, error) { return pick(".mp4,.webm") }
-	server.AskAsset = func(kind string) (string, error) { return pick(app.PickerEndings(kind)) }
+	server.AskAsset = func(kind string) (string, error) { return pick(app.PickerEndings(app.AssetEndings(kind))) }
+	server.AskMedia = func(kind string, many bool) ([]string, error) {
+		files, err := ask(map[bool]string{true: "pickMany", false: "pick"}[many], app.PickerEndings(app.MediaEndings(kind)))
+		return strings.FieldsFunc(files, func(r rune) bool { return r == '\n' }), err
+	}
 	server.AskTarget, server.AskPage = target, target
 	server.AskDesign = func(name string) (string, error) {
 		if name == "" {

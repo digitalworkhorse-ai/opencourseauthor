@@ -6,20 +6,47 @@ let inside = null; // number of the point that is open, null: the list
 let at = 0; // where the video in the preview stands, in seconds
 let duration = 0;
 let replacing = false; // another video is being picked
+let needsEnd = false; // the video is new, so the page for the answers has to go to its end
 
-const pointPath = () => (inside === null ? [] : ['interactiveVideo', 'assets', 'interactions', inside, 'action', 'params']);
-const pointsOf = (content) => content.interactiveVideo?.assets?.interactions || [];
+// Types that hold other exercises: where their list is, and in which field of
+// an entry the exercise is. slide is the open slide or chapter.
+const holders = {
+  InteractiveVideo: { list: () => ['interactiveVideo', 'assets', 'interactions'], field: 'action' },
+  CoursePresentation: { list: () => ['presentation', 'slides', slide ?? 0, 'elements'], field: 'action' },
+  QuestionSet: { list: () => ['questions'] },
+  Column: { list: () => ['content'], field: 'content' },
+  InteractiveBook: { list: () => ['chapters', slide ?? 0, 'params', 'content'], field: 'content' },
+};
+const mainKind = () => (state.library || '').split(' ')[0].replace('H5P.', '');
+const holder = () => holders[mainKind()];
+const walk = (content, path) => path.reduce((node, step) => node?.[step], content);
+
+const listPath = () => holder()?.list() || [];
+const partPath = (number) => [...listPath(), number, ...(holder().field ? [holder().field] : [])];
+const partOf = (entry) => (holder().field ? entry[holder().field] : entry);
+const pointPath = () => (inside === null ? [] : [...partPath(inside), 'params']);
+// The points in a video, the things on the open slide, the questions in a quiz.
+const pointsOf = (content) => (holder() && walk(content, listPath())) || [];
 // The content that the open editor works on: the exercise or a point in it.
-const here = () => (inside === null ? state.content : pointsOf(state.content)[inside].action.params);
-const kindOf = () => (inside === null ? state.library : pointsOf(state.content)[inside].action.library).split(' ')[0];
+const here = () => walk(state.content, pointPath());
+const kindOf = () => (inside === null ? state.library : partOf(pointsOf(state.content)[inside]).library).split(' ')[0];
+// Has a simple editor that can be opened inside another exercise.
+const opensInside = (kind) => !!simpleEditors['H5P.' + kind] && !holders[kind];
+
+// What the preview shows: the part that is open, or everything.
+function previewPlace() {
+  if (mainKind() === 'CoursePresentation') return `at=${slide ?? at}`;
+  if (inside !== null) return 'part=' + partPath(inside).join('/');
+  return slide !== null ? 'part=chapters/' + slide : `at=${at}`;
+}
 const savePoints = (points) => (state.content.interactiveVideo.assets
   ? { path: ['interactiveVideo', 'assets', 'interactions'], value: points }
   : { path: ['interactiveVideo', 'assets'], value: { interactions: points } });
 
 function resetVideo() {
-  inside = null;
+  inside = slide = null;
   at = duration = 0;
-  replacing = false;
+  replacing = needsEnd = false;
 }
 
 function clock(seconds) {
@@ -52,8 +79,17 @@ function timeField(value, onChange) {
 }
 
 addEventListener('message', (event) => {
-  const { type, time, duration: length } = event.data || {};
-  if (event.source !== $('player').contentWindow || type !== 'time' || !Number.isFinite(time) || !Number.isFinite(length)) return;
+  const { type, time, duration: length, number } = event.data || {};
+  if (event.source !== $('player').contentWindow) return;
+  if (type === 'slide' && previewReady && Number.isInteger(number) && isPresentation()) {
+    at = Math.min(number, slidesOf(state.content).length - 1);
+    return;
+  }
+  if (type === 'length' && needsEnd && previewReady && length > 0 && state.open && inside === null) {
+    placeEnd(length);
+    return;
+  }
+  if (type !== 'time' || !Number.isFinite(time) || !Number.isFinite(length)) return;
   if (!previewReady || !state.open || inside !== null) return;
   at = Math.round(time * 10) / 10;
   duration = length;
@@ -61,9 +97,18 @@ addEventListener('message', (event) => {
   if (field && field !== document.activeElement) field.value = clock(at);
 });
 
+// Learners hand in their answers on a page at the end. Without it the video
+// would never report a result to a learning platform.
+const endPage = (time) => ({ time, label: `${clock(time)} ${t.video.end}` });
+function placeEnd(length) {
+  needsEnd = false;
+  if (state.content.interactiveVideo?.assets?.endscreens?.length > 1) return; // somebody planned them
+  editWhole({ path: ['interactiveVideo', 'assets', 'endscreens'], value: [endPage(Math.floor(length * 10) / 10)] });
+}
+
 // A new video. The form of H5P starts with one empty entry in every list.
-const startVideo = (title, points = []) => [
-  { path: ['interactiveVideo', 'assets'], value: { interactions: points, bookmarks: [], endscreens: [] } },
+const startVideo = (title, points = [], endscreens = []) => [
+  { path: ['interactiveVideo', 'assets'], value: { interactions: points, bookmarks: [], endscreens } },
   { path: ['interactiveVideo', 'video', 'startScreenOptions', 'title'], value: escapeText(title) },
 ];
 
@@ -75,10 +120,11 @@ const newPoint = (part, name, time) => ({
   adaptivity: {
     correct: { allowOptOut: false, message: '' }, wrong: { allowOptOut: false, message: '' }, requireCompletion: false,
   },
-  action: {
-    ...part, subContentId: crypto.randomUUID(),
-    metadata: { contentType: name, license: 'U', title: name, authors: [], changes: [] },
-  },
+  action: newPart(part, name),
+});
+const newPart = (part, name) => ({
+  ...part, subContentId: crypto.randomUUID(),
+  metadata: { contentType: name, license: 'U', title: name, authors: [], changes: [] },
 });
 
 const pointKinds = ['MultiChoice', 'TrueFalse', 'Blanks', 'DragText', 'MarkTheWords', 'Text'];
@@ -96,6 +142,7 @@ function videoSource(cancel) {
   const use = async (file) => {
     state = await call('/api/edits', [{ path: ['interactiveVideo', 'video', 'files'], value: [{ ...file, copyright: { license: 'U' } }] }]);
     replacing = false;
+    needsEnd = true;
     at = duration = 0;
     render();
     refreshPreview();
@@ -118,9 +165,13 @@ function videoSource(cancel) {
     if (!file) { showError(v.badLink); return; }
     run(() => use(file));
   });
-  return el('div', { className: 'line source' }, el('span'), el('div', {},
-    el('div', { className: 'buttons' }, choose, ...(cancel ? [button({ textContent: t.cancel }, cancel)] : [])),
-    el('p', { className: 'note', textContent: v.chooseHint }), form, el('p', { className: 'note', textContent: v.linkHint })));
+  return takes(el('div', { className: 'line source' }, el('span'), el('div', {},
+    el('div', { className: 'buttons' }, choose,
+      ...(materialHas('video') ? [button({ textContent: t.material.choose }, () => run(async () => {
+        const file = await pickMaterialVideo();
+        if (file) await use(file);
+      }))] : []), ...(cancel ? [button({ textContent: t.cancel }, cancel)] : [])),
+    el('p', { className: 'note', textContent: v.chooseHint }), form, el('p', { className: 'note', textContent: v.linkHint }))), 'video', ([file]) => use(file));
 }
 
 // The kinds of links that H5P can play.
@@ -148,14 +199,14 @@ function interactiveVideo(content) {
   const rows = points.map((point, i) => ({ point, i })).filter(({ point }) => point.action?.library && point.duration).sort((a, b) => a.point.duration.from - b.point.duration.from).map(({ point, i }) => {
     const kind = point.action.library.split(' ')[0].replace('H5P.', '');
     const params = point.action.params || {};
-    const words = new DOMParser().parseFromString(params.question || params.text || params.taskDescription || '', 'text/html').body.textContent.trim();
+    const words = wordsOf(params);
     const time = clock(point.duration.from);
     const show = button({ className: 'jump', textContent: time, title: v.show }, () => {
       $('player').contentWindow.postMessage({ type: 'jump', time: Math.max(0, point.duration.from - 1.5) }, '*');
     });
     show.setAttribute('aria-label', `${v.show}: ${time}`);
     const name = kindName(kind) || point.libraryTitle || kind;
-    const known = !!simpleEditors['H5P.' + kind];
+    const known = opensInside(kind);
     const open = button({ className: 'point' }, () => (known ? openPoint(i) : setMode('full')),
       el('strong', { textContent: words || v.untitled }), el('span', { textContent: known ? name : `${name}, ${t.full}` }));
     const remove = button({ className: 'icon' }, () => run(async () => {

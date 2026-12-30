@@ -1,0 +1,865 @@
+{
+  "name": "Dansk",
+  "page": {
+    "create": "Ny",
+    "open": "Åbn",
+    "save": "Gem",
+    "simple": "Enkel",
+    "full": "H5P-editor",
+    "unsaved": "Ikke gemt",
+    "saved": "Gemt",
+    "start": "Du kan også åbne og redigere .h5p-filer fra Moodle og andre læringsplatforme. Træk dem bare ind i dette vindue.",
+    "startNew": "Ny øvelse",
+    "startOpen": "Åbn fil",
+    "newTitle": "Den nye øvelses titel",
+    "cancel": "Annuller",
+    "description": "Opgave",
+    "sentences": "Sætninger med huller",
+    "sentence": "Sætning",
+    "addSentence": "Tilføj sætning",
+    "removeSentence": "Fjern sætning",
+    "wordText": "Tekst",
+    "makeGap": "Lav om til hul",
+    "makeDrag": "Lav om til trækord",
+    "makeMark": "Marker som rigtigt",
+    "gapHint": "Vælg et ord, og klik på ”Lav om til hul”. Ordet får en stjerne på hver side.",
+    "dragHint": "Vælg et ord, og klik på ”Lav om til trækord”. Ordet får en stjerne på hver side.",
+    "markHint": "Vælg et ord, som eleverne skal finde, og klik på ”Marker som rigtigt”. Ordet får en stjerne på hver side.",
+    "noWords": "Der er endnu ingen ord med stjerner.",
+    "caseSensitive": "Skeln mellem store og små bogstaver",
+    "question": "Spørgsmål",
+    "answers": "Svar",
+    "answer": "Svar",
+    "correct": "Rigtigt",
+    "add": "Tilføj svar",
+    "remove": "Fjern svar",
+    "noCorrect": "Sæt flueben til venstre for mindst ét rigtigt svar.",
+    "behaviour": "Indstillinger",
+    "enableRetry": "Tillad flere forsøg",
+    "enableSolutionsButton": "Lad eleverne se løsningen",
+    "randomAnswers": "Bland svarene",
+    "all": "Flere indstillinger i H5P-editoren",
+    "formatted": "Denne tekst er formateret og kan kun redigeres i H5P-editoren.",
+    "noSimpleTitle": "Denne øvelse redigerer du i H5P-editoren",
+    "noSimple": "Der er endnu ingen enkel editor til denne øvelsestype.",
+    "useFull": "Åbn H5P-editoren",
+    "stay": "Skriv først en titel. Din ændring er ikke overført endnu.",
+    "noAnswer": "H5P-editoren svarer ikke. Prøv igen.",
+    "preview": "Forhåndsvisning",
+    "again": "Start forfra",
+    "wide": "Computervisning",
+    "phone": "Mobilvisning",
+    "exerciseLanguage": "Øvelsens sprog",
+    "appLanguage": "Programmets sprog",
+    "system": "Samme som computeren",
+    "allTypes": "Vis alle {count} øvelsestyper",
+    "offline": "OpenCourseAuthor virker også uden internet. Dine filer bliver på din computer.",
+    "video": {
+      "title": "Videoens titel",
+      "choose": "Vælg video",
+      "chooseHint": "MP4 eller WebM. Videoen gemmes i øvelsen og kan også afspilles uden internet.",
+      "link": "Link til YouTube eller Vimeo",
+      "linkHint": "Med et link skal eleverne have internetforbindelse.",
+      "useLink": "Brug link",
+      "badLink": "Linket fører ikke til en video på YouTube eller Vimeo.",
+      "replace": "Udskift video",
+      "points": "Indhold i videoen",
+      "insert": "Indsæt indhold",
+      "end": "Aflever svar",
+      "insertHint": "Afspil videoen i forhåndsvisningen, og sæt den på pause der, hvor der skal ske noget. Vælg derefter:",
+      "at": "Tidspunkt",
+      "badTime": "Skriv tidspunktet sådan: 1:05",
+      "note": "Note",
+      "noteText": "Notens tekst",
+      "show": "Vis stedet i videoen",
+      "remove": "Fjern fra videoen",
+      "back": "Tilbage til videoen",
+      "untitled": "Ingen tekst endnu",
+      "must": "Videoen fortsætter først, når alt er besvaret rigtigt"
+    },
+    "tour": {
+      "show": "Kort introduktion",
+      "title": "Velkommen",
+      "text": "Om et minut er din første øvelse færdig. Du skriver til venstre, og til højre ser du straks resultatet.",
+      "go": "Kom i gang",
+      "skip": "Spring over",
+      "next": "Næste",
+      "stop": "Afslut introduktionen",
+      "done": "Færdig",
+      "exercise": "Min første øvelse",
+      "question": [
+        "Skriv et spørgsmål",
+        "For eksempel: Hvilken farve har en banan? Tryk derefter på Enter."
+      ],
+      "answers": [
+        "Skriv to svar",
+        "Et rigtigt og et forkert. Tryk på Enter for at gå videre til det næste."
+      ],
+      "tick": [
+        "Marker det rigtige svar",
+        "Sæt fluebenet til venstre for svaret."
+      ],
+      "preview": [
+        "Det her ser eleverne",
+        "Du kan prøve øvelsen direkte her."
+      ],
+      "save": [
+        "Gem, og så er du færdig",
+        "Du kan lægge filen op i Moodle og på mange andre læringsplatforme."
+      ]
+    },
+    "examples": {
+      "title": "Eksempler, du kan prøve",
+      "InteractiveVideo": {
+        "title": "Vandets kredsløb",
+        "points": [
+          {
+            "kind": "MultiChoice",
+            "at": 7,
+            "question": "Hvad sker der, når solen varmer havet op?",
+            "answers": [
+              {
+                "text": "Vand fordamper og stiger til vejrs.",
+                "correct": true
+              },
+              {
+                "text": "Vandet fryser til is.",
+                "correct": false
+              },
+              {
+                "text": "Vandet bliver til sand.",
+                "correct": false
+              }
+            ]
+          },
+          {
+            "kind": "TrueFalse",
+            "at": 12,
+            "question": "Skyer består af bittesmå vanddråber.",
+            "correct": true
+          },
+          {
+            "kind": "Blanks",
+            "at": 22,
+            "question": "Gør sætningen færdig.",
+            "sentences": [
+              "Regnvandet løber gennem floderne tilbage til *havet*."
+            ]
+          }
+        ]
+      },
+      "MultiChoice": {
+        "title": "Pattedyr",
+        "question": "Hvilke dyr er pattedyr?",
+        "answers": [
+          {
+            "text": "Hval",
+            "correct": true
+          },
+          {
+            "text": "Haj",
+            "correct": false
+          },
+          {
+            "text": "Flagermus",
+            "correct": true
+          },
+          {
+            "text": "Pingvin",
+            "correct": false
+          }
+        ]
+      },
+      "TrueFalse": {
+        "title": "Jorden",
+        "question": "Jorden drejer én gang om sig selv i løbet af cirka et døgn.",
+        "correct": true
+      },
+      "Blanks": {
+        "title": "Fra blomst til honning",
+        "question": "Skriv de manglende ord.",
+        "sentences": [
+          "Bier samler *nektar* fra blomster.",
+          "I bistadet laver de den om til *honning*."
+        ]
+      },
+      "DragText": {
+        "title": "Byer i Europa",
+        "question": "Træk byerne hen på de rigtige pladser.",
+        "sentences": [
+          "Eiffeltårnet ligger i *Paris*.",
+          "Colosseum ligger i *Rom*.",
+          "Big Ben ligger i *London*."
+        ]
+      },
+      "MarkTheWords": {
+        "title": "Find frugten",
+        "question": "Marker alle slags frugt.",
+        "sentences": [
+          "På torvet sælger de *æbler*, kartofler, *pærer*, løg og *kirsebær*."
+        ]
+      },
+      "CoursePresentation": {
+        "title": "Sådan vokser en plante",
+        "slides": [
+          {
+            "heading": "Sådan vokser en plante"
+          },
+          {
+            "heading": "Det har planter brug for",
+            "text": "Planter laver selv deres næring. Til det skal de bruge:\n- lys\n- vand\n- luft"
+          },
+          {
+            "heading": "Kan du huske det?",
+            "kind": "MultiChoice",
+            "question": "Hvad skal en plante bruge for at vokse?",
+            "answers": [
+              {
+                "text": "Lys",
+                "correct": true
+              },
+              {
+                "text": "Vand",
+                "correct": true
+              },
+              {
+                "text": "Mørke",
+                "correct": false
+              }
+            ]
+          },
+          {
+            "heading": "Fra frø til blomst",
+            "text": "Først vokser roden ud af frøet.\nSå strækker stænglen sig op mod lyset.",
+            "kind": "Blanks",
+            "question": "Gør sætningen færdig.",
+            "sentences": [
+              "*Roden* suger vand op fra jorden."
+            ]
+          }
+        ]
+      }
+    },
+    "savePage": "Gem som webside",
+    "savingPage": "Opretter websiden…",
+    "savedPage": "{file} er gemt. Dobbeltklik på filen for at åbne øvelsen i browseren, også uden internet.",
+    "pageYouTube": "YouTube-videoer kan kun afspilles, når siden ligger på en webserver.",
+    "design": {
+      "title": "Design",
+      "about": "Gælder for alle dine øvelser: i forhåndsvisningen, og når du gemmer som webside eller SCORM-pakke.",
+      "color": "Hovedfarve",
+      "code": "Farvekode",
+      "badColor": "Skriv farvekoden sådan: #1a6b8f",
+      "darker": "Hvid tekst ville være svær at læse på din farve. Knapperne får derfor den mørkere {color}.",
+      "font": "Tekst",
+      "standard": "H5P-standard",
+      "ownFont": "Din egen skrifttype…",
+      "logo": "Logo",
+      "pick": "Vælg",
+      "removeLogo": "Fjern logo",
+      "moodle": "Når du lægger en .h5p-fil op i Moodle, er det Moodle, der bestemmer udseendet.",
+      "yours": "Dine designs",
+      "without": "Uden design",
+      "templates": "Nyt design fra skabelon",
+      "second": "Sekundær farve",
+      "background": "Baggrund",
+      "none": "Ingen",
+      "reset": "Fjern farve",
+      "colors": "Farver",
+      "fromLogo": "Brug logoets farver",
+      "greyLogo": "Der er ingen kraftig farve i dette logo.",
+      "header": "Sidehoved",
+      "headers": {
+        "none": "Kun logo",
+        "plain": "Med titel",
+        "color": "Farvet"
+      },
+      "place": "Justering",
+      "places": {
+        "none": "Venstre",
+        "center": "Midten",
+        "right": "Højre"
+      },
+      "footer": "Sidefod",
+      "shapes": "Skrift og form",
+      "heading": "Overskrifter",
+      "sameFont": "Som teksten",
+      "corner": "Hjørner",
+      "corners": {
+        "square": "Kantede",
+        "none": "Normale",
+        "round": "Runde"
+      },
+      "name": "Navn",
+      "remove": "Slet design",
+      "removeText": "”{name}” bliver slettet permanent.",
+      "names": {
+        "forest": "Skov",
+        "sea": "Hav",
+        "sun": "Sol",
+        "berry": "Bær",
+        "slate": "Skifer",
+        "board": "Tavle"
+      },
+      "top": "Logo og sidehoved",
+      "share": "Eksporter design…",
+      "shareAbout": "En fil med farver, skrifter og logo, som du kan give videre",
+      "read": "Importer design…",
+      "readAbout": "Åbn et design, du har fået af andre",
+      "shared": "{file} er gemt. Andre kan hente designet ind her med ”Importer design”."
+    },
+    "saveMore": "Flere formater",
+    "saveFile": "Gem som H5P-fil",
+    "saveFileAbout": "Til Moodle og andre læringsplatforme",
+    "savePageAbout": "Én fil, der åbner i browseren, også uden internet",
+    "saveScorm": "Gem som SCORM-pakke",
+    "saveScormAbout": "Til læringsplatforme uden H5P. Sender point og gennemførelse",
+    "savingScorm": "Opretter SCORM-pakken…",
+    "savedScorm": "{file} er gemt. Læg filen op på din læringsplatform, som den er, uden at pakke den ud.",
+    "slides": {
+      "all": "Slides",
+      "add": "Tilføj slide",
+      "remove": "Fjern slide",
+      "up": "Flyt op",
+      "down": "Flyt ned",
+      "count": "Slide {number} af {total}",
+      "empty": "Tomt slide",
+      "back": "Alle slides",
+      "backToSlide": "Tilbage til slidet",
+      "previous": "Forrige slide",
+      "next": "Næste slide",
+      "heading": "Slidets overskrift",
+      "text": "Tekst",
+      "picture": "Billede",
+      "alt": "Hvad viser billedet?",
+      "replace": "Udskift billede",
+      "listHint": "I starten af en linje: ”- ” eller ”1. ” for en liste, ”# ” for en overskrift. Tekst mellem **stjerner** bliver fed.",
+      "insert": "Føj til slidet",
+      "take": "Fjern fra slidet",
+      "place": "Flyt og tilpas størrelser i H5P-editoren"
+    },
+    "protocolOn": "Loggen er slået til. Den registrerer dine trin og dit indhold og bliver på denne computer.",
+    "protocolOff": "Loggen er slået fra.",
+    "forms": {
+      "title": "Titel",
+      "front": "Forside",
+      "back": "Bagside",
+      "addCard": "Tilføj kort",
+      "remove": "Fjern",
+      "addPicture": "Tilføj billede",
+      "removePicture": "Fjern billede",
+      "randomCards": "Bland kortene",
+      "questions": "Spørgsmål",
+      "addQuestion": "Tilføj spørgsmål",
+      "right": "Rigtigt svar",
+      "wrong": "Forkert svar",
+      "addWrong": "Tilføj forkert svar",
+      "mixed": "Her står det rigtige svar altid øverst. Eleverne ser svarene i tilfældig rækkefølge.",
+      "soundEffectsEnabled": "Afspil lyde",
+      "step": "Valg {number}",
+      "rightStatement": "Rigtigt udsagn",
+      "wrongStatement": "Forkert udsagn",
+      "addStatement": "Tilføj forkert udsagn",
+      "addStep": "Tilføj endnu et valg",
+      "keywords": "Forventede nøgleord",
+      "keyword": "Nøgleord",
+      "also": "Godkendes også",
+      "keywordHint": "Hvert nøgleord, der findes i svaret, giver point. Adskil ord, der er lige gode, med komma.",
+      "addKeyword": "Tilføj nøgleord",
+      "sample": "Løsningsforslag",
+      "inOrder": "Afsnit i den rigtige rækkefølge",
+      "paragraph": "Afsnit",
+      "addParagraph": "Tilføj afsnit",
+      "orderHint": "Eleverne ser afsnittene i tilfældig rækkefølge og sorterer dem.",
+      "word": "Ord",
+      "clue": "Ledetråd",
+      "addWord": "Tilføj ord",
+      "enableInstantFeedback": "Tjek bogstaverne med det samme",
+      "words": "Ord, ét pr. linje",
+      "slanted": "Skjul også ord baglæns og på skrå",
+      "showVocabulary": "Vis de ord, der skal findes",
+      "findTask": "Find alle ordene.",
+      "panels": "Afsnit, der kan foldes ud",
+      "heading": "Overskrift",
+      "addPanel": "Tilføj afsnit",
+      "intro": "Indledning",
+      "events": "Begivenheder",
+      "event": "Begivenhed",
+      "date": "Dato",
+      "addEvent": "Tilføj begivenhed",
+      "dateHint": "Et årstal er nok som dato. Du kan også angive en dag, for eksempel {example}.",
+      "badDate": "Skriv kun et årstal eller en dato som {example}.",
+      "passPercentage": "Bestået fra (procent)",
+      "randomQuestions": "Bland spørgsmålene",
+      "backwards": "Tillad at gå tilbage til tidligere spørgsmål",
+      "backToQuiz": "Tilbage til quizzen",
+      "onPage": "Indhold på siden",
+      "addToPage": "Føj til siden",
+      "backToPage": "Tilbage til siden",
+      "chapters": "Kapitler",
+      "chapter": "Kapitel {number}",
+      "chapterTitle": "Kapitlets titel",
+      "addChapter": "Tilføj kapitel",
+      "allChapters": "Alle kapitler",
+      "backToChapter": "Tilbage til kapitlet",
+      "emptyChapter": "Tomt endnu",
+      "defaultTableOfContents": "Vis indholdsfortegnelsen åben",
+      "displaySummary": "Vis en oversigt over resultaterne til sidst",
+      "addPictures": "Tilføj billeder",
+      "choosePictures": "Vælg billeder",
+      "chooseHint": "Vælg flere billeder på én gang, eller træk dem ind i dette vindue.",
+      "atLeast": "Denne øvelsestype kræver mindst {count} billeder.",
+      "found": "Tekst, når parret er fundet",
+      "addSecond": "Tilføj et andet billede som match",
+      "pairHint": "Uden et andet billede består et par af to ens billeder.",
+      "sequenceHint": "Sæt billederne i den rigtige rækkefølge her. Eleverne ser dem blandet.",
+      "before": "Før",
+      "after": "Efter",
+      "label": "Etiket",
+      "about": "Tekst til billedet",
+      "slider": "Flyt skyderen",
+      "sideways": "Til venstre og højre",
+      "upDown": "Op og ned",
+      "showLabels": "Vis etiketter på skyderen",
+      "otherMedia": "Dette indhold redigerer du i H5P-editoren.",
+      "solution": "Løsning",
+      "solutionButton": "Tekst til at afsløre løsningen",
+      "spot": "Sted {number}",
+      "moveSpot": "Træk for at flytte",
+      "addSpot": "Tilføj et sted i midten",
+      "spots": "Steder i billedet",
+      "hotspotHint": "Klik på et sted i billedet, og skriv teksten til det. Træk i et punkt for at flytte det.",
+      "numbered": "Nummerer punkterne",
+      "spotColor": "Punkternes farve",
+      "findHint": "Klik på det sted i billedet, som eleverne skal finde. Du kan flytte markeringen med musen og trække i hjørnet for at ændre størrelsen. Du kan også tilføje steder, der er forkerte.",
+      "feedback": "Feedback efter klikket",
+      "rightSpot": "Dette er rigtigt",
+      "missed": "Klik et andet sted",
+      "missedText": "Feedback",
+      "freeLayout": "Denne øvelse har et frit layout. Du redigerer den i H5P-editoren.",
+      "dragHint": "Klik på et sted i billedet, og skriv det ord, der hører til der. Eleverne trækker ordene på plads.",
+      "dragWords": "Ord i billedet",
+      "dragWord": "Ord",
+      "moreWords": "Ord, der ikke hører til i billedet",
+      "addMoreWord": "Tilføj forkert ord",
+      "values": "Værdier",
+      "value": "Værdi",
+      "addValue": "Tilføj værdi",
+      "badValue": "Skriv et tal, der ikke er negativt.",
+      "color": "Farve",
+      "chartKind": "Visning",
+      "pie": "Cirkeldiagram",
+      "bars": "Søjlediagram",
+      "sum": "Regneart",
+      "level": "Sværhedsgrad",
+      "fractions": "Brug også brøker",
+      "sumCount": "Antal opgaver",
+      "addSound": "Vælg optagelse",
+      "replaceSound": "Udskift optagelse",
+      "sound": "Optagelse",
+      "soundHint": "MP3, M4A, OGG eller WAV. Du kan også trække filen ind i dette vindue.",
+      "player": "Betjening",
+      "playerButton": "En enkel knap",
+      "playerFull": "En bjælke med tid og lydstyrke",
+      "dictated": "Sætninger til oplæsning",
+      "addSounds": "Tilføj flere optagelser på én gang",
+      "dictationHint": "Hver sætning skal have en optagelse. Skriv sætningen præcis, som eleverne skal skrive den.",
+      "ignorePunctuation": "Se bort fra tegnsætning",
+      "pairTask": "Træk de billeder, der hører sammen, hen på hinanden.",
+      "sequenceTask": "Sæt billederne i den rigtige rækkefølge.",
+      "moreKinds": "Vis flere",
+      "sums": {
+        "addition": "Plus",
+        "subtraction": "Minus",
+        "multiplication": "Gange",
+        "division": "Division",
+        "equations": "Ligninger"
+      },
+      "levels": {
+        "basic": "Let",
+        "intermediate": "Middel",
+        "advanced": "Svær"
+      },
+      "choosePicture": "Vælg billede",
+      "dictationTask": "Lyt godt efter, og skriv det, du hører.",
+      "previewWaits": "Forhåndsvisningen kommer frem, når alle de nødvendige billeder er på plads."
+    },
+    "pictures": {
+      "title": "Indsæt billede",
+      "words": "Hvad leder du efter?",
+      "search": "Søg",
+      "own": "Vælg dit eget billede",
+      "searching": "Søger efter billeder…",
+      "loading": "Henter billedet…",
+      "none": "Ingen billeder passer. Prøv et andet eller et enklere ord.",
+      "offline": "Der er ingen forbindelse til Wikimedia Commons. Tjek din internetforbindelse.",
+      "sent": "Frie billeder fra Wikimedia Commons. Dine søgeord sendes dertil. Ophavsperson og licens gemmes sammen med øvelsen.",
+      "ownMany": "Vælg dine egne billeder",
+      "use": "Indsæt",
+      "useMany": "Indsæt ({count})",
+      "titleMany": "Indsæt billeder"
+    },
+    "material": {
+      "title": "Mit materiale",
+      "text": "Tilføj mapper og filer, som du bruger igen og igen. Så kan du bruge dem i alle dine øvelser. Filerne bliver, hvor de er, og ændres ikke.",
+      "addFolder": "Tilføj mappe",
+      "addFiles": "Tilføj filer",
+      "newOne": "Ny samling",
+      "name": "Samlingens navn",
+      "remove": "Fjern samling",
+      "leave": "Fjern fra samlingen",
+      "missing": "ikke fundet",
+      "empty": "Ingen egnede filer endnu",
+      "documents": "Dokumenter",
+      "pictures": "Billeder",
+      "videos": "Videoer",
+      "use": "AI må bruge dette materiale",
+      "useHint": "Når AI opretter eller ændrer en øvelse, sendes relevante tekststykker og billedernes filnavne til din AI-udbyder. Du kan slå det fra for hver samling.",
+      "reading": "Læser dit materiale…",
+      "silent": "Disse dokumenter har ingen læsbar tekst, for eksempel fordi de er scannet: {files}",
+      "sources": "Kilder: {files}",
+      "page": "s. {pages}",
+      "slide": "slide {pages}",
+      "done": "Færdig",
+      "search": "Søg i filnavne",
+      "mine": "Billeder fra dit materiale",
+      "none": "Der er intet i dit materiale, der passer.",
+      "more": "Der er flere resultater. Afgræns søgningen med et ord fra filnavnet.",
+      "choose": "Fra mit materiale"
+    },
+    "home": "Startside",
+    "goOn": "Fortsæt med ”{file}”",
+    "exampleList": "Eksempler",
+    "drop": {
+      "unknown": "Denne fil kan ikke bruges her. Du kan bruge .h5p-filer, billeder (PNG, JPG, GIF), videoer (MP4, WebM) og optagelser (MP3, M4A, OGG, WAV).",
+      "openFirst": "Åbn først en øvelse, eller opret en ny. Derefter kan du trække billeder, videoer og optagelser ind.",
+      "noPlace": "Der er ikke plads til denne fil i denne visning.",
+      "adding": "Tilføjer filer…"
+    },
+    "recent": "Senest åbnet",
+    "forget": "Ryd listen",
+    "draft": "ikke gemt",
+    "removeDraft": "Slet kladde",
+    "removeDraftText": "”{file}” er aldrig blevet gemt og kan ikke gendannes."
+  },
+  "groups": {
+    "simple": "Mest brugt",
+    "questions": "Spørgsmål",
+    "pictures": "Billeder",
+    "cards": "Kort og spil",
+    "longer": "Længere indhold",
+    "show": "Vis og forklar"
+  },
+  "types": {
+    "MultiChoice": [
+      "Multiple choice",
+      "Ét spørgsmål, et eller flere rigtige svar"
+    ],
+    "TrueFalse": [
+      "Sandt eller falsk",
+      "Afgør, om et udsagn passer"
+    ],
+    "Blanks": [
+      "Udfyld hullerne",
+      "Skriv de manglende ord"
+    ],
+    "DragText": [
+      "Træk ordene",
+      "Træk ord hen i hullerne i en tekst"
+    ],
+    "MarkTheWords": [
+      "Marker ordene",
+      "Find de rigtige ord i en tekst"
+    ],
+    "QuestionSet": [
+      "Quiz",
+      "Forskellige spørgsmål efter hinanden"
+    ],
+    "SingleChoiceSet": [
+      "Hurtige spørgsmål",
+      "Korte spørgsmål med ét rigtigt svar hver"
+    ],
+    "Summary": [
+      "Opsummering",
+      "Vælg de rigtige udsagn, og byg en opsummering"
+    ],
+    "Essay": [
+      "Fritekst",
+      "Skriv et svar, og få feedback på nøgleord"
+    ],
+    "SortParagraphs": [
+      "Sorter afsnit",
+      "Sæt afsnit i den rigtige rækkefølge"
+    ],
+    "Dictation": [
+      "Diktat",
+      "Lyt til sætninger, og skriv dem ned"
+    ],
+    "ArithmeticQuiz": [
+      "Regnequiz",
+      "Regnestykker på tid"
+    ],
+    "GuessTheAnswer": [
+      "Gæt svaret",
+      "Se på et billede, gæt, og afslør svaret"
+    ],
+    "DragQuestion": [
+      "Træk og slip",
+      "Træk tekster og billeder hen på de rigtige pladser"
+    ],
+    "ImageHotspots": [
+      "Billede med infopunkter",
+      "Klik på punkter, og få vist tekster eller videoer"
+    ],
+    "ImageHotspotQuestion": [
+      "Find stedet",
+      "Klik på det rigtige sted i et billede"
+    ],
+    "ImagePair": [
+      "Match billeder",
+      "Træk billeder, der hører sammen, hen på hinanden"
+    ],
+    "ImageSequencing": [
+      "Sorter billeder",
+      "Sæt billeder i den rigtige rækkefølge"
+    ],
+    "ImageSlider": [
+      "Billedgalleri",
+      "Bladr gennem flere billeder"
+    ],
+    "ImageJuxtaposition": [
+      "Før og efter",
+      "Sammenlign to billeder med en skyder"
+    ],
+    "Agamotto": [
+      "Billedskift",
+      "Glid fra billede til billede med en skyder"
+    ],
+    "Collage": [
+      "Collage",
+      "Sæt flere billeder sammen"
+    ],
+    "Dialogcards": [
+      "Vendekort",
+      "Kort med to sider, for eksempel til gloser"
+    ],
+    "Flashcards": [
+      "Flashcards",
+      "Se billedet, læs spørgsmålet, og skriv svaret"
+    ],
+    "MemoryGame": [
+      "Vendespil",
+      "Vend kort, og find billedpar"
+    ],
+    "Crossword": [
+      "Krydsord",
+      "Laves automatisk ud fra dine ord og ledetråde"
+    ],
+    "FindTheWords": [
+      "Ordjagt",
+      "Find skjulte ord i et gitter af bogstaver"
+    ],
+    "GameMap": [
+      "Spilleplade",
+      "Øvelser som stationer på et landkort"
+    ],
+    "InteractiveVideo": [
+      "Interaktiv video",
+      "Video med spørgsmål og noter undervejs"
+    ],
+    "CoursePresentation": [
+      "Præsentation",
+      "Slides med øvelser"
+    ],
+    "InteractiveBook": [
+      "Interaktiv bog",
+      "Flere kapitler med tekster, videoer og øvelser"
+    ],
+    "Column": [
+      "Side",
+      "Tekster, medier og øvelser under hinanden"
+    ],
+    "BranchingScenario": [
+      "Forgrenet scenarie",
+      "Hver beslutning fører ad en ny vej"
+    ],
+    "DocumentationTool": [
+      "Refleksionsskema",
+      "Sæt mål, og følg op på dem"
+    ],
+    "Accordion": [
+      "Harmonika",
+      "Tekster, der kan foldes ud"
+    ],
+    "Timeline": [
+      "Tidslinje",
+      "Begivenheder i tidsmæssig rækkefølge"
+    ],
+    "Chart": [
+      "Diagram",
+      "Søjle- eller cirkeldiagram ud fra dine tal"
+    ],
+    "Audio": [
+      "Lyd",
+      "Afspil en optagelse"
+    ]
+  },
+  "menu": {
+    "file": "Arkiv",
+    "language": "Sprog",
+    "new": "Ny",
+    "open": "Åbn…",
+    "save": "Gem",
+    "updates": "Søg efter opdateringer…",
+    "help": "Hjælp",
+    "tour": "Introduktion",
+    "page": "Gem som webside…",
+    "scorm": "Gem som SCORM-pakke…",
+    "protocol": "Registrer log",
+    "protocols": "Vis logfiler",
+    "material": "Mit materiale…",
+    "home": "Startside"
+  },
+  "dialogs": {
+    "unsaved": "Ikke-gemte ændringer",
+    "unsavedText": "Du har måske ændringer, der ikke er gemt. Vil du fortsætte uden at gemme?",
+    "continue": "Fortsæt",
+    "cancel": "Annuller",
+    "cannotOpen": "Filen kan ikke åbnes",
+    "update": "Opdatering",
+    "updateReady": "Version {version} er klar. Vil du genstarte nu?",
+    "restart": "Genstart",
+    "later": "Senere",
+    "updateLatest": "Du har den nyeste version ({version}).",
+    "updateOffline": "Det lykkedes ikke at søge efter opdateringer. Prøv igen senere.",
+    "updateFailed": "Opdateringen kunne ikke installeres. Du kan arbejde videre med denne version.",
+    "pageTooLarge": "Øvelsen er for stor til en enkelt fil. Brug mindre videoer eller billeder.",
+    "logo": "Logo",
+    "font": "Skrifttyper",
+    "design": "Design",
+    "badDesign": "Filen er beskadiget eller indeholder ikke et design.",
+    "newerDesign": "Dette design er lavet i en nyere version. Opdater først OpenCourseAuthor.",
+    "heading": "Skrifttyper",
+    "picture": "Billeder",
+    "material": "Dokumenter, billeder og videoer",
+    "audio": "Optagelser"
+  },
+  "ai": {
+    "newTask": "Hvad handler det om? Skriv et emne, eller indsæt en tekst",
+    "beginTask": "Hvad skal du bruge? For eksempel: fem spørgsmål om brandsikkerhed",
+    "optionalNew": "AI foreslår en plan og skriver derefter øvelsen.",
+    "sentText": "Din tekst sendes til {provider}, og søgeord til billeder sendes til Wikimedia Commons.",
+    "changeTask": "Hvad skal ændres?",
+    "make": "Opret",
+    "go": "Rediger",
+    "choosing": "Planlægger øvelsen…",
+    "making": "Opretter øvelsen…",
+    "changing": "Retter øvelsen til…",
+    "working": "Det tager som regel under et minut.",
+    "sent": "Din tekst og øvelsen sendes til {provider}, og søgeord til billeder sendes til Wikimedia Commons. Tjek altid resultatet.",
+    "optional": "Lad AI skrive øvelsen eller rette den til.",
+    "account": "AI-konto",
+    "before": "Før",
+    "after": "Efter",
+    "connect": "Forbind AI",
+    "connectText": "AI kan skrive øvelser ud fra et emne eller en tekst og ændre dem, når du beder om det. Du bruger din egen konto og betaler udbyderen, ikke os. Alt andet virker uden AI.",
+    "connected": "Forbundet med {provider}",
+    "disconnect": "Afbryd forbindelsen",
+    "chatgpt": "Fortsæt med ChatGPT",
+    "chatgptText": "Bruger dit ChatGPT-abonnement eller din saldo. Du logger ind i browseren.",
+    "waiting": "Fortsæt i browseren.",
+    "usingPlan": "Bruger dit ChatGPT-abonnement",
+    "manageUsage": "Administrer forbrug",
+    "gotIt": "Forstået",
+    "planTitle": "Du bruger dit ChatGPT-abonnement",
+    "planText": "Det, AI skriver i OpenCourseAuthor, tæller med i forbruget på dit ChatGPT-abonnement. Du kan administrere forbruget i ChatGPT's indstillinger.",
+    "claudeCodeText": "Bruger dit Claude-abonnement. Claude Code skal være installeret på denne computer, og du skal være logget ind. OpenCourseAuthor kan ikke se dine loginoplysninger.",
+    "claudeCodeGet": "Konfigurer Claude Code",
+    "claudeCodeMissing": "Claude Code er ikke installeret på denne computer, eller du er ikke logget ind. Åbn Claude Code, log ind, og prøv igen.",
+    "claudeText": "Kræver en API-nøgle fra Claude Console. Man kan ikke logge ind med et Claude-abonnement i andre programmer, men Max, Ultra og Team omfatter en månedlig saldo til API'et.",
+    "openaiText": "Kræver en API-nøgle fra OpenAI. Du betaler for det, du bruger.",
+    "key": "API-nøgle",
+    "useKey": "Forbind",
+    "createKey": "Opret en nøgle",
+    "kept": "Nøglen gemmes sikkert sammen med adgangskoderne på denne computer.",
+    "failed": "Det lykkedes ikke. Din øvelse er ikke ændret. Prøv igen, eller bed om lidt mindre ad gangen.",
+    "refused": "Udbyderen afviste anmodningen.",
+    "badKey": "Udbyderen godkender ikke denne nøgle eller dette login.",
+    "limit": "Du har ikke mere forbrug tilbage på din konto lige nu.",
+    "offline": "Der er ingen forbindelse til udbyderen lige nu.",
+    "notConnected": "AI er ikke forbundet.",
+    "sentTextMaterial": "Din tekst og relevant materiale sendes til {provider}, og søgeord til billeder sendes til Wikimedia Commons.",
+    "sentMaterial": "Din tekst, øvelsen og relevant materiale sendes til {provider}, og søgeord til billeder sendes til Wikimedia Commons. Tjek altid resultatet.",
+    "outline": "Plan for din øvelse",
+    "outlineText": "Ret eller fjern det, der ikke passer. Derefter skriver AI øvelsen.",
+    "exerciseTitle": "Titel",
+    "point": "Punkt i planen",
+    "addPoint": "Tilføj punkt",
+    "removePoint": "Fjern punkt",
+    "costs": "Anslået pris: cirka {cost}, som du betaler til din udbyder.",
+    "costPlan": "Det tæller med i forbruget på dit abonnement.",
+    "checking": "Tjekker øvelsen for fejl…",
+    "check": "Tjek for fejl",
+    "notChecked": "Øvelsen kunne ikke tjekkes for fejl.",
+    "folder": "Øvelser fra en mappe",
+    "folderShort": "AI laver en færdig øvelse ud af hvert dokument i en mappe.",
+    "folderOpen": "Vælg en mappe til øvelser",
+    "folderText": "Læg dokumenter i mappen. Så længe OpenCourseAuthor er åbent, laver AI en øvelse ud af hvert af dem. Du finder de færdige øvelser i undermappen ”{folder}”.",
+    "folderPick": "Vælg mappe",
+    "folderOther": "Vælg en anden mappe",
+    "folderMissing": "Mappen blev ikke fundet.",
+    "folderKind": "Øvelsestype",
+    "folderAny": "Lad AI bestemme",
+    "folderFormat": "Gem som",
+    "folderPage": "Webside",
+    "folderLimit": "Dokumenter pr. måned, højst",
+    "folderTask": "Ønsker til alle øvelser",
+    "folderTaskHint": "f.eks. ti spørgsmål i et enkelt sprog",
+    "folderCount": "Færdige denne måned: {count} af {limit}",
+    "folderWaiting": "Mangler stadig: {count}",
+    "folderCost": "Anslået pris: op til cirka {cost} pr. dokument",
+    "folderFull": "Grænsen for denne måned er nået.",
+    "folderNow": "Arbejder på ”{file}”…",
+    "folderFailed": "Lykkedes ikke",
+    "folderAgain": "Prøv igen",
+    "noText": "Ingen læsbar tekst",
+    "folderStart": "Slå til",
+    "folderStop": "Slå fra",
+    "folderSent": "Dokumenterne sendes til {provider}, og søgeord til billeder sendes til Wikimedia Commons. Tjek øvelserne, før du deler dem.",
+    "claudeApp": "Brug i Claude-appen",
+    "claudeAppText": "Med denne udvidelse kan Claude oprette og ændre øvelser direkte i en chat. Du finder dem blandt dine dokumenter i mappen ”OpenCourseAuthor”.",
+    "claudeAppSave": "Gem udvidelsen",
+    "claudeAppSaved": "Gemt. Dobbeltklik på filen for at installere den i Claude-appen."
+  },
+  "h5p": {
+    "Title": "Titel",
+    "License": "Licens",
+    "License Version": "Licensversion",
+    "License Extras": "Tillæg til licensen",
+    "Years (from)": "År (fra)",
+    "Years (to)": "År (til)",
+    "Year(s)": "År",
+    "Source": "Kilde",
+    "Author": "Ophavsperson",
+    "Author's name": "Ophavspersonens navn",
+    "Author's role": "Ophavspersonens rolle",
+    "Author comments": "Kommentarer fra ophavspersonen",
+    "Changelog": "Ændringslog",
+    "Changed by": "Ændret af",
+    "Date": "Dato",
+    "Description of change": "Beskrivelse af ændringen",
+    "Copyright information": "Oplysninger om ophavsret",
+    "Undisclosed": "Ikke oplyst",
+    "Public Domain": "Offentligt domæne",
+    "Assistive Technologies label": "Titel til skærmlæsere",
+    "Fullscreen": "Fuld skærm",
+    "Disable fullscreen": "Afslut fuld skærm",
+    "Close": "Luk",
+    "Cancel": "Annuller",
+    "Confirm": "Bekræft",
+    "Confirm action": "Bekræft handlingen",
+    "Show more": "Vis mere",
+    "Show less": "Vis mindre",
+    "Please confirm that you wish to proceed. This action is not reversible.": "Vil du fortsætte? Handlingen kan ikke fortrydes."
+  }
+}

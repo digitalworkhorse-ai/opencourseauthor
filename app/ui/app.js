@@ -8,7 +8,8 @@ let setup; // languages to choose from
 const $ = (id) => document.getElementById(id);
 
 let state = { open: false };
-let choosing = false; // the list of content types is shown
+let choosing = false; // over the open exercise: the start page ('home') or the list of content types ('types')
+let cameHome = false; // the list was opened from the start page
 let mode = 'simple';
 let queue = Promise.resolve(); // changes reach the program in order
 let previewTimer;
@@ -44,6 +45,7 @@ function iconButton(node, name, label) {
 }
 
 function showError(message) {
+  if (message) note({ error: 'shown: ' + message });
   $('error').textContent = message || '';
   $('error').hidden = !message;
   $('notice').hidden = true;
@@ -87,7 +89,11 @@ function refreshPreview() {
   clearTimeout(previewTimer);
   previewReady = false;
   previewTimer = setTimeout(() => {
-    $('player').src = `${state.frames}/play?` + (inside === null ? `at=${at}` : `part=${inside}`);
+    const open = here();
+    const wait = inside === null ? unfinished(state.library, open) : unfinished(kindOf(), open);
+    $('player').hidden = wait;
+    $('waiting').hidden = !wait;
+    if (!wait) $('player').src = `${state.frames}/play?${previewPlace()}`;
   }, 400);
 }
 
@@ -95,6 +101,7 @@ function refreshPreview() {
 const editWhole = (...edits) => run(async () => {
   state = await call('/api/edits', edits);
   showStatus();
+  showAssist();
   refreshPreview();
   tourProgress();
 });
@@ -129,7 +136,9 @@ addEventListener('resize', fitAll);
 function textField(html, tag, path, name, onEnter) {
   const plain = plainText(html);
   if (plain === null) {
-    const text = new DOMParser().parseFromString(html, 'text/html').body.textContent.trim();
+    const { body } = new DOMParser().parseFromString(html, 'text/html');
+    body.querySelectorAll('p, div, li, h1, h2, h3, h4, tr').forEach((block) => block.append('\n'));
+    const text = body.textContent.replace(/\s*\n\s*/g, '\n').trim();
     return el('div', { className: 'locked' }, text, el('small', { textContent: t.formatted }));
   }
   return plainField({ value: plain, name, save: (text) => edit({ path, value: toHTML(text, tag) }), enter: onEnter });
@@ -218,7 +227,7 @@ function settings(content, keys) {
       box.addEventListener('change', () => change(key, box.checked));
       return el('label', { className: 'setting' }, t[key], box);
     }),
-    el('div', { className: 'links' }, ...(window.webFooter ? [] : [aiButton()]), button({ className: 'all', textContent: t.all }, () => setMode('full')))));
+    el('div', { className: 'links' }, button({ className: 'all', textContent: t.all }, () => setMode('full')))));
 }
 
 const heading = (text) => el('div', { className: 'line heads' }, el('span'), el('span', { textContent: text }));
@@ -349,6 +358,8 @@ const simpleEditors = {
   'H5P.MultiChoice': multipleChoice, 'H5P.TrueFalse': trueFalse, 'H5P.Blanks': blanks,
   'H5P.DragText': wordTask('makeDrag', 'dragHint', false), 'H5P.MarkTheWords': wordTask('makeMark', 'markHint', true),
   'H5P.InteractiveVideo': interactiveVideo, 'H5P.Text': noteText,
+  'H5P.CoursePresentation': presentation, 'H5P.QuestionSet': quiz, 'H5P.Column': learningPage, 'H5P.InteractiveBook': book,
+  ...formEditors,
 };
 
 const languageNames = {};
@@ -370,24 +381,25 @@ let shown; // the view that is on the screen
 
 function render() {
   const work = $('work');
+  if (state.open && slide !== null && !sectionsOf(state.content)[slide]) slide = inside = null;
   if (state.open && inside !== null && !pointsOf(state.content)[inside]) inside = null;
   $('modes').hidden = $('preview').hidden = $('saving').hidden = !state.open || choosing;
-  $('open').hidden = !state.open && !choosing;
-  $('new').hidden = !state.open && !choosing;
-  $('new').replaceChildren(icon(choosing ? 'back' : 'new'), el('span', { textContent: choosing ? t.cancel : t.create }));
-  $('new').title = choosing ? t.cancel : t.create;
+  const list = choosing === 'types';
+  $('home').hidden = $('open').hidden = $('new').hidden = choosing === 'home' || (!state.open && !list);
+  $('new').replaceChildren(icon(list ? 'back' : 'new'), el('span', { textContent: list ? t.cancel : t.create }));
+  $('new').title = list ? t.cancel : t.create;
   $('simple').setAttribute('aria-pressed', mode === 'simple');
   $('full').setAttribute('aria-pressed', mode === 'full');
   $('design').setAttribute('aria-pressed', mode === 'design');
-  $('file').textContent = choosing ? t.startNew : state.open ? state.file : 'OpenCourseAuthor';
+  $('file').textContent = list ? t.startNew : state.open && !choosing ? state.file : 'OpenCourseAuthor';
   showStatus();
   showExerciseLanguage();
-  if (choosing) {
-    $('status').textContent = '';
+  if (choosing) $('status').textContent = '';
+  if (list) {
     work.replaceChildren(chooser());
     fitAll();
     work.querySelector('textarea').focus();
-  } else if (!state.open) {
+  } else if (choosing || !state.open) {
     work.replaceChildren(startPage());
   } else if (mode === 'full') {
     const frame = el('iframe', { id: 'h5p', title: t.full, allow: 'fullscreen' });
@@ -399,16 +411,17 @@ function render() {
   } else {
     const editor = simpleEditors[state.library.split(' ')[0]];
     work.replaceChildren(!editor ? message(t.noSimpleTitle, t.noSimple, [[t.useFull, () => setMode('full')]])
-      : inside === null ? editor(state.content) : pointEditor());
+      : inside === null ? editor(state.content) : mainKind() === 'InteractiveVideo' ? pointEditor() : partEditor());
     fitAll();
   }
   // Only a change of the view moves. While typing everything stands still.
-  const view = JSON.stringify([choosing, state.open, mode, inside, state.file, state.library]);
+  const view = JSON.stringify([choosing, state.open, mode, slide, inside, state.file, state.library]);
   if (view !== shown) {
     work.scrollTop = 0;
     work.querySelector('.sheet')?.classList.add('enter');
   }
   shown = view;
+  showAssist();
 }
 
 // Asks the frame with the H5P editor for its content.
@@ -441,6 +454,7 @@ async function collect(done) {
 const setMode = (next) => run(async () => {
   if (next === mode) return;
   if (inside !== null) {
+    if (slide === null) at = pointsOf(state.content)[inside]?.duration?.from ?? at;
     inside = null;
     refreshPreview();
   }
@@ -475,26 +489,49 @@ let typeLanguages = [];
 const newFile = () => run(async () => {
   if (mode === 'full' && state.open && !choosing) await collect(false); // the frame goes away
   ({ types, languages: typeLanguages } = await call('/api/types'));
-  choosing = true;
+  if (choosing !== 'types') cameHome = choosing === 'home';
+  choosing = 'types';
   render();
 });
 window.newFile = newFile;
-const createFile = (library, title, language) => run(async () => {
+// Shows the start page. The exercise stays open behind it.
+const goHome = () => run(async () => {
+  if (!state.open && !choosing) return;
+  if (mode === 'full' && state.open && !choosing) await collect(false); // the frame goes away
+  await loadRecent();
+  choosing = state.open && 'home';
+  render();
+});
+window.goHome = goHome;
+const createFile = (library, title, language) => run(() => startFile(library, title, language));
+// Makes a new exercise and shows it. Returns false if somebody cancelled.
+async function startFile(library, title, language) {
   const before = JSON.stringify(state);
   const next = await call('/api/new', { library, title, language });
-  if (!next.open || JSON.stringify(next) === before) return;
+  if (!next.open || JSON.stringify(next) === before) return false;
   if (library.startsWith('H5P.InteractiveVideo ')) { // the title is also on the first picture
     Object.assign(next, await call('/api/edits', startVideo(title)));
     await call('/api/fresh', {});
+    next.fresh = true;
+  }
+  const start = starts[library.split(' ')[0].replace('H5P.', '')];
+  if (start) {
+    state = next; // the parts are looked up in it
+    resetVideo();
+    Object.assign(next, await call('/api/edits', await start(title, language)));
+    await call('/api/fresh', {});
+    next.fresh = true;
   }
   load(next);
-});
+  return true;
+}
 $('new').addEventListener('click', () => {
-  if (!choosing) { newFile(); return; }
-  choosing = false;
+  if (choosing !== 'types') { newFile(); return; }
+  choosing = cameHome && state.open && 'home';
   render();
 });
 $('open').addEventListener('click', openFile);
+$('home').addEventListener('click', goHome);
 function save() {
   if (!state.open || choosing) return;
   document.activeElement?.blur(); // takes over the field in use
@@ -543,6 +580,24 @@ const setLanguage = (language) => run(async () => {
 });
 window.setLanguage = setLanguage;
 
+// The protocol helps to find errors. It is off until somebody turns it on in
+// the menu, and the program keeps it on this computer.
+const note = (event) => {
+  if (!setup?.protocol) return;
+  call('/api/log', { view: [state.open ? state.library : 'start', choosing ? 'new' : mode, slide, inside].join(' '), ...event }).catch(() => {});
+};
+addEventListener('click', (event) => {
+  const node = event.target.closest?.('button, a, select, input, label, summary');
+  if (node) note({ click: (node.getAttribute('aria-label') || node.title || (node.type === 'password' ? '' : node.textContent) || node.id || node.type || '').trim().slice(0, 100) });
+}, true);
+addEventListener('error', (event) => note({ error: `${event.message} ${event.filename}:${event.lineno}` }));
+addEventListener('unhandledrejection', (event) => note({ error: String(event.reason?.stack || event.reason) }));
+const setProtocol = (on) => run(async () => {
+  setup.protocol = (await call('/api/protocol', { on })).on;
+  tell(setup.protocol ? t.protocolOn : t.protocolOff);
+});
+window.setProtocol = setProtocol;
+
 async function start() {
   setup = await call('/api/texts?system=' + encodeURIComponent(navigator.languages.join(',')));
   ({ language: lang, texts } = setup);
@@ -550,21 +605,26 @@ async function start() {
   document.documentElement.lang = lang;
   // The Mac window has no title bar of its own, so the page leaves room for the buttons.
   document.body.classList.toggle('titlebar', location.search === '?titlebar');
+  iconButton($('home'), 'home', t.home);
   $('open').append(icon('open'), el('span', { textContent: t.open }));
   $('open').title = t.open;
   $('save').textContent = t.save;
   $('simple').textContent = t.simple;
   $('full').textContent = t.full;
   $('previewtitle').textContent = $('player').title = t.preview;
+  $('waiting').textContent = t.forms.previewWaits;
   $('language').title = t.exerciseLanguage;
   $('language').setAttribute('aria-label', t.exerciseLanguage);
   $('design').textContent = t.design.title;
   iconButton($('more'), 'more', t.saveMore);
-  $('savemenu').append(...[[save, t.saveFile, t.saveFileAbout], [savePage, t.savePage, t.savePageAbout]].map(([task, label, about]) => button({}, () => { $('savemenu').hidePopover(); task(); },
+  $('savemenu').append(...[[save, t.saveFile, t.saveFileAbout], [savePage, t.savePage, t.savePageAbout], [saveScorm, t.saveScorm, t.saveScormAbout]].map(([task, label, about]) => button({}, () => { $('savemenu').hidePopover(); task(); },
     el('strong', { textContent: label }), el('span', { textContent: about }))));
   iconButton($('again'), 'again', t.again);
   iconButton($('wide'), 'wide', t.wide);
   iconButton($('phone'), 'phone', t.phone);
+  await Promise.all([loadMaterial(), loadRecent()]);
+  ({ types, languages: typeLanguages } = await call('/api/types'));
+  setupAssist();
   load(await call('/api/state'));
   if (!setup.toured && !state.open) startTour();
 }

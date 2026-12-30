@@ -1,6 +1,9 @@
 package app
 
 import (
+	"archive/zip"
+	"encoding/xml"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
@@ -127,5 +130,47 @@ func TestWebPage(t *testing.T) {
 	}
 	if after, _ := os.ReadFile(target); string(after) != page {
 		t.Error("the old page is gone")
+	}
+}
+
+func TestScorm(t *testing.T) {
+	s, _ := opened(t)
+	core := fstest.MapFS{}
+	for _, name := range append(strings.Fields(coreStyles), strings.Fields(coreScripts)...) {
+		core["core/styles/"+name], core["core/js/"+name] = &fstest.MapFile{}, &fstest.MapFile{}
+	}
+	s.frames.vendor = core
+	s.pkg.Manifest.Title = "Tom &amp; <b>"
+	target := filepath.Join(t.TempDir(), "quiz")
+	s.AskPage = func(name string) (string, error) {
+		if !strings.HasSuffix(name, ".zip") {
+			t.Error(name)
+		}
+		return target, nil
+	}
+	if w := request(s, "POST", "/api/scorm", `{}`); w.Code != 200 || !strings.Contains(w.Body.String(), `"file":"quiz.zip"`) {
+		t.Fatal(w.Body)
+	}
+	archive, err := zip.OpenReader(target + ".zip")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer archive.Close()
+	read := func(name string) string {
+		raw, err := fs.ReadFile(archive, name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(raw)
+	}
+	manifest := read("imsmanifest.xml")
+	var parsed struct {
+		Title string `xml:"organizations>organization>item>title"`
+	}
+	if err := xml.Unmarshal([]byte(manifest), &parsed); err != nil || parsed.Title != "Tom & <b>" {
+		t.Errorf("%v %q", err, parsed.Title)
+	}
+	if page := read("index.html"); !strings.Contains(page, "LMSInitialize") || len(archive.File) != 2 {
+		t.Error("the page does not report to the platform")
 	}
 }

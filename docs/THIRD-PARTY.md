@@ -123,6 +123,6 @@ The built program contains these components. The table shows where each licence 
 | Shepherd-1.0 | MIT | library.json |
 | TimelineJS-1.1 | MPL-2.0 | library.json |
 
-All of them can be combined with AGPL-3.0. Go modules are listed in `go.mod`.
+All of them can be combined with AGPL-3.0. Go modules are listed in `go.mod`. Among them are go-pdfium (MIT) with PDFium (BSD-3-Clause and Apache-2.0) and wazero (Apache-2.0), which read PDF files.
 
 A web page that somebody saves with this program contains the H5P core and the content types it needs. The page names H5P and its licence in its source.

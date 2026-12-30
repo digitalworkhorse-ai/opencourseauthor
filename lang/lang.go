@@ -75,5 +75,14 @@ func Pick(wanted ...string) string {
 			code = code[:max(strings.LastIndex(code, "-"), 0)]
 		}
 	}
+	// Better the Portuguese of Brazil than English for somebody in Portugal.
+	for _, code := range wanted {
+		base, _, _ := strings.Cut(strings.ToLower(strings.TrimSpace(code)), "-")
+		for _, one := range list {
+			if base != "" && strings.HasPrefix(one.Code, base+"-") {
+				return one.Code
+			}
+		}
+	}
 	return "en"
 }

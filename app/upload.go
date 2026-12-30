@@ -69,7 +69,22 @@ func (s *Server) upload(w http.ResponseWriter, r *http.Request) {
 
 // addMedia adds a file to the exercise and describes it like H5P does.
 func (s *Server) addMedia(kind, ending string, data []byte) (map[string]any, error) {
-	result := map[string]any{"mime": mime.TypeByExtension(ending)}
+	result, err := describeMedia(kind, ending, data)
+	if err != nil {
+		return nil, err
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.pkg == nil {
+		return nil, errNoPackage
+	}
+	return result, s.pkg.AddMedia(result["path"].(string), data)
+}
+
+// describeMedia gives a file its name and returns what H5P stores about it.
+func describeMedia(kind, ending string, data []byte) (map[string]any, error) {
+	name := kind + "s/" + kind + "-" + strings.ToLower(rand.Text()[:12]) + ending
+	result := map[string]any{"path": name, "mime": mime.TypeByExtension(ending)}
 	if kind == "image" {
 		size, _, err := image.DecodeConfig(bytes.NewReader(data))
 		if err != nil {
@@ -77,15 +92,5 @@ func (s *Server) addMedia(kind, ending string, data []byte) (map[string]any, err
 		}
 		result["width"], result["height"] = size.Width, size.Height
 	}
-	name := kind + "s/" + kind + "-" + strings.ToLower(rand.Text()[:12]) + ending
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	if s.pkg == nil {
-		return nil, errNoPackage
-	}
-	if err := s.pkg.AddMedia(name, data); err != nil {
-		return nil, err
-	}
-	result["path"] = name
 	return result, nil
 }
