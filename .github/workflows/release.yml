@@ -33,7 +33,7 @@ jobs:
             test -n "$key" || { echo "::error::Run scripts/create-update-key.sh first."; exit 1; }
             test -s "docs/releases/$version.md" || { echo "::error::Write docs/releases/$version.md first."; exit 1; }
           else
-            version=0.0.$GITHUB_RUN_NUMBER
+            version=99.0.$GITHUB_RUN_NUMBER # newer than any release, so it does not offer an update
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "key=$key" >> "$GITHUB_OUTPUT"

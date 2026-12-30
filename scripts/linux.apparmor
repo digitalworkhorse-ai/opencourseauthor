@@ -1,0 +1,10 @@
+# Ubuntu only lets listed programs create user namespaces. WebKit needs them
+# for the sandbox around the pages that it shows.
+abi <abi/4.0>,
+include <tunables/global>
+
+profile opencourseauthor /usr/bin/opencourseauthor flags=(unconfined) {
+  userns,
+
+  include if exists <local/opencourseauthor>
+}

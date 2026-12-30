@@ -28,6 +28,16 @@ for size in 48 128 256; do
 	put "$root/icon.png" usr/share/icons/hicolor/${size}x$size/apps/$id.png
 	rm "$root/icon.png"
 done
+put scripts/linux.apparmor etc/apparmor.d/opencourseauthor
+echo /etc/apparmor.d/opencourseauthor > "$root/DEBIAN/conffiles"
+cat > "$root/DEBIAN/postinst" <<'POSTINST'
+#!/bin/sh
+set -e
+if [ "$1" = configure ] && aa-enabled --quiet 2>/dev/null; then
+	apparmor_parser -r -T -W /etc/apparmor.d/opencourseauthor || true
+fi
+POSTINST
+chmod 755 "$root/DEBIAN/postinst"
 put LICENSE usr/share/doc/opencourseauthor/copyright
 put third_party/h5p/core/LICENSE.txt usr/share/doc/opencourseauthor/H5P-LICENSE.txt
 
@@ -41,7 +51,7 @@ Suites: ./
 Architectures: $arch
 Signed-By: /usr/share/keyrings/opencourseauthor.asc
 SOURCE
-	echo /etc/apt/sources.list.d/opencourseauthor.sources > "$root/DEBIAN/conffiles"
+	echo /etc/apt/sources.list.d/opencourseauthor.sources >> "$root/DEBIAN/conffiles"
 fi
 
 cat > "$root/DEBIAN/control" <<CONTROL
