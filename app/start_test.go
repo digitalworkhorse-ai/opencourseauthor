@@ -41,7 +41,11 @@ func TestStartWithAFile(t *testing.T) {
 func TestExportNameWithoutEnding(t *testing.T) {
 	s, path := opened(t)
 	upper := filepath.Join(filepath.Dir(path), "X.H5P")
-	if err := os.Rename(path, upper); err != nil {
+	raw, err := os.ReadFile(path) // a copy, Windows does not rename an open file
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(upper, raw, 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if err := s.Open(upper); err != nil {
