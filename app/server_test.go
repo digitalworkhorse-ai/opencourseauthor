@@ -474,6 +474,12 @@ func TestAI(t *testing.T) {
 	if w := draft(); w.Code != 200 || !strings.Contains(w.Body.String(), `"changed":true`) || !strings.Contains(string(s.pkg.Content()), `"intro":"About cats"`) {
 		t.Errorf("change: %d %s %s", w.Code, w.Body, s.pkg.Content())
 	}
+	if w := request(s, "POST", "/api/history", `{}`); w.Code != 200 || string(s.pkg.Content()) != old {
+		t.Errorf("undo assistant: %d %s", w.Code, s.pkg.Content())
+	}
+	if w := request(s, "POST", "/api/history", `{"redo":true}`); w.Code != 200 || !strings.Contains(string(s.pkg.Content()), "About cats") {
+		t.Errorf("redo assistant: %d %s", w.Code, s.pkg.Content())
+	}
 	if w := request(s, "POST", "/api/ai/show", `{"before":true}`); w.Code != 200 || string(s.pkg.Content()) != old {
 		t.Errorf("before: %d %s", w.Code, s.pkg.Content())
 	}

@@ -26,6 +26,8 @@
     <symbol id="i-tick" viewBox="0 0 20 20"><path d="M3.5 10.5l4.5 4.5 8.5-10"/></symbol>
     <symbol id="i-add" viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></symbol>
     <symbol id="i-remove" viewBox="0 0 20 20"><path d="M3.5 5.5h13M8 5.5v-2h4v2M5 5.5l.8 11h8.4l.8-11M8.4 8.5v5M11.6 8.5v5"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 20 20"><path d="M7 3 2.5 7.5 7 12M3 7.5h10a4.5 4.5 0 0 1 0 9H9"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 20 20"><path d="M13 3l4.5 4.5L13 12m4-4.5H7a4.5 4.5 0 0 0 0 9h4"/></symbol>
     <symbol id="i-again" viewBox="0 0 20 20"><path d="M15.8 12.5a6.3 6.3 0 1 1-.6-5.9M15.7 3v4h-4"/></symbol>
     <symbol id="i-heading" viewBox="0 0 20 20"><path d="M5 4v12M15 4v12M5 10h10M3 4h4M13 4h4M3 16h4M13 16h4"/></symbol>
     <symbol id="i-bold" viewBox="0 0 20 20"><path stroke-width="2.4" d="M6 4h4.500a3 3 0 0 1 0 6H6zM6 10h5.500a3 3 0 0 1 0 6H6z"/></symbol>
@@ -42,6 +44,10 @@
   <button id="open"></button>
   <h1 id="file"></h1>
   <span id="status" role="status"></span>
+  <div id="changes" class="switcher" hidden>
+    <button id="undo" class="icon" disabled></button>
+    <button id="redo" class="icon" disabled></button>
+  </div>
   <div id="modes" class="switcher" role="group" hidden>
     <button id="simple" aria-pressed="true"></button>
     <button id="full" aria-pressed="false"></button>

@@ -1,6 +1,8 @@
 {
   "name": "Español",
   "page": {
+    "undo": "Deshacer",
+    "redo": "Rehacer",
     "formula": {
       "title": "Fórmula",
       "insert": "Insertar",

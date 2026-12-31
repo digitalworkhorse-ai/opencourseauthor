@@ -1,6 +1,8 @@
 {
   "name": "Deutsch",
   "page": {
+    "undo": "Rückgängig",
+    "redo": "Wiederholen",
     "formula": {
       "title": "Formel",
       "insert": "Einfügen",

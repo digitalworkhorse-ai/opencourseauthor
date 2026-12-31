@@ -1,6 +1,8 @@
 {
   "name": "Čeština",
   "page": {
+    "undo": "Zpět",
+    "redo": "Znovu",
     "formula": {
       "title": "Vzorec",
       "insert": "Vložit",

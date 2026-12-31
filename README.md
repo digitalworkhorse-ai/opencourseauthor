@@ -19,6 +19,7 @@ A free desktop authoring tool for interactive learning content.
 - Save as a SCORM package (1.2 or 2004) for learning platforms without H5P. It reports the score and whether the exercise is done
 - Corporate design: colours, fonts, corners, logo, header and footer, for the preview, saved web pages and SCORM packages. Start from a template, take the colours from your logo, keep several designs, and pass them on to colleagues as a file
 - Switch to the original H5P editor and back without losing changes
+- Undo and redo changes in the simple editor, even after saving, until you open another exercise
 - Save safely: everything you did not change stays as it was
 - The program speaks 13 languages: Czech, Danish, Dutch, English, French, German, Italian, Polish, Portuguese (Brazil), Spanish, Swedish, Turkish and Ukrainian. The exercise has a language of its own, which you can change later
 - If you want: AI writes an exercise from a topic or a text, or changes it when you ask, with your own ChatGPT, Claude or OpenAI account

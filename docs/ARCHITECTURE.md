@@ -37,6 +37,12 @@ Show few fields. Everything else stays reachable in the H5P editor.
 - No personal data or local paths in saved files. Lumi stores such a path in `content/config.json`; saving leaves this file out.
 - Every fixed bug gets a test.
 
+## Undo and redo
+
+In Simple, the arrows and Ctrl/Cmd+Z, Ctrl+Y or Ctrl/Cmd+Shift+Z move through committed changes. Text fields keep their own shortcuts. Changes collected from the H5P editor count as a single step each time. Switch back to Simple to undo them. Exercise history is separate from application settings and shared designs.
+
+`h5p.History` holds immutable revisions of both JSON documents. Each direction keeps up to 50 steps within a 32 MiB budget, always allowing the last step. Media and libraries stay available by name. Saving moves the clean point and opening another file clears both stacks.
+
 ## Formatted text
 
 Longer texts (headings, bold words, lists) are written in `ui/richtext.js`, a `contenteditable` that shows them as learners will see them. It keeps its own list of blocks and draws the field from it, so HTML from the clipboard never reaches the page: it is read with `DOMParser` and built anew from its text. Because the field draws itself, it also has its own undo.

@@ -1,6 +1,8 @@
 {
   "name": "Türkçe",
   "page": {
+    "undo": "Geri al",
+    "redo": "Yinele",
     "formula": {
       "title": "Formül",
       "insert": "Ekle",

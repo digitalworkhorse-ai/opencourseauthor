@@ -209,6 +209,5 @@ const openExample = (name) => run(async () => {
     edits = fromDraft['H5P.' + name](example);
   }
   state = await call('/api/edits', edits);
-  await call('/api/fresh', {});
-  load(state);
+  load(await call('/api/fresh', {}));
 });

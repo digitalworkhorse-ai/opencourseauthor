@@ -1,6 +1,8 @@
 {
   "name": "Français",
   "page": {
+    "undo": "Annuler la modification",
+    "redo": "Rétablir",
     "formula": {
       "title": "Formule",
       "insert": "Insérer",

@@ -1,6 +1,8 @@
 {
   "name": "Nederlands",
   "page": {
+    "undo": "Ongedaan maken",
+    "redo": "Opnieuw",
     "formula": {
       "title": "Formule",
       "insert": "Invoegen",
