@@ -61,12 +61,22 @@ func (s *Server) keepDraft() bool {
 		return false
 	}
 	s.draft.id, s.draft.content = id, content
-	for _, other := range draftFiles(own) { // the title was another one
-		if filepath.Base(other) != name {
+	removeOtherDrafts(own, name) // the title was another one
+	return true
+}
+
+// removeOtherDrafts keeps the file name in the folder of a draft. A disk without
+// case may list it under another spelling, so names are not compared.
+func removeOtherDrafts(folder, name string) {
+	written, err := os.Stat(filepath.Join(folder, name))
+	if err != nil {
+		return
+	}
+	for _, other := range draftFiles(folder) {
+		if info, err := os.Stat(other); err == nil && !os.SameFile(written, info) {
 			os.Remove(other)
 		}
 	}
-	return true
 }
 
 // keepSoon waits until nothing changes for a moment. It needs the write lock.
@@ -84,8 +94,15 @@ func (s *Server) keepSoon() {
 	})
 }
 
+// draftFiles also finds "X.H5P", the name of a dropped file.
 func draftFiles(folder string) []string {
-	files, _ := filepath.Glob(filepath.Join(folder, "*.h5p"))
+	entries, _ := os.ReadDir(folder)
+	var files []string
+	for _, entry := range entries {
+		if strings.EqualFold(filepath.Ext(entry.Name()), ".h5p") {
+			files = append(files, filepath.Join(folder, entry.Name()))
+		}
+	}
 	return files
 }
 

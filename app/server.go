@@ -15,6 +15,7 @@ import (
 	"maps"
 	"mime"
 	"net/http"
+	"os"
 	"path"
 	"path/filepath"
 	"runtime"
@@ -23,6 +24,7 @@ import (
 	"sync"
 	"syscall"
 	"time"
+	"unicode/utf8"
 
 	"github.com/digitalworkhorse-ai/opencourseauthor/h5p"
 	"github.com/digitalworkhorse-ai/opencourseauthor/lang"
@@ -88,6 +90,8 @@ type Server struct {
 	designs  designs
 	system   []string // languages of the computer
 	language string   // of the program
+
+	designsKept error // why design.json must not be written, see loadDesign
 
 	assistant assistant
 	machine   machine
@@ -244,6 +248,8 @@ func (s *Server) isFresh() bool {
 
 var errNoPackage = errors.New("no file is open")
 
+var errNoMainType = errors.New("the main content type is missing in this file")
+
 func fail(w http.ResponseWriter, code int, err error) {
 	log.Printf("%d: %v", code, err)
 	w.Header().Set("Content-Type", "application/json")
@@ -264,6 +270,8 @@ func said(err error, texts *lang.Texts) error {
 		key = "fileDamaged"
 	case errors.Is(err, fs.ErrNotExist):
 		key = "fileMissing"
+	case errors.Is(err, errNoMainType):
+		key = "noMainType"
 	case errors.Is(err, fs.ErrPermission):
 		key = "noAccess"
 	case errors.Is(err, syscall.ENOSPC), runtime.GOOS == "windows" && errors.Is(err, syscall.Errno(112)):
@@ -296,6 +304,9 @@ func (s *Server) writeState(w http.ResponseWriter) {
 			}
 		}
 		inner, turns = s.inner(lib), s.turns(lib)
+		if name, _, ok := s.turnedContent(language); ok {
+			turns = append(slices.Clone(turns), strings.TrimPrefix(name.MachineName, "H5P."))
+		}
 	}
 	reply(w, map[string]any{
 		"open":    true,
@@ -311,6 +322,8 @@ func (s *Server) writeState(w http.ResponseWriter) {
 		"parts": parts, // what can be put into the exercise
 		"inner": inner, // and what can be in those
 		"turns": turns, // what it can be turned into
+		// authors, license and so on, for when it becomes a part of another one
+		"partMetadata": h5p.PartMetadata(s.pkg.Metadata()),
 	})
 }
 
@@ -327,11 +340,56 @@ func fileName(pkg *h5p.Package) string {
 		}
 		return r
 	}, html.UnescapeString(pkg.Manifest.Title)) // the H5P editor escapes it
+	// Short enough for every system, with room for a number and an ending.
+	for len(name) > maxTitleName {
+		_, size := utf8.DecodeLastRuneInString(name)
+		name = name[:len(name)-size]
+	}
 	name = strings.Trim(name, " .")
 	if name == "" {
 		name = "exercise"
 	}
+	if deviceName(name) {
+		name = "_" + name
+	}
 	return name + ".h5p"
+}
+
+const maxTitleName = 150 // bytes
+
+// deviceName reports whether Windows takes the name for a device, with any
+// ending.
+func deviceName(name string) bool {
+	stem, _, _ := strings.Cut(name, ".")
+	switch stem = strings.ToUpper(strings.TrimRight(stem, " ")); stem {
+	case "CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$":
+		return true
+	}
+	number, port := strings.CutPrefix(stem, "COM")
+	if !port {
+		number, port = strings.CutPrefix(stem, "LPT")
+	}
+	return port && utf8.RuneCountInString(number) == 1 && strings.Contains("0123456789¹²³", number)
+}
+
+// withEnding adds the ending that a dialog left out. The dialog then did not ask
+// about a file with the full name, so one that is there stays.
+func withEnding(target, ending string) string {
+	folder := filepath.Dir(target)
+	return filepath.Join(folder, freeName(folder, filepath.Base(target), ending))
+}
+
+// freeName adds a number until there is no file with the name in the folder.
+func freeName(folder, name, ending string) string {
+	for n := 1; ; n++ {
+		full := name + ending
+		if n > 1 {
+			full = fmt.Sprintf("%s (%d)%s", name, n, ending)
+		}
+		if _, err := os.Lstat(filepath.Join(folder, full)); err != nil {
+			return full
+		}
+	}
 }
 
 // listTypes returns the names of the content types that can be created.
@@ -349,7 +407,8 @@ func (s *Server) listTypes(w http.ResponseWriter, r *http.Request) {
 func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 	var body struct {
 		Library, Title, Language string
-		Keep                     bool // the files of the open exercise go along
+		Keep                     bool // files, authors, license and so on go along
+		Turn                     bool // and so does the content, see h5p.Turn
 	}
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16)).Decode(&body); err != nil {
 		fail(w, http.StatusBadRequest, err)
@@ -360,6 +419,7 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusNotFound, errors.New("unknown content type"))
 		return
 	}
+	body.Keep = body.Keep || body.Turn
 	// Nothing is lost if the content goes along.
 	if !body.Keep && s.MayDiscard != nil && !s.MayDiscard() {
 		s.state(w, r)
@@ -368,6 +428,12 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 	pkg, err := h5p.Create(body.Title, path.Base(body.Language), lib, s.types)
 	if err == nil && body.Keep {
 		err = s.takeMedia(pkg)
+	}
+	if err == nil && body.Keep {
+		err = s.takeMetadata(pkg)
+	}
+	if err == nil && body.Turn {
+		err = s.takeContent(pkg, lib, path.Base(body.Language))
 	}
 	if err == nil {
 		err = s.use(pkg)
@@ -403,16 +469,67 @@ func (s *Server) takeMedia(to *h5p.Package) error {
 	return nil
 }
 
+// turnedContent returns the content of the open exercise for the other type
+// that it can be turned into without loss, and that type. s.mu must be held.
+func (s *Server) turnedContent(language string) (*h5p.Library, json.RawMessage, bool) {
+	from := s.mainLibrary()
+	if from == nil || h5p.TurnsTo(from.MachineName) == "" {
+		return nil, nil, false
+	}
+	for _, to := range s.types.Newest() {
+		if to.MachineName != h5p.TurnsTo(from.MachineName) {
+			continue
+		}
+		content, ok := h5p.Turn(s.pkg.Content(), s.pkg.Metadata(), from, to, language, s.types)
+		return to, content, ok
+	}
+	return nil, nil, false
+}
+
+// takeMetadata copies authors, license and so on of the open exercise. The
+// title and language are already set.
+func (s *Server) takeMetadata(to *h5p.Package) error {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	if s.pkg == nil {
+		return errNoPackage
+	}
+	metadata := s.pkg.Metadata()
+	delete(metadata, "title")
+	delete(metadata, "defaultLanguage")
+	raw, err := json.Marshal(metadata)
+	if err != nil {
+		return err
+	}
+	return to.SetMetadata(raw)
+}
+
+// takeContent fills the new exercise of type lib with the content of the open
+// one.
+func (s *Server) takeContent(to *h5p.Package, lib *h5p.Library, language string) error {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	if s.pkg == nil {
+		return errNoPackage
+	}
+	target, content, ok := s.turnedContent(language)
+	if !ok || target.String() != lib.String() {
+		return errors.New("this exercise cannot be turned into " + lib.MachineName)
+	}
+	if err := to.SetContent(content); err != nil {
+		return err
+	}
+	return to.AddLibraries(s.types)
+}
+
 // turns returns the types that can hold the open exercise as it is, by name.
-// Cards can also become the other kind of cards.
 func (s *Server) turns(main *h5p.Library) []string {
 	if known, ok := s.turned.Load(main.String()); ok {
 		return known.([]string)
 	}
 	names := []string{}
 	for _, lib := range s.types.Newest() {
-		cards := map[string]string{"H5P.Dialogcards": "H5P.Flashcards", "H5P.Flashcards": "H5P.Dialogcards"}[main.MachineName]
-		if lib.Runnable == 1 && (lib.MachineName == cards || slices.Contains(lib.Parts(), main.String())) {
+		if lib.Runnable == 1 && slices.Contains(lib.Parts(), main.String()) {
 			names = append(names, strings.TrimPrefix(lib.MachineName, "H5P."))
 		}
 	}
@@ -548,7 +665,7 @@ func (s *Server) save(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if !strings.EqualFold(filepath.Ext(target), ".h5p") {
-			target += ".h5p"
+			target = withEnding(target, ".h5p")
 		}
 	}
 	change(s, w, r, func(struct{}) error {

@@ -295,25 +295,24 @@ function collage(content) {
 
 const partOfPage = async (content) => ({ content, useSeparator: 'auto' });
 const wholePart = () => ({ library: state.library, params: state.content, subContentId: crypto.randomUUID(),
-  metadata: { contentType: texts.types[mainKind()]?.[0] || '', license: 'U', title: state.file.replace(/\.h5p$/i, ''), authors: [], changes: [] } });
+  metadata: { ...state.partMetadata, contentType: texts.types[mainKind()]?.[0] || '', title: unescapeText(state.title || state.file.replace(/\.h5p$/i, '')) } });
 
 // Which types an exercise can become, and the content it then has. The parts
-// are looked up after the new exercise is there.
+// are looked up after the new exercise is there. For the types in convert the
+// server makes the content, and only offers them if nothing gets lost.
 const turns = {
-  QuestionSet: { from: quizKinds, make: (part) => [{ path: ['questions'], value: [part] }] },
+  QuestionSet: { from: [...quizKinds, 'SingleChoiceSet'], convert: ['SingleChoiceSet'], make: (part) => [{ path: ['questions'], value: [part] }] },
+  DragText: { from: ['Blanks'], convert: ['Blanks'] },
+  Blanks: { from: ['DragText'], convert: ['DragText'] },
   Column: { from: [...pageKinds.slice(2), ...morePageKinds], make: async (part) => [{ path: ['content'], value: [await partOfPage(part)] }] },
   InteractiveBook: { from: ['Column'], make: async (part) => {
     const chapter = await newChapter(part.metadata.title);
-    return [{ path: ['chapters'], value: [{ ...chapter, params: part.params }] }];
+    const metadata = { ...part.metadata, contentType: chapter.metadata.contentType, title: chapter.metadata.title };
+    return [{ path: ['chapters'], value: [{ ...chapter, params: part.params, metadata }] }];
   } },
-  Dialogcards: { from: ['Flashcards'], make: ({ params }) => [{ path: ['dialogs'], value: (params.cards || []).map((card) => ({
-    text: toHTML(unescapeText(card.text || ''), 'p'), answer: toHTML(unescapeText(card.answer || ''), 'p'), tips: {}, ...(card.image ? { image: card.image, imageAltText: card.imageAltText || '' } : {}) })) },
-    ...(plainOf(params.description) ? [{ path: ['description'], value: toHTML(unescapeText(params.description), 'p') }] : [])] },
-  Flashcards: { from: ['Dialogcards'], make: ({ params }) => [{ path: ['cards'], value: (params.dialogs || []).map((card) => ({
-    text: escapeText(plainOf(card.text)), answer: escapeText(plainOf(card.answer)), ...(card.image ? { image: card.image, imageAltText: card.imageAltText || '' } : {}) })) },
-    ...(plainOf(params.description) || plainOf(params.title) ? [{ path: ['description'], value: escapeText(plainOf(params.description) || plainOf(params.title)) }] : [])] },
+  Dialogcards: { from: ['Flashcards'], convert: ['Flashcards'] },
+  Flashcards: { from: ['Dialogcards'], convert: ['Dialogcards'] },
 };
-const plainOf = (html) => new DOMParser().parseFromString(html || '', 'text/html').body.textContent.replace(/\s+/g, ' ').trim();
 
 // Only if the other type takes exactly this version.
 const turnsInto = () => (inside !== null || slide !== null || unfinished(state.library, state.content) ? [] : Object.keys(turns).filter((kind) => turns[kind].from.includes(mainKind()) && state.turns?.includes(kind)));
@@ -327,10 +326,11 @@ function showTurns() {
     dialog.close();
     run(async () => {
       const part = wholePart();
-      const title = unescapeText(state.title || part.metadata.title);
-      state = await call('/api/new', { library: typeLibrary(kind), title, language: state.language, keep: true });
+      const { title } = part.metadata;
+      const turn = !!turns[kind].convert?.includes(mainKind());
+      state = await call('/api/new', { library: typeLibrary(kind), title, language: state.language, keep: true, turn });
       resetVideo();
-      load(await call('/api/edits', await turns[kind].make(part)));
+      load(turn ? state : await call('/api/edits', await turns[kind].make(part)));
     });
   };
   dialog.append(el('h2', { textContent: p.turn }), el('p', { textContent: p.turnAbout }),

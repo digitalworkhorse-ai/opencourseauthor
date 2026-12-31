@@ -356,10 +356,16 @@
       "picture": "Picture",
       "alt": "What does the picture show?",
       "replace": "Other picture",
-      "listHint": "At the start of a line: “- ” or “1. ” for a list, “# ” for a heading. Text between **stars** becomes bold.",
       "insert": "Put on the slide",
       "take": "Take off the slide",
       "place": "Move and resize things in the H5P editor"
+    },
+    "format": {
+      "label": "Formatting",
+      "heading": "Heading",
+      "bold": "Bold",
+      "bullets": "Bulleted list",
+      "numbers": "Numbered list"
     },
     "protocolOn": "The log is on. It keeps your steps and contents and stays on this computer.",
     "protocolOff": "The log is off.",
@@ -517,6 +523,8 @@
       "loading": "Loading picture …",
       "none": "No matching pictures. Try another or a simpler word.",
       "offline": "Wikimedia Commons cannot be reached. Check your internet connection.",
+      "busy": "Wikimedia is overloaded right now, so you can add the picture later or from your own files.",
+      "missing": "No suitable picture was found for every place, so you can add it from your own files.",
       "sent": "Free pictures from Wikimedia Commons. Your search words are sent there. The author and license are saved with the exercise.",
       "ownMany": "Choose your own pictures",
       "use": "Insert",
@@ -868,7 +876,8 @@
     "fileDamaged": "This file is damaged or not an H5P file.",
     "fileMissing": "The file was not found. It may have been moved or deleted.",
     "diskFull": "There is not enough space on the drive.",
-    "noAccess": "You do not have permission to use this file or folder."
+    "noAccess": "You do not have permission to use this file or folder.",
+    "noMainType": "The main content type is missing in this file."
   },
   "ai": {
     "newTask": "What is it about? Enter a topic or paste a text",

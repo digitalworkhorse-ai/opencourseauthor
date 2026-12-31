@@ -5,6 +5,7 @@ import (
 	"cmp"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"path"
 	"regexp"
 	"sort"
@@ -146,7 +147,12 @@ func (l *Library) Assets() (scripts, styles []string) {
 type Libraries map[string]*Library
 
 // Libraries reads all libraries in the package.
-func (p *Package) Libraries() (Libraries, error) { return ReadLibraries(p.files) }
+func (p *Package) Libraries() (Libraries, error) {
+	if p.libs != nil {
+		return maps.Clone(p.libs), nil
+	}
+	return ReadLibraries(p.files)
+}
 
 // ReadLibraries finds the libraries among the files of an archive.
 func ReadLibraries(files []*zip.File) (Libraries, error) {

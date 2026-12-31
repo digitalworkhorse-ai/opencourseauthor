@@ -1,6 +1,7 @@
 package app
 
 import (
+	"bytes"
 	"crypto/rand"
 	_ "embed"
 	"encoding/base64"
@@ -9,6 +10,7 @@ import (
 	"fmt"
 	"html"
 	"html/template"
+	"io/fs"
 	"log"
 	"math"
 	"net/http"
@@ -283,14 +285,35 @@ func (s *Server) designFile() string {
 }
 
 func (s *Server) loadDesign() {
-	raw, err := os.ReadFile(s.designFile())
-	if err != nil {
-		return
+	s.designsKept = nil
+	file := s.designFile()
+	defer lockToRead(file)()
+	all, err := readDesigns(file)
+	switch {
+	case err == nil:
+		s.designs = all
+	case errors.Is(err, errDamagedDesigns):
+		log.Print(err)
+		s.designsKept = setAside(file)
+	case !errors.Is(err, fs.ErrNotExist):
+		// Locked by another program, for example. Saving would replace them.
+		log.Print("designs: ", err)
+		s.designsKept = fmt.Errorf("the designs could not be read, restart the program: %w", err)
 	}
+}
+
+var errDamagedDesigns = errors.New("designs: damaged")
+
+func readDesigns(file string) (designs, error) {
 	var all designs
+	raw, err := os.ReadFile(file)
+	if err != nil {
+		return all, err
+	}
 	if err = json.Unmarshal(raw, &all); err == nil && all.List == nil {
 		var one design // the first version had a single one
-		if err = json.Unmarshal(raw, &one); err == nil {
+		// A list without any design is not such a file.
+		if err = json.Unmarshal(raw, &one); err == nil && !bytes.Contains(raw, []byte(`"list":`)) {
 			one.ID, one.Name = "first", "Design"
 			all = designs{Current: one.ID, List: []design{one}}
 		}
@@ -301,34 +324,121 @@ func (s *Server) loadDesign() {
 		}
 	}
 	if err != nil {
-		log.Print("designs: ", err)
-		// Keep them, somebody may be able to repair them.
-		os.Rename(s.designFile(), s.designFile()+".damaged")
-		return
+		return designs{}, fmt.Errorf("%w: %v", errDamagedDesigns, err)
 	}
-	s.designs = all
+	return all, nil
 }
 
-// saveDesigns needs the write lock.
-func (s *Server) saveDesigns(all designs) error {
-	if file := s.designFile(); file != "" {
+// setAside keeps a damaged file, somebody may be able to repair it.
+func setAside(file string) error {
+	folder, name := filepath.Split(file)
+	if err := os.Rename(file, folder+freeName(folder, name, ".damaged")); err != nil {
+		return fmt.Errorf("%s is damaged and could not be set aside: %w", name, err)
+	}
+	return nil
+}
+
+// lockToRead keeps other windows of the program from writing file while it is
+// read, and returns how to unlock it. Where there is no lock, it goes on
+// without.
+func lockToRead(file string) (unlock func()) {
+	unlock, err := lockFile(file + ".lock")
+	if err != nil {
+		if !errors.Is(err, fs.ErrNotExist) {
+			log.Print("lock: ", err)
+		}
+		return func() {}
+	}
+	return unlock
+}
+
+// saveDesigns makes a change to the designs and needs the write lock. Every
+// window of the program writes the same file, so the change is made to what is
+// in the file now, and only the design in use stays that of this window.
+func (s *Server) saveDesigns(change func(all *designs)) error {
+	if s.designsKept != nil {
+		return s.designsKept
+	}
+	all := designs{Current: s.designs.Current, List: slices.Clone(s.designs.List)}
+	file := s.designFile()
+	if file != "" {
+		if err := os.MkdirAll(filepath.Dir(file), 0o700); err != nil {
+			return err
+		}
+		unlock, err := lockFile(file + ".lock")
+		if errors.Is(err, errLocked) {
+			return err
+		}
+		if err == nil {
+			defer unlock()
+		} else {
+			log.Print("designs: ", err) // this disk has no locks
+		}
+		stored, err := readDesigns(file)
+		switch {
+		case err == nil:
+			all.List = stored.List
+		case errors.Is(err, errDamagedDesigns):
+			log.Print(err)
+			if err := setAside(file); err != nil {
+				return err
+			}
+		case !errors.Is(err, fs.ErrNotExist):
+			return fmt.Errorf("the designs could not be read: %w", err)
+		}
+	}
+	change(&all)
+	if all.find(all.Current) < 0 {
+		all.Current = "" // another window removed it
+	}
+	if file != "" {
 		raw, err := json.Marshal(all)
 		if err != nil {
 			return err
 		}
-		if err := os.MkdirAll(filepath.Dir(file), 0o700); err != nil {
-			return err
-		}
-		// Never leave half a file.
-		if err := os.WriteFile(file+".new", raw, 0o600); err != nil {
-			return err
-		}
-		if err := os.Rename(file+".new", file); err != nil {
+		if err := writeWhole(file, raw, 0o600); err != nil {
 			return err
 		}
 	}
 	s.designs = all
 	return nil
+}
+
+func (all *designs) find(id string) int {
+	return slices.IndexFunc(all.List, func(d design) bool { return d.ID == id })
+}
+
+// edit returns the design to change. seen is how this window knows it, so one
+// that another window removed comes back.
+func (all *designs) edit(seen design) *design {
+	at := all.find(seen.ID)
+	if at < 0 {
+		at = len(all.List)
+		all.List = append(all.List, seen)
+	}
+	return &all.List[at]
+}
+
+// merge changes in d what next changes compared with seen. Everything else
+// stays, also what another window changed in the meantime.
+func (d *design) merge(seen, next design) {
+	for _, f := range []struct {
+		to        *string
+		seen, now string
+	}{
+		{&d.Name, seen.Name, next.Name}, {&d.Color, seen.Color, next.Color}, {&d.Second, seen.Second, next.Second},
+		{&d.Background, seen.Background, next.Background}, {&d.Font, seen.Font, next.Font}, {&d.Heading, seen.Heading, next.Heading},
+		{&d.Corners, seen.Corners, next.Corners}, {&d.Header, seen.Header, next.Header}, {&d.Place, seen.Place, next.Place},
+		{&d.Footer, seen.Footer, next.Footer},
+	} {
+		if f.now != f.seen {
+			*f.to = f.now
+		}
+	}
+}
+
+func (a *designFile) same(b *designFile) bool {
+	return a == b || a != nil && b != nil && a.Name == b.Name && bytes.Equal(a.Data, b.Data)
 }
 
 func (s *Server) writeDesigns(w http.ResponseWriter) {
@@ -373,29 +483,38 @@ func (s *Server) changeDesigns(w http.ResponseWriter, r *http.Request) {
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	all := designs{Current: s.designs.Current, List: slices.Clone(s.designs.List)}
-	at := slices.IndexFunc(all.List, func(d design) bool { return d.ID == body.ID })
+	var seen design // as the page knows it
+	at := s.designs.find(body.ID)
+	if at >= 0 {
+		seen = s.designs.List[at]
+	}
 	next := body.Design
 	next.Logo, next.FontFile, next.HeadingFile = nil, nil, nil // only from pickAsset
+	var apply func(all *designs)
 	var err error
 	switch {
 	case body.Action == "use" && (at >= 0 || body.ID == ""):
-		all.Current = body.ID
+		apply = func(all *designs) { all.Current = body.ID }
 	case body.Action == "add":
 		next.ID = rand.Text()[:12]
-		all.List, all.Current = append(all.List, next), next.ID
+		apply = func(all *designs) { all.List, all.Current = append(all.List, next), next.ID }
 		err = next.check()
 	case body.Action == "change" && at >= 0:
-		old := all.List[at]
-		next.ID, next.Logo, next.FontFile, next.HeadingFile = old.ID, old.Logo, old.FontFile, old.HeadingFile
-		if body.RemoveLogo {
-			next.Logo = nil
-		}
-		all.List[at] = next
+		next.ID, next.Logo, next.FontFile, next.HeadingFile = seen.ID, seen.Logo, seen.FontFile, seen.HeadingFile
 		err = next.check()
+		apply = func(all *designs) {
+			d := all.edit(seen)
+			d.merge(seen, next)
+			// A logo that this window has not seen stays.
+			if body.RemoveLogo && d.Logo.same(seen.Logo) {
+				d.Logo = nil
+			}
+		}
 	case body.Action == "remove" && at >= 0:
-		all.List = slices.Delete(all.List, at, at+1)
-		all.Current = ""
+		apply = func(all *designs) {
+			all.List = slices.DeleteFunc(all.List, func(d design) bool { return d.ID == body.ID })
+			all.Current = ""
+		}
 	default:
 		err = errors.New("unknown design or action")
 	}
@@ -403,7 +522,7 @@ func (s *Server) changeDesigns(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusBadRequest, err)
 		return
 	}
-	if err := s.saveDesigns(all); err != nil {
+	if err := s.saveDesigns(apply); err != nil {
 		fail(w, http.StatusInternalServerError, err)
 		return
 	}
@@ -429,21 +548,23 @@ func (s *Server) pickAsset(w http.ResponseWriter, r *http.Request) {
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	all := designs{Current: s.designs.Current, List: slices.Clone(s.designs.List)}
-	if at := slices.IndexFunc(all.List, func(d design) bool { return d.ID == id }); err == nil && picked != nil {
+	if err == nil && picked != nil {
+		at := s.designs.find(id)
 		if at < 0 {
 			fail(w, http.StatusConflict, errors.New("no design is in use"))
 			return
 		}
-		switch d := &all.List[at]; body.Kind {
-		case "logo":
-			d.Logo = picked
-		case "font":
-			d.FontFile, d.Font = picked, "own"
-		case "heading":
-			d.HeadingFile, d.Heading = picked, "own"
-		}
-		err = s.saveDesigns(all)
+		seen := s.designs.List[at]
+		err = s.saveDesigns(func(all *designs) {
+			switch d := all.edit(seen); body.Kind {
+			case "logo":
+				d.Logo = picked
+			case "font":
+				d.FontFile, d.Font = picked, "own"
+			case "heading":
+				d.HeadingFile, d.Heading = picked, "own"
+			}
+		})
 	}
 	if err != nil {
 		fail(w, http.StatusUnprocessableEntity, err)

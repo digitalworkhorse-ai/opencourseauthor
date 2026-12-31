@@ -33,11 +33,18 @@ func (l *Library) Change(content []byte, steps []Step, language string, all Libr
 	for _, file := range files {
 		c.findMedia(file)
 	}
+	missing := cutter{filesIn(content)}
 	for i, step := range steps {
+		was := c.doc
 		if err := c.apply(l, step); err != nil {
 			return nil, fmt.Errorf("step %d, %s %q: %w", i+1, step.Op, step.Path, err)
 		}
+		if missing.loses(l.MachineName, step.Value, was, c.doc) {
+			c.doc = was
+		}
 	}
+	// Compared with the start, because one step may remove what another replaces.
+	c.doc = missing.restore(content, c.doc, l.MachineName, "")
 	after, err := decode(c.doc)
 	if err != nil {
 		return nil, err
@@ -53,7 +60,8 @@ func (l *Library) Change(content []byte, steps []Step, language string, all Libr
 			return nil, errors.New(problem)
 		}
 	}
-	return c.doc, nil
+	done, _, _ := missing.cut(c.doc, l.MachineName, "")
+	return done, nil
 }
 
 type changer struct {

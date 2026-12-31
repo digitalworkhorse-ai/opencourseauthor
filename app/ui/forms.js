@@ -68,7 +68,7 @@ function formField(path, name, value, store, lines) {
   return placed(path, field);
 }
 const fieldAfter = (field) => {
-  const fields = [...document.querySelectorAll('.sheet textarea')];
+  const fields = [...document.querySelectorAll(sheetFields)];
   return fields[fields.indexOf(field) + 1];
 };
 
@@ -87,10 +87,13 @@ function paragraphField(path, name, html) {
   }).join(''));
 }
 
-// Longer text with headings and bullet points, one line each.
+// Longer text with headings, bold words and lists.
 function longField(path, name, html) {
   const value = slideLines(html);
-  return value === null ? lockedText(html) : formField(path, name, value, (text) => (text.trim() ? slideHTML(text) : ''), true);
+  if (value === null) return lockedText(html);
+  const field = richField({ value, name, save: (text) => put(path, text.trim() ? slideHTML(text) : '') });
+  placed(path, field.lastChild);
+  return field;
 }
 
 const topLine = (field) => el('div', { className: 'line question' }, el('span'), field);
@@ -200,6 +203,8 @@ const pickPictures = (many = true) => new Promise((resolve) => {
     if (!chosen.delete(key)) chosen.set(key, load);
     showChosen();
   };
+  // Says in the language of the program why Wikimedia did not help.
+  const why = (error) => { throw new Error(p[error.reason] || error.message); };
   const lookMine = () => busy('', async () => {
     const { count, more } = await listMaterial(list, 'picture', words.value, take);
     if (!count) say(t.material.none);
@@ -224,9 +229,9 @@ const pickPictures = (many = true) => new Promise((resolve) => {
     if (mine) { lookMine(); return; }
     if (!words.value.trim()) { words.focus(); return; }
     busy(p.searching, async () => {
-      const { pictures } = await call('/api/pictures/search', { words: words.value }).catch(() => { throw new Error(p.offline); });
+      const { pictures } = await call('/api/pictures/search', { words: words.value }).catch(why);
       list.replaceChildren(...pictures.map((one) => tile({ className: 'one', title: one.title }, 'commons' + one.id,
-        () => call('/api/pictures/use', { id: one.id }).catch(() => { throw new Error(p.offline); }), take,
+        () => call('/api/pictures/use', { id: one.id }).catch(why), take,
         el('img', { src: one.preview, alt: one.title }), el('span', { textContent: [one.author, one.license].filter(Boolean).join(', ') }))));
       if (!pictures.length) say(p.none);
     });
@@ -396,7 +401,7 @@ function accordion(content) {
       el('div', { className: 'titled' }, rawField(['panels', i, 'title'], f.heading, panel.title),
         ...(panel.content?.params ? [longField(['panels', i, 'content', 'params', 'text'], t.slides.text, panel.content.params.text)] : [])),
       entryTools(['panels'], i, { count: panels.length, order: true }))),
-    addLine(f.addPanel, make), hint(t.slides.listHint), options(content, []));
+    addLine(f.addPanel, make), options(content, []));
 }
 
 // H5P stores dates as "1989,11,9". People write them as they are used to.

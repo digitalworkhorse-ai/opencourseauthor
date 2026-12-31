@@ -30,6 +30,9 @@ var (
 	ErrOffline      = errors.New("offline")
 )
 
+// ErrIncomplete is for try in Make: the steps work, but something is missing.
+var ErrIncomplete = errors.New("not complete")
+
 // Key returns the key of the text that explains err, see lang/*.json.
 func Key(err error) string {
 	for _, known := range []error{ErrNotConnected, ErrClaudeCode, ErrBadKey, ErrLimit, ErrRefused, ErrOffline} {
@@ -116,7 +119,11 @@ type Answer struct {
 
 // Make asks for changes and hands them to try. If try refuses them, the
 // provider gets the reason and another chance. It returns the note and the sources.
+//
+// An answer that try calls ErrIncomplete is good enough to keep. The provider
+// gets one more chance, and if that fails in any way, this answer counts.
 func Make(ctx context.Context, client Client, request Request, try func([]Step) error) (Answer, error) {
+	caller := ctx
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 	input := "FORM\n" + request.Form + "\n\nCONTENT\n" + request.Content + "\n\n"
@@ -135,10 +142,14 @@ func Make(ctx context.Context, client Client, request Request, try func([]Step) 
 		input = checking + input
 	}
 	var last error
+	var incomplete *Answer
 	again := ""
 	for range tries {
 		raw, err := client.Complete(ctx, instructions, input+again, answerSchema())
 		if err != nil {
+			if incomplete != nil && caller.Err() == nil {
+				return *incomplete, nil
+			}
 			return Answer{}, err
 		}
 		var answer struct {
@@ -151,7 +162,17 @@ func Make(ctx context.Context, client Client, request Request, try func([]Step) 
 				return answer.Answer, nil
 			}
 		}
+		if incomplete != nil {
+			break
+		}
+		if errors.Is(last, ErrIncomplete) {
+			answer.Note = strings.TrimSpace(answer.Note)
+			incomplete = &answer.Answer
+		}
 		again = "\n\nYOUR LAST ANSWER\n" + raw + "\n\nNone of it was applied: " + last.Error() + ". Answer again with all steps."
+	}
+	if incomplete != nil && caller.Err() == nil {
+		return *incomplete, nil
 	}
 	return Answer{}, fmt.Errorf("%w: %v", ErrFailed, last)
 }

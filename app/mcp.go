@@ -192,7 +192,7 @@ func (t *tools) list(context.Context, toolArguments) (any, error) {
 		return nil, err
 	}
 	for _, entry := range entries {
-		if entry.Type().IsRegular() && strings.EqualFold(filepath.Ext(entry.Name()), ".h5p") {
+		if h5p.IsRegular(filepath.Join(t.folder, entry.Name()), entry.Type()) && strings.EqualFold(filepath.Ext(entry.Name()), ".h5p") {
 			names = append(names, entry.Name())
 		}
 	}
@@ -254,14 +254,15 @@ func (t *tools) create(ctx context.Context, a toolArguments) (any, error) {
 		return nil, err
 	}
 	defer pkg.Close()
-	if err := t.apply(ctx, pkg, lib, t.s.types, a); err != nil {
+	missing, err := t.apply(ctx, pkg, lib, t.s.types, a)
+	if err != nil {
 		return nil, err
 	}
 	name, err := t.s.finish(pkg, t.folder, "h5p")
 	if err != nil {
 		return nil, err
 	}
-	return map[string]string{"file": name}, nil
+	return saved(name, missing), nil
 }
 
 func (t *tools) change(ctx context.Context, a toolArguments) (any, error) {
@@ -271,18 +272,19 @@ func (t *tools) change(ctx context.Context, a toolArguments) (any, error) {
 	}
 	defer pkg.Close()
 	a.Language = pkg.Language(main, libs)
-	if err := t.apply(ctx, pkg, main, libs, a); err != nil {
+	missing, err := t.apply(ctx, pkg, main, libs, a)
+	if err != nil {
 		return nil, err
 	}
 	if err := pkg.Save(pkg.Path()); err != nil {
 		return nil, err
 	}
-	return map[string]string{"file": a.File}, nil
+	return saved(a.File, missing), nil
 }
 
-func (t *tools) apply(ctx context.Context, pkg *h5p.Package, main *h5p.Library, libs h5p.Libraries, a toolArguments) error {
+func (t *tools) apply(ctx context.Context, pkg *h5p.Package, main *h5p.Library, libs h5p.Libraries, a toolArguments) (lack, error) {
 	files := map[string]wished{}
-	next, err := t.s.apply(ctx, main, libs, pkg.Content(), a.Steps, a.Language, files, used{})
+	next, missing, err := t.s.apply(ctx, main, libs, pkg.Content(), a.Steps, a.Language, files, used{})
 	if err == nil {
 		err = addWishes(pkg, next, files)
 	}
@@ -292,7 +294,16 @@ func (t *tools) apply(ctx context.Context, pkg *h5p.Package, main *h5p.Library, 
 	if err == nil {
 		err = pkg.AddLibraries(libs)
 	}
-	return err
+	return missing, err
+}
+
+// saved names the file and what it lacks.
+func saved(name string, missing lack) map[string]string {
+	result := map[string]string{"file": name}
+	if len(missing.why) > 0 {
+		result["missing"] = "Saved without these pictures: " + strings.Join(missing.why, "; ")
+	}
+	return result
 }
 
 // The Claude app has its own Node.js. This passes everything on to the
@@ -362,7 +373,7 @@ func (s *Server) exportBundle(w http.ResponseWriter, r *http.Request) {
 	}
 	if err == nil && target != "" {
 		if !strings.EqualFold(filepath.Ext(target), ".mcpb") {
-			target += ".mcpb"
+			target = withEnding(target, ".mcpb")
 		}
 		err = s.saveExport(target, func(out io.Writer) error { return writeBundle(out, program) })
 	}

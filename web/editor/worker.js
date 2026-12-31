@@ -8,18 +8,99 @@ const store = (mode, task) => new Promise((resolve, reject) => {
   request.onupgradeneeded = () => request.result.createObjectStore('settings');
   request.onerror = () => reject(request.error);
   request.onsuccess = () => {
-    const transaction = request.result.transaction('settings', mode);
-    const result = task(transaction.objectStore('settings'));
-    transaction.oncomplete = () => { request.result.close(); resolve(result.result); };
-    transaction.onerror = transaction.onabort = () => { request.result.close(); reject(transaction.error); };
+    try { // the program waits for this, so it has to end in every case
+      const transaction = request.result.transaction('settings', mode);
+      transaction.oncomplete = () => { request.result.close(); resolve(); };
+      transaction.onerror = transaction.onabort = () => { request.result.close(); reject(transaction.error); };
+      task(transaction.objectStore('settings'));
+    } catch (error) {
+      request.result.close();
+      reject(error);
+    }
   };
 });
 
+// Every tab has its own copy of the settings in memory, but all share what is
+// stored. known is what was stored when this tab last read or wrote it.
+const known = new Map(); // path -> data
+const same = (a, b) => a === b || !!a && !!b && a.length === b.length && a.every((byte, i) => byte === b[i]);
+
+// refresh takes over what other tabs have stored in paths that start with
+// prefix. What nobody else has changed stays as it is in memory: it may be
+// newer there, if storing it failed.
+async function refresh(prefix) {
+  const range = IDBKeyRange.bound(prefix, prefix + '\uffff');
+  let keys, values;
+  await store('readonly', (all) => { keys = all.getAllKeys(range); values = all.getAll(range); });
+  const now = new Map(keys.result.map((path, i) => [path, values.result[i]]));
+  for (const path of new Set([...now.keys(), ...[...known.keys()].filter((path) => path.startsWith(prefix))])) {
+    const data = now.get(path);
+    if (same(data, known.get(path))) continue;
+    if (data) {
+      memory.put(path, data.slice()); // the program changes it in place
+      known.set(path, data);
+    } else {
+      memory.remove(path);
+      known.delete(path);
+    }
+  }
+}
+
+// keep stores changes, pairs of a path and its data or nothing to remove it,
+// all of them or none. It does none and reports false if another tab has
+// changed one of the paths since this one has read it.
+async function keep(changes) {
+  let others = false;
+  await store('readwrite', (all) => {
+    let waiting = changes.length;
+    for (const [path] of changes) {
+      const request = all.get(path);
+      request.onsuccess = () => {
+        others ||= !same(request.result, known.get(path));
+        if (--waiting || others) return;
+        for (const [to, data] of changes) data ? all.put(data, to) : all.delete(to);
+      };
+    }
+  });
+  if (others) return false;
+  for (const [path, data] of changes) data ? known.set(path, data) : known.delete(path);
+  return true;
+}
+
+// Holds a lock that all tabs share while the program reads a file, or reads,
+// changes and writes it, see app/lock_js.go. name is the lock file of the
+// desktop program. done gets the way to unlock, or nothing if another tab has
+// the lock for longer than wait milliseconds.
+globalThis.lockStored = (name, wait, done) => {
+  const locked = () => new Promise((unlock) => {
+    refresh(name.replace(/\.lock$/, ''))
+      .catch((error) => console.warn('settings:', error))
+      .then(() => done(unlock));
+  });
+  if (!navigator.locks) { locked(); return; } // keep still protects what others stored
+  const givenUp = new AbortController();
+  const timer = setTimeout(() => givenUp.abort(), wait);
+  navigator.locks.request(name, { signal: givenUp.signal }, () => { clearTimeout(timer); return locked(); })
+    .catch((error) => {
+      clearTimeout(timer);
+      if (givenUp.signal.aborted) done(null);
+      else { console.warn('settings:', error); locked(); }
+    });
+};
+
 // Settings and designs stay in the browser. Everything else is a download.
-globalThis.fileWritten = (path, data) => {
+// from is the former path, if the file was renamed. For the settings the result
+// is a promise, false if another tab was faster.
+const inSettings = (path) => path.startsWith('/settings/') && !path.slice(path.lastIndexOf('/') + 1).startsWith('.');
+globalThis.fileWritten = (path, data, from) => {
   const name = path.slice(path.lastIndexOf('/') + 1);
-  if (path.startsWith('/settings/')) store('readwrite', (all) => all.put(data, path)).catch((error) => console.warn('settings:', error));
-  else if (path.startsWith('/files/') && !name.startsWith('.')) postMessage({ type: 'download', name, data }, [data.buffer]);
+  if (inSettings(path)) {
+    const changes = [[path, data]];
+    if (from && inSettings(from)) changes.push([from]); // a damaged file that was set aside
+    // If the browser cannot store it, it stays in this tab.
+    return keep(changes).catch((error) => { console.warn('settings:', error); return true; });
+  }
+  if (path.startsWith('/files/') && !name.startsWith('.')) postMessage({ type: 'download', name, data }, [data.buffer]);
 };
 let picked = 0;
 globalThis.askPage = (kind, detail, done) => {
@@ -77,9 +158,8 @@ async function start({ play, version }) {
     }
     return new Uint8Array(await new Blob(parts).arrayBuffer());
   };
-  const [program, vendor, types, settings] = await Promise.all([load('editor.wasm'), load('h5p.zip'), load('content-types.zip'),
-    store('readonly', (all) => all.getAllKeys()).then((keys) => Promise.all(keys.map(async (key) => [key, await store('readonly', (all) => all.get(key))]))).catch(() => [])]);
-  for (const [path, data] of settings) memory.put(path, data);
+  const [program, vendor, types] = await Promise.all([load('editor.wasm'), load('h5p.zip'), load('content-types.zip'),
+    refresh('/settings/').catch((error) => console.warn('settings:', error))]);
   globalThis.vendorArchive = vendor;
   globalThis.typesArchive = types;
   globalThis.started = (path) => {

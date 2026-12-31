@@ -356,10 +356,16 @@
       "picture": "Imagem",
       "alt": "O que a imagem mostra?",
       "replace": "Trocar imagem",
-      "listHint": "No início da linha: “- ” ou “1. ” para uma lista, “# ” para um título. O texto entre **asteriscos** fica em negrito.",
       "insert": "Colocar no slide",
       "take": "Tirar do slide",
       "place": "Mover e redimensionar no editor H5P"
+    },
+    "format": {
+      "label": "Formatação",
+      "heading": "Título",
+      "bold": "Negrito",
+      "bullets": "Lista com marcadores",
+      "numbers": "Lista numerada"
     },
     "protocolOn": "O registro está ativado. Ele guarda suas ações e seus conteúdos e fica neste computador.",
     "protocolOff": "O registro está desativado.",
@@ -517,6 +523,8 @@
       "loading": "Carregando imagem…",
       "none": "Nenhuma imagem encontrada. Tente outra palavra ou uma mais simples.",
       "offline": "Não foi possível acessar o Wikimedia Commons. Verifique sua conexão com a internet.",
+      "busy": "O Wikimedia está sobrecarregado no momento, você pode adicionar a imagem mais tarde ou a partir dos seus arquivos.",
+      "missing": "Não foi encontrada uma imagem adequada para todos os lugares, você pode adicioná-la a partir dos seus arquivos.",
       "sent": "Imagens livres do Wikimedia Commons. Suas palavras de busca são enviadas para lá. O autor e a licença são salvos com o exercício.",
       "ownMany": "Escolher suas próprias imagens",
       "use": "Inserir",
@@ -868,7 +876,8 @@
     "fileDamaged": "Este arquivo está danificado ou não é um arquivo H5P.",
     "fileMissing": "O arquivo não foi encontrado. Talvez tenha sido movido ou excluído.",
     "diskFull": "Não há espaço suficiente no disco.",
-    "noAccess": "Você não tem permissão para usar este arquivo ou esta pasta."
+    "noAccess": "Você não tem permissão para usar este arquivo ou esta pasta.",
+    "noMainType": "Falta o tipo de exercício neste arquivo."
   },
   "ai": {
     "newTask": "Qual é o assunto? Digite um tema ou cole um texto",

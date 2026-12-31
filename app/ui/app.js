@@ -58,7 +58,7 @@ async function call(path, body) {
     body: JSON.stringify(body),
   });
   const result = await response.json();
-  if (!response.ok) throw new Error(result.message);
+  if (!response.ok) throw Object.assign(new Error(result.message), { reason: result.reason });
   return result;
 }
 
@@ -127,6 +127,7 @@ function toHTML(text, tag) {
 }
 
 function fitHeight(field) {
+  if (field.tagName !== 'TEXTAREA') return; // others grow by themselves
   field.style.height = 'auto';
   field.style.height = field.scrollHeight + 'px';
 }
@@ -231,8 +232,9 @@ function settings(content, keys) {
 }
 
 const heading = (text) => el('div', { className: 'line heads' }, el('span'), el('span', { textContent: text }));
+const sheetFields = '.sheet textarea, .sheet .rich'; // .rich: see richtext.js
 const nextField = (from) => {
-  const fields = [...document.querySelectorAll('.sheet textarea')];
+  const fields = [...document.querySelectorAll(sheetFields)];
   fields[fields.indexOf(from) + 1]?.focus();
 };
 const questionLine = (html, path, name) => {
@@ -546,7 +548,7 @@ $('save').addEventListener('click', save);
 addEventListener('keydown', (event) => {
   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 's') {
     event.preventDefault();
-    if (!$('save').disabled || document.activeElement?.tagName === 'TEXTAREA') save();
+    if (!$('save').disabled || document.activeElement?.closest('textarea, .formatted')) save();
   }
 });
 

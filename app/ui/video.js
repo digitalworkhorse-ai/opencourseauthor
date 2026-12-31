@@ -229,7 +229,7 @@ function interactiveVideo(content) {
     all.splice(number, 0, newPoint(part, kindName(kind), time));
     state = await call('/api/edits', [savePoints(all)]);
     openPoint(number);
-    document.querySelector('.sheet textarea')?.focus();
+    document.querySelector(sheetFields)?.focus();
   });
   return el('div', { className: 'sheet' }, title,
     ...(rows.length ? [heading(v.points), ...rows] : []),
@@ -277,9 +277,10 @@ function pointEditor() {
 
 // A text that is shown at one point of the video.
 function noteText(content) {
-  const value = plainLines(content.text);
+  // A text without any HTML is also taken.
+  const value = slideLines(content.text) ?? (content.text?.includes('<') ? null : plainLines(content.text));
   return el('div', { className: 'sheet' }, el('div', { className: 'line question' }, el('span'),
-    value === null ? lockedText(content.text) : plainField({
-      value, name: t.video.noteText, lines: true, save: (text) => edit({ path: ['text'], value: toParagraphs(text) }),
+    value === null ? lockedText(content.text) : richField({
+      value, name: t.video.noteText, save: (text) => edit({ path: ['text'], value: text.trim() ? slideHTML(text) : '' }),
     })));
 }

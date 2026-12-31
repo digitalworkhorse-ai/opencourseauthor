@@ -24,7 +24,7 @@ function partBody(part, path, number, setPicture) {
   if (kind === 'AdvancedText' || kind === 'Text') {
     const value = slideLines(params.text);
     return value === null ? lockedText(params.text)
-      : plainField({ value, name: s.text, lines: true, save: (text) => editWhole({ path: [...path, 'text'], value: slideHTML(text) }) });
+      : richField({ value, name: s.text, save: (text) => editWhole({ path: [...path, 'text'], value: slideHTML(text) }) });
   }
   if (kind === 'Image') {
     const alt = plainField({ value: unescapeText(params.alt || ''), name: s.alt, enter: () => {}, save: (text) => editWhole(
@@ -75,7 +75,7 @@ function partList({ title, kinds, more = [], insertTitle, wrap }) {
     await change([...before, wrap(newPart(part, slideKindName(kind)))]);
     const here = ['Text', 'Image', 'TextInputField'].includes(kind);
     if (!here) openPoint(before.length);
-    (here ? [...document.querySelectorAll('.sheet .answer textarea')].at(-1) : document.querySelector('.sheet textarea'))?.focus();
+    (here ? [...document.querySelectorAll('.sheet .answer :is(textarea, .rich)')].at(-1) : document.querySelector(sheetFields))?.focus();
   });
   // Pictures that are dragged into the window come after everything else.
   const insertPictures = async (files) => {
@@ -84,7 +84,6 @@ function partList({ title, kinds, more = [], insertTitle, wrap }) {
     await change([...pointsOf(state.content).filter((entry) => partOf(entry)?.library), ...parts]);
   };
   return [...(rows.length ? [heading(title), ...rows] : []),
-    ...(all.some(({ part }) => part.library.startsWith('H5P.AdvancedText ')) ? [hint(s.listHint)] : []),
     heading(insertTitle),
     (kinds.includes('Image') ? (node) => takes(node, 'image', insertPictures) : (node) => node)(el('div', { className: 'line insert' }, el('span'), el('div', { className: 'kinds' },
       ...(moreKinds ? [...kinds, ...more] : kinds).filter(slideLibrary).map((kind) => button({}, () => insert(kind), slideKindName(kind))),

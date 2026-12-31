@@ -39,8 +39,9 @@ type Package struct {
 	Name     string // file name to suggest while there is no path
 
 	path    string
-	archive *zip.ReadCloser   // nil for a new package
+	archive *archive          // nil for a new package
 	files   []*zip.File       // from the archive and from added libraries
+	libs    Libraries         // of files, as far as already read
 	media   map[string][]byte // files added to the content since the last save
 	docs    map[string][]byte // h5p.json and content/content.json
 	dirty   map[string]bool
@@ -52,7 +53,7 @@ var ErrDamaged = errors.New("not a complete H5P file")
 
 // Open opens and checks a .h5p file. Call Close when done.
 func Open(file string) (*Package, error) {
-	archive, err := zip.OpenReader(file)
+	archive, err := openArchive(file)
 	if err != nil {
 		if errors.Is(err, zip.ErrFormat) || errors.Is(err, io.ErrUnexpectedEOF) {
 			err = fmt.Errorf("%w: %v", ErrDamaged, err)
@@ -64,7 +65,7 @@ func Open(file string) (*Package, error) {
 		media: map[string][]byte{}, docs: map[string][]byte{}, dirty: map[string]bool{},
 	}
 	if err := p.load(); err != nil {
-		archive.Close()
+		archive.source.close()
 		return nil, fmt.Errorf("open %s: %w: %v", filepath.Base(file), ErrDamaged, err)
 	}
 	return p, nil
@@ -285,9 +286,12 @@ func (p *Package) Save(path string) (err error) {
 	if p.closed {
 		return errors.New("package is closed")
 	}
+	if err := p.ready(); err != nil {
+		return err
+	}
 	mode := fs.FileMode(0o644)
 	if info, err := os.Stat(path); err == nil {
-		if !info.Mode().IsRegular() {
+		if !IsRegular(path, info.Mode()) {
 			return errors.New("target is not a regular file")
 		}
 		mode = info.Mode().Perm()
@@ -305,7 +309,7 @@ func (p *Package) Save(path string) (err error) {
 	if err := tmp.Chmod(mode); err != nil {
 		return err
 	}
-	if err := tmp.Sync(); err != nil {
+	if err := Sync(tmp); err != nil {
 		return err
 	}
 	if err := tmp.Close(); err != nil {
@@ -315,25 +319,33 @@ func (p *Package) Save(path string) (err error) {
 		return fmt.Errorf("check written file: %w", err)
 	}
 
-	// Windows cannot replace a file that is still open.
-	var added []*zip.File
-	if p.archive != nil {
-		added = p.files[len(p.archive.File):]
-		p.archive.Close()
-	}
-	if err := os.Rename(tmp.Name(), path); err != nil {
-		if p.archive != nil {
-			if archive, openErr := zip.OpenReader(p.path); openErr == nil {
-				p.archive, p.files = archive, append(slices.Clip(archive.File), added...)
-			}
-		}
-		return err
-	}
-	archive, err := zip.OpenReader(path)
+	// Everything that could fail is read before the file is moved. Afterwards
+	// it is written, and another program may hold it for a while.
+	next, err := openArchive(tmp.Name())
 	if err != nil {
 		return err
 	}
-	p.archive, p.files, p.path = archive, archive.File, path
+	libs, err := ReadLibraries(next.File)
+	if err != nil {
+		next.source.close()
+		return err
+	}
+	// Windows cannot replace a file that is still open.
+	next.source.release()
+	if p.archive != nil {
+		p.archive.source.release()
+	}
+	if err := os.Rename(tmp.Name(), path); err != nil {
+		next.source.close()
+		p.ready() // or with the next read
+		return err
+	}
+	if p.archive != nil {
+		p.archive.source.close()
+	}
+	next.source.moved(path)
+	p.archive, p.files, p.libs, p.path = next, next.File, libs, path
+	p.ready() // or with the next read
 	// Files that were added but are not used stay available for undo.
 	for name := range p.media {
 		if p.File(name) != nil {
@@ -350,6 +362,9 @@ func (p *Package) Copy(path string) error {
 	if p.closed {
 		return errors.New("package is closed")
 	}
+	if err := p.ready(); err != nil {
+		return err
+	}
 	tmp, err := os.CreateTemp(filepath.Dir(path), ".opencourseauthor-*.tmp")
 	if err != nil {
 		return err
@@ -359,10 +374,23 @@ func (p *Package) Copy(path string) error {
 	if err := p.write(tmp); err != nil {
 		return err
 	}
+	if err := Sync(tmp); err != nil {
+		return err
+	}
 	if err := tmp.Close(); err != nil {
 		return err
 	}
 	return os.Rename(tmp.Name(), path)
+}
+
+// ready opens the file of the package again if Save closed it. Without this, a
+// file that cannot be opened would pass for one without the path of Lumi.
+func (p *Package) ready() error {
+	if p.archive == nil {
+		return nil
+	}
+	_, err := p.archive.source.open()
+	return err
 }
 
 // usedMedia returns the added files that the content mentions.
@@ -472,5 +500,5 @@ func (p *Package) Close() error {
 		return nil
 	}
 	p.closed = true
-	return p.archive.Close()
+	return p.archive.source.close()
 }

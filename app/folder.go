@@ -11,6 +11,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"log"
 	"maps"
 	"net"
@@ -43,6 +44,8 @@ type machine struct {
 	stop context.CancelFunc // ends the document that it works on
 	now  string             // name of that document
 	why  string             // what keeps it from going on, a key of texts.ai
+
+	unsaved string // stamp of folder.json when a note could not be saved, needs Server.mu
 }
 
 // WatchFolder starts the work. It goes on until the program ends.
@@ -91,14 +94,31 @@ func (s *Server) folderFile() string {
 	return filepath.Join(filepath.Dir(s.SettingsFile), "folder.json")
 }
 
-// loadFolder and saveFolder need the write lock.
-func (s *Server) loadFolder() {
-	if raw, err := os.ReadFile(s.folderFile()); err == nil {
-		var f folder
-		if json.Unmarshal(raw, &f) == nil {
-			s.settings.Folder = f
-		}
+// loadFolder and saveFolder need the write lock. After an error of loadFolder,
+// folder.json must not be saved.
+func (s *Server) loadFolder() error {
+	file := s.folderFile()
+	if file == "" {
+		return nil
 	}
+	raw, err := os.ReadFile(file)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return fmt.Errorf("the folder settings could not be read: %w", err)
+	}
+	var f folder
+	if err := json.Unmarshal(raw, &f); err != nil {
+		log.Print("folder: damaged: ", err)
+		return setAside(file)
+	}
+	// It still says to go on, but lacks the note about a document.
+	if info, err := os.Stat(file); err == nil && stamp(info) == s.machine.unsaved {
+		f.On = false
+	}
+	s.settings.Folder = f
+	return nil
 }
 
 func (s *Server) saveFolder() error {
@@ -111,16 +131,50 @@ func (s *Server) saveFolder() error {
 		err = os.MkdirAll(filepath.Dir(file), 0o700)
 	}
 	if err == nil {
-		err = os.WriteFile(file, raw, 0o600)
+		err = writeWhole(file, raw, 0o600)
 	}
 	return err
+}
+
+// changeStored makes a change to folder.json and needs the write lock. Every
+// window of the program writes the same file, so it is locked, read again and
+// only then changed.
+func (s *Server) changeStored(change func(f *folder)) error {
+	if file := s.folderFile(); file != "" {
+		if err := os.MkdirAll(filepath.Dir(file), 0o700); err != nil {
+			return err
+		}
+		unlock, err := lockFile(file + ".lock")
+		if errors.Is(err, errLocked) {
+			return err
+		}
+		if err == nil {
+			defer unlock()
+		} else {
+			log.Print("folder: ", err) // this disk has no locks
+		}
+	}
+	if err := s.loadFolder(); err != nil {
+		return err
+	}
+	change(&s.settings.Folder)
+	return s.saveFolder()
 }
 
 func (s *Server) folder() folder {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	s.loadFolder()
+	var err error
+	if file := s.folderFile(); file != "" {
+		unlock := lockToRead(file)
+		err = s.loadFolder()
+		unlock()
+	}
 	f := s.settings.Folder
+	if err != nil {
+		log.Print("folder: ", err)
+		f.On = false // what it makes could not be noted
+	}
 	f.Done = maps.Clone(f.Done)
 	if f.Month != month() {
 		f.Count = 0
@@ -142,7 +196,7 @@ func (f folder) waiting() (list []material.File, stamps []string, err error) {
 	}
 	for _, entry := range entries {
 		name := entry.Name()
-		if !entry.Type().IsRegular() || strings.HasPrefix(name, ".") || strings.HasPrefix(name, "~$") {
+		if !h5p.IsRegular(filepath.Join(f.Path, name), entry.Type()) || strings.HasPrefix(name, ".") || strings.HasPrefix(name, "~$") {
 			continue
 		}
 		info, err := entry.Info()
@@ -178,7 +232,7 @@ func (s *Server) workFolder(ctx context.Context) {
 		m.mu.Lock()
 		m.now, m.stop = name, stop
 		m.mu.Unlock()
-		result, asked, err := s.fromDocument(here, f, file)
+		result, missing, asked, err := s.fromDocument(here, f, file)
 		stopped := here.Err() != nil
 		stop()
 		why := ""
@@ -199,23 +253,26 @@ func (s *Server) workFolder(ctx context.Context) {
 		m.mu.Unlock()
 		s.record("folder", map[string]any{"document": name, "result": result, "problem": why})
 		s.mu.Lock()
-		s.loadFolder()
-		now := &s.settings.Folder
-		if now.Month != month() {
-			now.Month, now.Count = month(), 0
-		}
-		if asked && !(again && !stopped) {
-			now.Count++
-		}
-		if !again && now.Path == f.Path {
-			if now.Done == nil {
-				now.Done = map[string]made{}
+		err = s.changeStored(func(now *folder) {
+			if now.Month != month() {
+				now.Month, now.Count = month(), 0
 			}
-			now.Done[name] = made{Stamp: stamps[i], File: result, Problem: why}
-		}
-		if err := s.saveFolder(); err != nil {
+			if asked && !(again && !stopped) {
+				now.Count++
+			}
+			if !again && now.Path == f.Path {
+				if now.Done == nil {
+					now.Done = map[string]made{}
+				}
+				now.Done[name] = made{Stamp: stamps[i], File: result, Problem: why, Missing: missing}
+			}
+		})
+		if err != nil {
 			// Without a note it would make the same exercise again and again.
-			now.On = false
+			s.settings.Folder.On = false
+			if info, err := os.Stat(s.folderFile()); err == nil {
+				m.unsaved = stamp(info)
+			}
 			log.Print("folder: ", err)
 		}
 		s.mu.Unlock()
@@ -227,10 +284,10 @@ func (s *Server) workFolder(ctx context.Context) {
 
 // fromDocument makes and saves an exercise from one document. asked says
 // whether the provider had any work.
-func (s *Server) fromDocument(ctx context.Context, f folder, file material.File) (name string, asked bool, err error) {
+func (s *Server) fromDocument(ctx context.Context, f folder, file material.File) (name, missing string, asked bool, err error) {
 	pages, err := s.materials.reader.Pages(file)
 	if err != nil {
-		return "", false, material.ErrNoText
+		return "", "", false, material.ErrNoText
 	}
 	own := used{}
 	base := filepath.Base(file.Path)
@@ -239,7 +296,7 @@ func (s *Server) fromDocument(ctx context.Context, f folder, file material.File)
 	}
 	a := &s.assistant
 	if err := a.take(ctx); err != nil {
-		return "", false, err
+		return "", "", false, err
 	}
 	defer a.mu.Unlock()
 	s.mu.RLock()
@@ -247,7 +304,7 @@ func (s *Server) fromDocument(ctx context.Context, f folder, file material.File)
 	s.mu.RUnlock()
 	client, err := a.connected(provider)
 	if err != nil {
-		return "", false, err
+		return "", "", false, err
 	}
 	task := "Make an exercise from the document " + base + " in the MATERIAL, in the language of the document."
 	if f.Task != "" {
@@ -259,15 +316,15 @@ func (s *Server) fromDocument(ctx context.Context, f folder, file material.File)
 	}
 	choice, err := ai.Choose(ctx, recordedAI{client, s}, task, own.text(task, ""), kinds)
 	if err != nil {
-		return "", true, err
+		return "", "", true, err
 	}
-	pkg, err := s.make(ctx, client, s.types[libraries[choice.Kind]], choice, withPlan(task, choice.Points), own)
+	pkg, missing, err := s.make(ctx, client, s.types[libraries[choice.Kind]], choice, withPlan(task, choice.Points), own)
 	if err != nil {
-		return "", true, err
+		return "", "", true, err
 	}
 	defer pkg.Close()
 	name, err = s.finish(pkg, filepath.Join(f.Path, folderOutput), f.Format)
-	return name, true, err
+	return name, missing, true, err
 }
 
 func withPlan(task string, points []string) string {
@@ -277,26 +334,27 @@ func withPlan(task string, points []string) string {
 	return task + "\n\nThe user agreed to this plan, follow it:\n- " + strings.Join(points, "\n- ")
 }
 
-// make writes and checks a new exercise without showing it.
-func (s *Server) make(ctx context.Context, client ai.Client, lib *h5p.Library, choice ai.Choice, task string, own used) (*h5p.Package, error) {
+// make writes and checks a new exercise without showing it. missing is as in
+// write.
+func (s *Server) make(ctx context.Context, client ai.Client, lib *h5p.Library, choice ai.Choice, task string, own used) (made *h5p.Package, missing string, err error) {
 	language := "en"
 	if slices.Contains(lib.Languages(), choice.Language) {
 		language = choice.Language
 	}
 	pkg, err := h5p.Create(choice.Title, language, lib, s.types)
 	if err != nil {
-		return nil, err
+		return nil, "", err
 	}
 	for _, check := range []bool{false, true} {
 		content := pkg.Content()
 		brief, err := lib.Brief(content, s.types)
 		if err != nil {
 			pkg.Close()
-			return nil, err
+			return nil, "", err
 		}
 		request := ai.Request{Task: task, New: !check, Check: check, Language: choice.Language, Form: lib.Outline(s.types), Content: string(brief), Material: own.text(task, "")}
 		files := map[string]wished{}
-		next, _, err := s.write(ctx, client, request, lib, s.types, content, files, own)
+		next, _, lacking, err := s.write(ctx, client, request, lib, s.types, content, files, own)
 		if err != nil && check && ctx.Err() == nil {
 			log.Print("folder: not checked: ", err)
 			break
@@ -312,10 +370,13 @@ func (s *Server) make(ctx context.Context, client ai.Client, lib *h5p.Library, c
 		}
 		if err != nil {
 			pkg.Close()
-			return nil, err
+			return nil, "", err
+		}
+		if missing != "busy" && lacking != "" {
+			missing = lacking
 		}
 	}
-	return pkg, nil
+	return pkg, missing, nil
 }
 
 // finish saves an exercise under a name that is still free.
@@ -350,24 +411,13 @@ func (s *Server) finish(pkg *h5p.Package, into, format string) (string, error) {
 	return name, out.saveExport(target, func(w io.Writer) error { return out.writePage(w, nil, nil) })
 }
 
-func freeName(folder, name, ending string) string {
-	for n := 1; ; n++ {
-		full := name + ending
-		if n > 1 {
-			full = fmt.Sprintf("%s (%d)%s", name, n, ending)
-		}
-		if _, err := os.Lstat(filepath.Join(folder, full)); err != nil {
-			return full
-		}
-	}
-}
-
 // folderState tells the page about the folder, never the other way round.
 func (s *Server) folderState(w http.ResponseWriter, r *http.Request) {
 	type entry struct {
 		Name    string `json:"name"`
 		File    string `json:"file"`
 		Problem string `json:"problem"`
+		Missing string `json:"missing"` // a key of texts.page.pictures
 	}
 	f := s.folder()
 	s.mu.RLock()
@@ -381,7 +431,7 @@ func (s *Server) folderState(w http.ResponseWriter, r *http.Request) {
 	files, _, err := f.waiting()
 	list := []entry{}
 	for name, done := range f.Done {
-		list = append(list, entry{name, done.File, done.Problem})
+		list = append(list, entry{name, done.File, done.Problem, done.Missing})
 	}
 	slices.SortFunc(list, func(a, b entry) int { return strings.Compare(a.Name, b.Name) })
 	limit := f.Limit
@@ -425,18 +475,19 @@ func (s *Server) changeFolder(w http.ResponseWriter, r *http.Request) {
 			picked = paths[0]
 		}
 	}
+	on := false
 	s.mu.Lock()
-	s.loadFolder()
-	f := &s.settings.Folder
-	if picked != "" && picked != f.Path {
-		f.Path, f.Done, body.On = picked, nil, false // look at it first
-	}
-	if folderEndings[body.Format] != "" {
-		f.Format = body.Format
-	}
-	f.On, f.Kind, f.Task, f.Limit = body.On && f.Path != "", body.Kind, strings.TrimSpace(body.Task), min(max(body.Limit, 1), 1000)
-	delete(f.Done, body.Again)
-	on, err := f.On, s.saveFolder()
+	err := s.changeStored(func(f *folder) {
+		if picked != "" && picked != f.Path {
+			f.Path, f.Done, body.On = picked, nil, false // look at it first
+		}
+		if folderEndings[body.Format] != "" {
+			f.Format = body.Format
+		}
+		f.On, f.Kind, f.Task, f.Limit = body.On && f.Path != "", body.Kind, strings.TrimSpace(body.Task), min(max(body.Limit, 1), 1000)
+		delete(f.Done, body.Again)
+		on = f.On
+	})
 	s.mu.Unlock()
 	if err != nil {
 		fail(w, http.StatusInternalServerError, err)

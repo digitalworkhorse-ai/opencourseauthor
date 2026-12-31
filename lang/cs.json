@@ -356,10 +356,16 @@
       "picture": "Obrázek",
       "alt": "Co je na obrázku?",
       "replace": "Změnit obrázek",
-      "listHint": "Na začátku řádku: „- “ nebo „1. “ vytvoří seznam, „# “ nadpis. Text mezi **hvězdičkami** bude tučný.",
       "insert": "Přidat na snímek",
       "take": "Odebrat ze snímku",
       "place": "Změnit rozvržení v editoru H5P"
+    },
+    "format": {
+      "label": "Formátování",
+      "heading": "Nadpis",
+      "bold": "Tučné",
+      "bullets": "Seznam s odrážkami",
+      "numbers": "Číslovaný seznam"
     },
     "protocolOn": "Protokol je zapnutý. Zaznamenává vaše kroky a obsah a zůstává v tomto počítači.",
     "protocolOff": "Protokol je vypnutý.",
@@ -517,6 +523,8 @@
       "loading": "Načítá se obrázek…",
       "none": "Žádné odpovídající obrázky. Zkuste jiné nebo jednodušší slovo.",
       "offline": "K Wikimedia Commons se nelze připojit. Zkontrolujte připojení k internetu.",
+      "busy": "Wikimedia je právě přetížená, obrázek můžete přidat později nebo z vlastních souborů.",
+      "missing": "Ne pro každé místo se našel vhodný obrázek, můžete ho přidat z vlastních souborů.",
       "sent": "Volně použitelné obrázky z Wikimedia Commons. Hledaná slova se odesílají tam. Autor a licence se uloží do cvičení.",
       "ownMany": "Vybrat vlastní obrázky",
       "use": "Vložit",
@@ -868,7 +876,8 @@
     "fileDamaged": "Tento soubor je poškozený nebo to není soubor H5P.",
     "fileMissing": "Soubor nebyl nalezen. Možná byl přesunut nebo smazán.",
     "diskFull": "Na disku není dost místa.",
-    "noAccess": "K tomuto souboru nebo složce nemáte oprávnění."
+    "noAccess": "K tomuto souboru nebo složce nemáte oprávnění.",
+    "noMainType": "V tomto souboru chybí typ cvičení."
   },
   "ai": {
     "newTask": "O čem má cvičení být? Zadejte téma nebo vložte text",

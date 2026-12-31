@@ -62,13 +62,40 @@ main { flex: 1; display: flex; min-height: 0; }
 .line { display: grid; grid-template-columns: var(--margin-width) 1fr auto; align-items: start; }
 .line > :nth-child(2) { margin-left: 20px; }
 .answer, .add { border-bottom: 1px solid var(--rule); }
-.answer:has(textarea:focus) { border-color: var(--focus); box-shadow: 0 1px var(--focus); }
+.answer:has(textarea:focus, .rich:focus) { border-color: var(--focus); box-shadow: 0 1px var(--focus); }
 textarea { display: block; width: calc(100% - 20px); padding: 11px 0; border: 0; border-radius: 0; background: none; resize: none; overflow: hidden; caret-color: var(--focus); font-size: 16px; line-height: 1.4; }
 textarea:focus-visible { outline: none; } /* the ruled line turns blue instead */
 textarea::placeholder { color: var(--soft); opacity: 1; }
+/* The formatted text field looks like a textarea and shows the text as learners see it, see richtext.js. */
+.rich { width: calc(100% - 20px); min-height: 1.4em; padding: 11px 0; caret-color: var(--focus); font-size: 16px; line-height: 1.4; white-space: pre-wrap; overflow-wrap: break-word; outline: none; }
+.line > .formatted:nth-child(2) > .rich { width: 100%; } /* the margin is already there */
+.rich > * { margin: 0; }
+.rich > * + * { margin-top: .4em; }
+.rich h2 { font-size: 1.5em; font-weight: 700; line-height: 1.25; }
+.rich h3 { font-size: 1.17em; font-weight: 700; line-height: 1.3; }
+.rich > * + :is(h2, h3) { margin-top: .8em; }
+.rich ul, .rich ol { padding-left: 1.6em; }
+.rich strong { font-weight: 700; }
+.rich.empty { position: relative; }
+.rich.empty::before { content: attr(data-placeholder); position: absolute; color: var(--soft); pointer-events: none; }
+/* The buttons have their own row above the field, also while they are hidden,
+   so they never lie on anything and nothing moves. */
+.formattools { display: flex; justify-content: flex-end; }
+.formatbar { display: flex; visibility: hidden; border-bottom: 1px solid var(--rule); }
+.formatted:focus-within .formatbar { visibility: visible; }
+.line:has(> .formatted) > :is(.number, .tools) { margin-top: 33px; } /* level with the text */
+.formatbar .icon, .answer .formatbar .icon { margin: 0; border-color: transparent; color: var(--soft); }
+.formatbar .icon:hover, .answer .formatbar .icon:hover:not(:disabled) { color: var(--ink); }
+.formatbar .icon[aria-pressed=true] { color: var(--ink); background: color-mix(in srgb, currentColor 12%, transparent); }
 .question textarea { padding: 0 0 10px; border-bottom: 1px solid transparent; font-size: 22px; font-weight: 600; line-height: 1.3; letter-spacing: -.01em; }
 .question textarea:hover { border-color: var(--rule); }
 .question textarea:focus { border-color: var(--focus); box-shadow: 0 1px var(--focus); }
+.question .rich { padding: 0 0 10px; border-bottom: 1px solid transparent; font-size: 22px; font-weight: 600; line-height: 1.3; letter-spacing: -.01em; }
+.question .rich:hover { border-color: var(--rule); }
+.question .rich:focus { border-color: var(--focus); box-shadow: 0 1px var(--focus); }
+.question .rich strong { font-weight: 800; }
+.question .rich h2 { font-size: 1.2em; }
+.question .rich h3 { font-size: 1.05em; }
 .heads { margin-top: 30px; padding-bottom: 6px; border-bottom: 1px solid var(--rule); color: var(--soft); }
 .heads > :first-child { text-align: center; }
 .tick { display: grid; place-items: center; height: 44px; }
@@ -220,7 +247,7 @@ dialog .note .all { margin-left: 10px; }
 .more .all { justify-self: start; margin-top: 10px; }
 .step .icon { margin: -8px 0; border-color: transparent; }
 .titled textarea:first-child { padding-bottom: 2px; font-weight: 600; }
-.titled textarea + textarea { padding-top: 2px; }
+.titled textarea + textarea, .titled textarea + .formatted .rich { padding-top: 2px; }
 .dated { display: grid; grid-template-columns: 112px 1fr; }
 .date { width: 100px; height: 45px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 16px; font-variant-numeric: tabular-nums; }
 .date:focus-visible { outline: none; }
@@ -249,10 +276,10 @@ dialog .note .all { margin-left: 10px; }
 .pictures > .switcher [aria-pressed=true], .pictures > .switcher [aria-pressed=true]:hover { background: var(--ink); border-color: var(--ink); color: var(--sheet); }
 
 /* Lists of pictures and places in a picture */
-.shot { display: flex; align-items: flex-start; gap: 16px; padding: 10px 0; }
-.shot > div { flex: 1; min-width: 0; }
+.shot { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px; padding: 10px 0; }
+.shot > div { flex: 1; min-width: 128px; } /* as wide as the buttons of a formatted field */
 .shot + .links, .shot + .shot { margin-top: -2px; }
-.shot textarea { padding: 6px 0; }
+.shot textarea, .shot .rich { padding: 6px 0; }
 .shot .links { margin: 0; }
 .pictured-list .all { margin-top: 6px; }
 .thumb { flex: none; width: 120px; height: 90px; padding: 0; justify-content: center; border-radius: 0; border: 0; background: var(--desk); }
@@ -373,6 +400,8 @@ dialog.planned .note { margin-top: 10px; }
 #preview { flex: 1 1 46%; min-width: 0; display: flex; flex-direction: column; background: var(--desk); }
 #previewbar { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 16px; }
 #previewbar h2 { flex: 1; font-weight: 600; }
+/* A list is as wide as its longest language and would push the buttons out of a narrow window. */
+#previewbar select { min-width: 0; }
 #previewbar button { border-color: light-dark(#a9b8b2, #45544e); }
 #previewbar [aria-pressed=true], #previewbar [aria-pressed=true]:hover { background: var(--ink); border-color: var(--ink); color: var(--sheet); }
 #player { flex: 1; width: calc(100% - 32px); margin: 0 16px 16px; border: 0; background: #fff; color-scheme: light; }
@@ -457,7 +486,8 @@ dialog.planned .note { margin-top: 10px; }
 @keyframes show { 0%, 9% { opacity: 0; } 14%, 82% { opacity: 1; } 88%, 100% { opacity: 0; } }
 
 /* Formulas */
-textarea.withformula { padding-right: 38px; }
+/* A formatted field keeps the room free all the time: its lines would break anew. */
+textarea.withformula, .sheet .rich { padding-right: 38px; }
 #formula { position: fixed; width: 28px; min-width: 0; height: 28px; min-height: 0; border-color: transparent; background: none; color: var(--soft); }
 #formula:hover { color: var(--ink); }
 dialog.formula .parts { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 8px; }

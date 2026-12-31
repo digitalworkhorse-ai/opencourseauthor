@@ -46,7 +46,7 @@ function shot(path, item, slot, { label = t.forms.addPicture, optional, fields =
   const file = slot.file(item);
   if (!file?.path) {
     const add = button(optional ? { className: 'all', textContent: label } : {}, pick, ...(optional ? [] : [icon('picture'), label]));
-    return takes(el('div', { className: optional ? 'links picture' : 'shot' }, add, ...fields), 'image', use);
+    return takes(el('div', { className: optional ? 'links picture' : 'shot' }, add, ...(fields.length ? [el('div', {}, ...fields)] : [])), 'image', use);
   }
   const image = button({ className: 'thumb', title: t.slides.replace }, pick, media('img', file, { alt: '' }));
   image.setAttribute('aria-label', t.slides.replace);

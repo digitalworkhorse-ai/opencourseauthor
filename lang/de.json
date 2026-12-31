@@ -356,10 +356,16 @@
       "picture": "Bild",
       "alt": "Bildbeschreibung",
       "replace": "Bild ersetzen",
-      "listHint": "Am Zeilenanfang: „- “ oder „1. “ für eine Liste, „# “ für eine Überschrift. Fett wird, was zwischen **Sternchen** steht.",
       "insert": "Zur Folie hinzufügen",
       "take": "Von der Folie entfernen",
       "place": "Im H5P-Editor frei anordnen"
+    },
+    "format": {
+      "label": "Formatierung",
+      "heading": "Überschrift",
+      "bold": "Fett",
+      "bullets": "Liste mit Punkten",
+      "numbers": "Nummerierte Liste"
     },
     "protocolOn": "Das Protokoll läuft. Es hält deine Schritte und Inhalte fest und bleibt auf diesem Computer.",
     "protocolOff": "Das Protokoll ist ausgeschaltet.",
@@ -517,6 +523,8 @@
       "loading": "Bild wird geladen …",
       "none": "Dazu gibt es keine passenden Bilder. Versuche es mit einem anderen oder einfacheren Wort.",
       "offline": "Wikimedia Commons ist zurzeit nicht erreichbar. Prüfe deine Internetverbindung.",
+      "busy": "Wikimedia ist gerade überlastet, du kannst das Bild später oder aus eigenen Dateien einfügen.",
+      "missing": "Nicht für jede Stelle gab es ein passendes Bild, du kannst es aus eigenen Dateien einfügen.",
       "sent": "Freie Bilder aus Wikimedia Commons. Dafür werden deine Suchwörter dorthin gesendet. Urheber und Lizenz speichert das Programm mit in der Übung.",
       "ownMany": "Eigene Bilder auswählen",
       "use": "Einfügen",
@@ -868,7 +876,8 @@
     "fileDamaged": "Diese Datei ist beschädigt oder keine H5P-Datei.",
     "fileMissing": "Die Datei wurde nicht gefunden. Vielleicht wurde sie verschoben oder gelöscht.",
     "diskFull": "Auf dem Laufwerk ist nicht genug Platz.",
-    "noAccess": "Du hast keine Berechtigung für diese Datei oder diesen Ordner."
+    "noAccess": "Du hast keine Berechtigung für diese Datei oder diesen Ordner.",
+    "noMainType": "In dieser Datei fehlt der Übungstyp."
   },
   "ai": {
     "newTask": "Thema eingeben oder Text einfügen",

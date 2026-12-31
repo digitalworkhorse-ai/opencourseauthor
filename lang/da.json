@@ -356,10 +356,16 @@
       "picture": "Billede",
       "alt": "Hvad viser billedet?",
       "replace": "Udskift billede",
-      "listHint": "I starten af en linje: ”- ” eller ”1. ” for en liste, ”# ” for en overskrift. Tekst mellem **stjerner** bliver fed.",
       "insert": "Føj til slidet",
       "take": "Fjern fra slidet",
       "place": "Flyt og tilpas størrelser i H5P-editoren"
+    },
+    "format": {
+      "label": "Formatering",
+      "heading": "Overskrift",
+      "bold": "Fed",
+      "bullets": "Punktopstilling",
+      "numbers": "Nummereret liste"
     },
     "protocolOn": "Loggen er slået til. Den registrerer dine trin og dit indhold og bliver på denne computer.",
     "protocolOff": "Loggen er slået fra.",
@@ -517,6 +523,8 @@
       "loading": "Henter billedet…",
       "none": "Ingen billeder passer. Prøv et andet eller et enklere ord.",
       "offline": "Der er ingen forbindelse til Wikimedia Commons. Tjek din internetforbindelse.",
+      "busy": "Wikimedia er overbelastet lige nu, så du kan tilføje billedet senere eller fra dine egne filer.",
+      "missing": "Der var ikke et passende billede til alle steder, så du kan tilføje det fra dine egne filer.",
       "sent": "Frie billeder fra Wikimedia Commons. Dine søgeord sendes dertil. Ophavsperson og licens gemmes sammen med øvelsen.",
       "ownMany": "Vælg dine egne billeder",
       "use": "Indsæt",
@@ -868,7 +876,8 @@
     "fileDamaged": "Filen er beskadiget eller er ikke en H5P-fil.",
     "fileMissing": "Filen blev ikke fundet. Den er måske flyttet eller slettet.",
     "diskFull": "Der er ikke plads nok på drevet.",
-    "noAccess": "Du har ikke adgang til filen eller mappen."
+    "noAccess": "Du har ikke adgang til filen eller mappen.",
+    "noMainType": "Øvelsestypen mangler i filen."
   },
   "ai": {
     "newTask": "Hvad handler det om? Skriv et emne, eller indsæt en tekst",

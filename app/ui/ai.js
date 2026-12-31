@@ -155,7 +155,7 @@ const sourceText = (sources) => (sources?.length ? t.material.sources.replace('{
 
 async function showResult(result, more) {
   state = await call('/api/state');
-  compare = { note: [more, result.note, sourceText(result.sources)].filter(Boolean).join(' '), content: JSON.stringify(state.content), changed: result.changed, before: false };
+  compare = { note: [more, result.note, sourceText(result.sources), t.pictures[result.missing]].filter(Boolean).join(' '), content: JSON.stringify(state.content), changed: result.changed, before: false };
   render();
   refreshPreview();
   if (mode === 'full') compare.untouched = untouched();
@@ -167,7 +167,8 @@ async function checkAnswers(task, first) {
   showWriting(texts.ai.checking);
   try {
     const result = await callAI('change', { task, check: true, keep: Boolean(first) });
-    await showResult(first ? { ...result, sources: result.sources?.length ? result.sources : first.sources } : result, first?.note);
+    const missing = [first?.missing, result.missing].includes('busy') ? 'busy' : first?.missing || result.missing;
+    await showResult(first ? { ...result, missing, sources: result.sources?.length ? result.sources : first.sources } : result, first?.note);
   } catch (error) {
     if (!first) throw error;
     if (error.name !== 'AbortError') compare.note += ' ' + texts.ai.notChecked;

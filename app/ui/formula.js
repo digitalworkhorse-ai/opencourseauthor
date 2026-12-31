@@ -26,7 +26,7 @@ function leaveFormula() {
 document.addEventListener('focusin', ({ target }) => {
   if (target === formulaButton) return;
   leaveFormula();
-  if (!state?.open || choosing || mode !== 'simple' || !target.matches?.('#work .sheet textarea')) return;
+  if (!state?.open || choosing || mode !== 'simple' || !target.matches?.('#work .sheet textarea, #work .sheet .rich')) return;
   formulaField = target;
   target.classList.add('withformula');
   fitHeight(target);

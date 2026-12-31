@@ -1,15 +1,16 @@
 'use strict';
 // Files in memory for the program, which expects a disk. Go calls these
-// functions as in Node, see syscall/fs_js.go. saved is called with every
-// file the program has written completely.
+// functions as in Node, see syscall/fs_js.go. fileWritten is called with every
+// file the program has written completely. If it returns a promise for a renamed
+// file, the program waits for it, and false takes the renaming back.
 (function () {
   const files = new Map(); // path -> { data, size, changed }
   const folders = new Set(['/', '/tmp', '/settings', '/files']);
   const open = new Map();
   let next = 100;
-  const saved = (path, node) => {
+  const saved = (path, node, from) => {
     node.changed = false;
-    globalThis.fileWritten?.(path, node.data.slice(0, node.size));
+    return globalThis.fileWritten?.(path, node.data.slice(0, node.size), from);
   };
   const failure = (code) => Object.assign(new Error(code), { code });
   const tidy = (path) => '/' + path.split('/').filter((part) => part && part !== '.').join('/');
@@ -48,6 +49,7 @@
 
   globalThis.memory = {
     put(path, data) { files.set(tidy(path), { data, size: data.length }); },
+    remove(path) { files.delete(tidy(path)); },
     drop(prefix, keep) { for (const path of files.keys()) if (path.startsWith(prefix) && !keep.has(path)) files.delete(path); },
   };
   globalThis.fs = {
@@ -101,12 +103,21 @@
       });
     },
     rename(from, to, done) {
-      answer(done, () => {
-        const node = files.get(tidy(from));
-        if (!node) throw failure('ENOENT');
-        files.delete(tidy(from));
-        files.set(tidy(to), node);
-        saved(tidy(to), node);
+      from = tidy(from);
+      to = tidy(to);
+      const node = files.get(from);
+      if (!node) { done(failure('ENOENT')); return; }
+      const before = files.get(to);
+      files.delete(from);
+      files.set(to, node);
+      const stored = saved(to, node, from);
+      if (!stored) { done(null); return; }
+      stored.then((ok) => {
+        if (ok) { done(null); return; }
+        files.set(from, node);
+        if (before) files.set(to, before);
+        else files.delete(to);
+        done(failure('EBUSY'));
       });
     },
     unlink(path, done) { answer(done, () => { if (!files.delete(tidy(path))) throw failure('ENOENT'); }); },

@@ -57,6 +57,7 @@ type materials struct {
 	mu     sync.Mutex
 	files  map[string]material.File
 	small  map[string]string
+	shown  map[string][]string // sources of each collection, as the page lists them
 }
 
 func (s *Server) collections() []collection {
@@ -87,7 +88,9 @@ func (s *Server) listMaterial(w http.ResponseWriter, r *http.Request) {
 		Count   map[string]int `json:"count"`
 	}
 	list := []shown{}
+	sources := map[string][]string{}
 	for _, c := range s.collections() {
+		sources[c.ID] = c.Paths
 		one := shown{c.ID, c.Name, c.Use, []source{}, map[string]int{material.Document: 0, material.Picture: 0, material.Video: 0}}
 		for _, path := range c.Paths {
 			_, err := os.Stat(path)
@@ -98,6 +101,9 @@ func (s *Server) listMaterial(w http.ResponseWriter, r *http.Request) {
 		}
 		list = append(list, one)
 	}
+	s.materials.mu.Lock()
+	s.materials.shown = sources
+	s.materials.mu.Unlock()
 	reply(w, map[string]any{"collections": list, "possible": s.AskMaterial != nil})
 }
 
@@ -131,6 +137,16 @@ func (s *Server) changeMaterial(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	// The page names a source by its place in the list that it shows. Another
+	// window may have changed the collection since, so find the path there.
+	leave := ""
+	if body.Do == "leave" {
+		s.materials.mu.Lock()
+		if seen := s.materials.shown[body.ID]; body.Source >= 0 && body.Source < len(seen) {
+			leave = seen[body.Source]
+		}
+		s.materials.mu.Unlock()
+	}
 	err := s.editMaterial(func(list []collection) ([]collection, error) {
 		i := slices.IndexFunc(list, func(c collection) bool { return c.ID == body.ID })
 		if body.Do == "new" || body.Do == "add" && body.ID == "" {
@@ -161,10 +177,10 @@ func (s *Server) changeMaterial(w http.ResponseWriter, r *http.Request) {
 		case "use":
 			c.Use = body.Use
 		case "leave":
-			if body.Source < 0 || body.Source >= len(c.Paths) {
+			if leave == "" {
 				return nil, errors.New("this folder is not in the collection")
 			}
-			c.Paths = slices.Delete(c.Paths, body.Source, body.Source+1)
+			c.Paths = slices.DeleteFunc(c.Paths, func(path string) bool { return path == leave })
 		case "remove":
 			list = slices.Delete(list, i, i+1)
 		}
@@ -180,17 +196,10 @@ func (s *Server) changeMaterial(w http.ResponseWriter, r *http.Request) {
 func (s *Server) editMaterial(change func([]collection) ([]collection, error)) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	old := s.settings.Material
-	next, err := change(slices.Clone(old))
-	if err != nil {
+	return s.saveSettings(func(all *settings) (err error) {
+		all.Material, err = change(all.Material)
 		return err
-	}
-	s.settings.Material = next
-	if err := s.saveSettings(); err != nil {
-		s.settings.Material = old
-		return err
-	}
-	return nil
+	})
 }
 
 // materialFiles lists pictures or videos from all collections.

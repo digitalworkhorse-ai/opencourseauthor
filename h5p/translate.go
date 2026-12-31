@@ -141,14 +141,43 @@ func (p *Package) Language(main *Library, all Libraries) string {
 	if err != nil {
 		return "en"
 	}
-	matches := map[string]int{}
+	var found []builtIn
+	texts, english := map[string]int{}, map[string]int{}
 	builtInTexts(main, content, all, func(b builtIn) {
+		found = append(found, b)
 		for name, text := range b.texts {
-			if sameText(text, b.value) {
-				matches[name]++
+			texts[name]++
+			if sameText(text, b.texts["en"]) {
+				english[name]++
 			}
 		}
 	})
+	matches := map[string]int{}
+	for _, b := range found {
+		var same []string
+		copies, agreeing := 0, 0 // translations that are mostly English
+		for name, text := range b.texts {
+			isCopy := name != "en" && 2*english[name] > texts[name]
+			if isCopy {
+				copies++
+			}
+			if sameText(text, b.value) {
+				same = append(same, name)
+				if isCopy {
+					agreeing++
+				}
+			}
+		}
+		// The form of a content type can have a wrong English text. If most of
+		// those copies agree on another one, that is English too and says
+		// nothing about the language.
+		if !sameText(b.value, b.texts["en"]) && agreeing > 2 && 2*agreeing > copies {
+			continue
+		}
+		for _, name := range same {
+			matches[name]++
+		}
+	}
 	best := "en"
 	for _, name := range append([]string{named.DefaultLanguage, named.Language}, slices.Sorted(maps.Keys(matches))...) {
 		if matches[name] > matches[best] || matches[name] == matches[best] && best == "en" && name == named.DefaultLanguage && name != "" {

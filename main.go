@@ -56,9 +56,11 @@ func main() {
 	if err := server.ServeFrames(); err != nil {
 		log.Fatal(err)
 	}
+	var start *app.Start
 	if flag.NArg() > 0 {
-		if err := server.Open(flag.Arg(0)); err != nil {
-			log.Fatal(err)
+		start = server.OpenAtStart(flag.Arg(0))
+		if start.Err != nil && *serve != "" {
+			log.Fatal(start.Err)
 		}
 	}
 	if *serve != "" {
@@ -68,7 +70,7 @@ func main() {
 		fmt.Println("http://" + address)
 		log.Fatal(http.ListenAndServe(address, app.LocalOnly(address, server)))
 	}
-	if err := window(server); err != nil {
+	if err := window(server, start); err != nil {
 		log.Print(err)
 	}
 }

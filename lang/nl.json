@@ -356,10 +356,16 @@
       "picture": "Afbeelding",
       "alt": "Wat is er op de afbeelding te zien?",
       "replace": "Andere afbeelding",
-      "listHint": "Aan het begin van een regel: “- ” of “1. ” voor een lijst, “# ” voor een kop. Tekst tussen **sterretjes** wordt vet.",
       "insert": "Op de dia zetten",
       "take": "Van de dia halen",
       "place": "Verplaatsen en schalen in de H5P-editor"
+    },
+    "format": {
+      "label": "Opmaak",
+      "heading": "Kop",
+      "bold": "Vet",
+      "bullets": "Lijst met opsommingstekens",
+      "numbers": "Genummerde lijst"
     },
     "protocolOn": "Het logboek staat aan. Het houdt je stappen en inhoud bij en blijft op deze computer.",
     "protocolOff": "Het logboek staat uit.",
@@ -517,6 +523,8 @@
       "loading": "Afbeelding laden…",
       "none": "Geen passende afbeeldingen. Probeer een ander of eenvoudiger woord.",
       "offline": "Wikimedia Commons is niet bereikbaar. Controleer je internetverbinding.",
+      "busy": "Wikimedia is nu overbelast, je kunt de afbeelding later of uit je eigen bestanden toevoegen.",
+      "missing": "Niet voor elke plek is een passende afbeelding gevonden, je kunt die uit je eigen bestanden toevoegen.",
       "sent": "Vrije afbeeldingen van Wikimedia Commons. Je zoekwoorden worden daarheen gestuurd. Maker en licentie worden bij de oefening opgeslagen.",
       "ownMany": "Eigen afbeeldingen kiezen",
       "use": "Invoegen",
@@ -868,7 +876,8 @@
     "fileDamaged": "Dit bestand is beschadigd of geen H5P-bestand.",
     "fileMissing": "Het bestand is niet gevonden. Misschien is het verplaatst of verwijderd.",
     "diskFull": "Er is niet genoeg ruimte op de schijf.",
-    "noAccess": "Je hebt geen toestemming voor dit bestand of deze map."
+    "noAccess": "Je hebt geen toestemming voor dit bestand of deze map.",
+    "noMainType": "In dit bestand ontbreekt de soort oefening."
   },
   "ai": {
     "newTask": "Waar gaat het over? Vul een onderwerp in of plak een tekst",

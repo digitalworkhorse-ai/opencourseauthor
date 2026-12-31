@@ -356,10 +356,16 @@
       "picture": "Bild",
       "alt": "Vad visar bilden?",
       "replace": "Byt bild",
-      "listHint": "I början av en rad: ”- ” eller ”1. ” för en lista, ”# ” för en rubrik. Text mellan **stjärnor** blir fet.",
       "insert": "Lägg till på sidan",
       "take": "Ta bort från sidan",
       "place": "Flytta och ändra storlek i H5P-redigeraren"
+    },
+    "format": {
+      "label": "Formatering",
+      "heading": "Rubrik",
+      "bold": "Fet",
+      "bullets": "Punktlista",
+      "numbers": "Numrerad lista"
     },
     "protocolOn": "Loggen är på. Den sparar dina steg och ditt innehåll och stannar på den här datorn.",
     "protocolOff": "Loggen är av.",
@@ -517,6 +523,8 @@
       "loading": "Hämtar bilden…",
       "none": "Inga bilder passar. Prova ett annat eller enklare ord.",
       "offline": "Det går inte att nå Wikimedia Commons. Kontrollera din internetanslutning.",
+      "busy": "Wikimedia är överbelastat just nu, så du kan lägga till bilden senare eller från dina egna filer.",
+      "missing": "Det fanns ingen passande bild till alla ställen, så du kan lägga till den från dina egna filer.",
       "sent": "Fria bilder från Wikimedia Commons. Dina sökord skickas dit. Upphovsperson och licens sparas med övningen.",
       "ownMany": "Välj egna bilder",
       "use": "Infoga",
@@ -868,7 +876,8 @@
     "fileDamaged": "Filen är skadad eller är ingen H5P-fil.",
     "fileMissing": "Filen hittades inte. Den kan ha flyttats eller tagits bort.",
     "diskFull": "Det finns inte tillräckligt med plats på disken.",
-    "noAccess": "Du har inte behörighet till filen eller mappen."
+    "noAccess": "Du har inte behörighet till filen eller mappen.",
+    "noMainType": "Övningstypen saknas i filen."
   },
   "ai": {
     "newTask": "Vad ska det handla om? Skriv ett ämne eller klistra in en text",

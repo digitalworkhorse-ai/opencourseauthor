@@ -56,6 +56,7 @@ async function showFolder() {
       ...(f.done.length ? [el('ul', {}, ...f.done.map((one) => el('li', {}, el('span', { textContent: one.name, title: one.name }),
         one.problem ? el('em', { textContent: one.problem === 'refused' ? a.refused : one.problem === 'noText' ? a.noText : a.folderFailed })
           : el('span', { className: 'made', textContent: one.file, title: one.file }),
+        ...(one.missing ? [el('em', { textContent: t.pictures[one.missing] })] : []),
         button({ className: 'all', textContent: a.folderAgain }, () => change({ again: one.name })))))] : [])]));
     buttons.replaceChildren(...(f.path ? [button({ className: f.on ? '' : 'primary', textContent: f.on ? a.folderStop : a.folderStart }, () => change({ on: !f.on }))] : []),
       button({ textContent: t.material.done }, () => dialog.close()));

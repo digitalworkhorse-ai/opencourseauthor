@@ -8,6 +8,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -214,5 +215,139 @@ func TestBundle(t *testing.T) {
 		if strings.HasSuffix(file.Name, ".json") && !json.Valid(raw) || strings.HasSuffix(file.Name, ".js") && !strings.Contains(string(raw), `"/Apps/Open \"Course\"/oca"`) {
 			t.Error(file.Name, string(raw))
 		}
+	}
+}
+
+// folderWindow is a window with a folder that has one document in it.
+func folderWindow(t *testing.T) (s *Server, file string) {
+	t.Helper()
+	settings := filepath.Join(t.TempDir(), "settings.json")
+	s, err := New(h5passets.Files, h5passets.ContentTypes) // it makes real exercises
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.UseSettings(settings)
+	s.UseAI(memory{"claude": "x"}, nil)
+	documents := t.TempDir()
+	document := filepath.Join(documents, "a.txt")
+	if err := os.WriteFile(document, []byte("Never put water on burning fat."), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	old := time.Now().Add(-time.Minute)
+	os.Chtimes(document, old, old)
+	s.AskMaterial = func(bool) ([]string, error) { return []string{documents}, nil }
+	do(t, s, "/api/ai/folder", `{"pick":true,"limit":9}`)
+	return s, filepath.Join(filepath.Dir(settings), "folder.json")
+}
+
+// The old file is replaced, never written into: a hard link still shows it.
+func TestFolderFileIsReplacedWhole(t *testing.T) {
+	s, file := folderWindow(t)
+	before, err := os.ReadFile(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	link := file + ".link"
+	if err := os.Link(file, link); err != nil {
+		t.Skip(err)
+	}
+	do(t, s, "/api/ai/folder", `{"limit":5}`)
+	if raw, _ := os.ReadFile(link); !bytes.Equal(raw, before) {
+		t.Error("written into the old file")
+	}
+}
+
+func TestFolderFileLockedDamagedOrUnreadable(t *testing.T) {
+	s, file := folderWindow(t)
+	os.WriteFile(file, []byte("broken {"), 0o600)
+	do(t, s, "/api/ai/folder", `{"limit":5}`)
+	if raw, _ := os.ReadFile(file + ".damaged"); string(raw) != "broken {" {
+		t.Error("the damaged file is gone")
+	}
+	// A window that only looks keeps it too.
+	os.WriteFile(file, []byte("broken ["), 0o600)
+	window(t, s.SettingsFile).folder()
+	if found, _ := filepath.Glob(filepath.Join(filepath.Dir(file), "*.damaged")); len(found) != 2 {
+		t.Error("the second damaged file is gone", found)
+	}
+	do(t, s, "/api/ai/folder", `{"limit":5}`)
+
+	defer func(old time.Duration) { lockWait = old }(lockWait)
+	lockWait = 50 * time.Millisecond
+	unlock, err := lockFile(file + ".lock")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if w := request(s, "POST", "/api/ai/folder", `{"limit":6}`); w.Code == 200 {
+		t.Error("saved while another window is saving")
+	}
+	unlock()
+
+	os.Remove(file)
+	os.Mkdir(file, 0o700) // cannot be read
+	if w := request(s, "POST", "/api/ai/folder", `{"limit":7}`); w.Code == 200 {
+		t.Error("saved over a file that cannot be read")
+	}
+	os.Remove(file)
+	do(t, s, "/api/ai/folder", `{"limit":8}`)
+
+	if runtime.GOOS == "windows" || os.Getuid() == 0 {
+		return // permissions do not keep this user from reading or renaming
+	}
+	before, _ := os.ReadFile(file)
+	os.Chmod(file, 0o200) // can be written, but not read
+	w := request(s, "POST", "/api/ai/folder", `{"limit":9}`)
+	os.Chmod(file, 0o600)
+	if raw, _ := os.ReadFile(file); w.Code == 200 || !bytes.Equal(raw, before) {
+		t.Error("saved over a file that cannot be read")
+	}
+
+	os.WriteFile(file, []byte("broken {"), 0o600)
+	os.Chmod(filepath.Dir(file), 0o500) // cannot be set aside
+	defer os.Chmod(filepath.Dir(file), 0o700)
+	w = request(s, "POST", "/api/ai/folder", `{"limit":9}`)
+	if raw, _ := os.ReadFile(file); w.Code == 200 || string(raw) != "broken {" {
+		t.Error("saved over a damaged file that could not be set aside")
+	}
+}
+
+// If the note about a document cannot be saved, the old file stays and the
+// document is not made again and again.
+func TestFolderNoteCannotBeSaved(t *testing.T) {
+	if runtime.GOOS == "windows" || os.Getuid() == 0 {
+		t.Skip("permissions do not keep this user from writing")
+	}
+	s, file := folderWindow(t)
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	var inputs []string
+	s.settings.AI = "claude"
+	s.assistant.client = func(string, string) (ai.Client, error) {
+		if len(inputs) > 3 {
+			cancel() // it has started over
+		}
+		return scriptedAI{&inputs}, nil
+	}
+	do(t, s, "/api/ai/folder", `{"on":true,"limit":9}`)
+	before, _ := os.ReadFile(file)
+	os.Chmod(filepath.Dir(file), 0o500) // no new file, as on a full disk
+	defer os.Chmod(filepath.Dir(file), 0o700)
+
+	s.workFolder(ctx)
+	s.workFolder(ctx)
+	if raw, _ := os.ReadFile(file); !bytes.Equal(raw, before) {
+		t.Errorf("the old file changed: %s", raw)
+	}
+	if made, _ := filepath.Glob(filepath.Join(s.folder().Path, folderOutput, "*.h5p")); len(made) != 1 {
+		t.Error("exercises", made)
+	}
+	if len(inputs) != 3 || s.folder().On {
+		t.Error("it goes on without a note", len(inputs))
+	}
+	// Once it can save, the user can turn it on again.
+	os.Chmod(filepath.Dir(file), 0o700)
+	do(t, s, "/api/ai/folder", `{"on":true,"limit":9}`)
+	if !s.folder().On {
+		t.Error("it stays off")
 	}
 }

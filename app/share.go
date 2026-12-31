@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"encoding/json"
 	"errors"
+	"io/fs"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -12,6 +13,8 @@ import (
 	"strconv"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/digitalworkhorse-ai/opencourseauthor/h5p"
 )
 
 // DesignEnding is the ending of a file with one design. Colleagues pass such
@@ -103,10 +106,11 @@ func (s *Server) importDesign(w http.ResponseWriter, r *http.Request) {
 		if d.Name == "" {
 			d.Name = strings.TrimSuffix(filepath.Base(file), filepath.Ext(file))
 		}
-		all := designs{List: slices.Clone(s.designs.List)}
-		d.ID, d.Name = rand.Text()[:12], all.freeName(d.Name)
-		all.List, all.Current = append(all.List, d), d.ID
-		if err := s.saveDesigns(all); err != nil {
+		d.ID = rand.Text()[:12]
+		if err := s.saveDesigns(func(all *designs) {
+			d.Name = all.freeName(d.Name)
+			all.List, all.Current = append(all.List, d), d.ID
+		}); err != nil {
 			fail(w, http.StatusInternalServerError, err)
 			return
 		}
@@ -140,11 +144,11 @@ func (s *Server) exportDesign(w http.ResponseWriter, r *http.Request) {
 	target, err := s.AskDesign(name + DesignEnding)
 	if err == nil && target != "" {
 		if !strings.EqualFold(filepath.Ext(target), DesignEnding) {
-			target += DesignEnding
+			target = withEnding(target, DesignEnding)
 		}
 		var out bytes.Buffer
 		if err = json.NewEncoder(&out).Encode(sharedDesign{designFormat, designVersion, d}); err == nil {
-			err = writeWhole(target, out.Bytes())
+			err = writeWhole(target, out.Bytes(), 0o644)
 		}
 	}
 	if err != nil {
@@ -159,7 +163,7 @@ func (s *Server) exportDesign(w http.ResponseWriter, r *http.Request) {
 }
 
 // writeWhole never leaves half a file.
-func writeWhole(target string, raw []byte) error {
+func writeWhole(target string, raw []byte, mode fs.FileMode) error {
 	file, err := os.CreateTemp(filepath.Dir(target), ".opencourseauthor-*")
 	if err != nil {
 		return err
@@ -169,7 +173,10 @@ func writeWhole(target string, raw []byte) error {
 	if _, err := file.Write(raw); err != nil {
 		return err
 	}
-	if err := file.Chmod(0o644); err != nil {
+	if err := file.Chmod(mode); err != nil {
+		return err
+	}
+	if err := h5p.Sync(file); err != nil {
 		return err
 	}
 	if err := file.Close(); err != nil {

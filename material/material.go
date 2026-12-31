@@ -14,6 +14,8 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/digitalworkhorse-ai/opencourseauthor/h5p"
+
 	"golang.org/x/text/encoding/charmap"
 )
 
@@ -66,7 +68,7 @@ func Find(path string) ([]File, error) {
 	add := func(path string, info fs.FileInfo) {
 		name := filepath.Base(path)
 		kind := kinds[strings.ToLower(filepath.Ext(name))]
-		if kind != "" && info.Mode().IsRegular() && !strings.HasPrefix(name, "~$") { // Word leaves these while it is open
+		if kind != "" && h5p.IsRegular(path, info.Mode()) && !strings.HasPrefix(name, "~$") { // Word leaves these while it is open
 			list = append(list, File{path, kind, info.Size(), info.ModTime()})
 		}
 	}

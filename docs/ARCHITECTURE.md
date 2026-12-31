@@ -6,7 +6,7 @@
 | --- | --- |
 | `h5p/` | Reads and writes `.h5p` files. Knows nothing about windows or HTTP. |
 | `app/` | One `http.Handler`: our page, the opened package, and the answers the H5P editor expects. |
-| `app/ui/` | Our own page: plain HTML, CSS and JavaScript, no build step. `app.js` holds the simple editors, `video.js` the one for videos, `slides.js` the one for presentations, `forms.js` those for lists (cards, statements, words, events) and the picture dialog, `images.js` those for pictures, places in a picture, charts, sums and recordings, `drop.js` takes files that are dragged into the window, `pages.js` those for quiz, learning page and book, `start.js` the start page and examples, `tour.js` the introduction, `paths.js` those for game map, branching scenario, documentation tool and collage, and turning an exercise into another type, `design.js` the corporate design and saved web pages, `ai.js` the drafts, `material.js` the material of the user. |
+| `app/ui/` | Our own page: plain HTML, CSS and JavaScript, no build step. `app.js` holds the simple editors, `richtext.js` their formatted text field, `video.js` the one for videos, `slides.js` the one for presentations, `forms.js` those for lists (cards, statements, words, events) and the picture dialog, `images.js` those for pictures, places in a picture, charts, sums and recordings, `drop.js` takes files that are dragged into the window, `pages.js` those for quiz, learning page and book, `start.js` the start page and examples, `tour.js` the introduction, `paths.js` those for game map, branching scenario, documentation tool and collage, and turning an exercise into another type, `design.js` the corporate design and saved web pages, `ai.js` the drafts, `material.js` the material of the user. |
 | `app/example/` | The video of the example. `scripts/example-video.swift` draws it. |
 | `app/frame/` | What we add to the frame with the H5P editor. |
 | `lang/` | All texts of the program, one file for each language. |
@@ -37,6 +37,16 @@ Show few fields. Everything else stays reachable in the H5P editor.
 - No personal data or local paths in saved files. Lumi stores such a path in `content/config.json`; saving leaves this file out.
 - Every fixed bug gets a test.
 
+## Formatted text
+
+Longer texts (headings, bold words, lists) are written in `ui/richtext.js`, a `contenteditable` that shows them as learners will see them. It keeps its own list of blocks and draws the field from it, so HTML from the clipboard never reaches the page: it is read with `DOMParser` and built anew from its text. Because the field draws itself, it also has its own undo.
+
+What is saved goes the old way: the blocks become one line each (`# `, `- `, `1. `, `**bold**`), and `slideHTML` in `slides.js` makes the HTML. `slideLines` reads it back, or returns null for formatting that would get lost; then the text is locked. A change to either of the three must keep everything the field can produce readable. A text is only saved if its lines differ from those it was opened with, so looking at it changes no byte.
+
+For the rest of the page the field behaves like a textarea (`value`, the selection, `setRangeText`, `change`). Code that looks for the fields of a sheet uses `sheetFields`, not `textarea`.
+
+`app/richtext_test.go` tries it in a headless Chromium and is skipped without one. It does not cover WebKit.
+
 ## Interactive video
 
 The simple editor shows the points in a video as a list. A new video also gets the page on which learners hand in their answers, at its end; without it H5P reports no result. Each point holds a complete exercise, so `pointEditor` in `video.js` opens it in the simple editor of its type. `edit` puts the path of the open point in front, `here()` is its content. The preview then shows only this exercise (`/play?part=questions/2`, the place in the content).
@@ -53,7 +63,7 @@ There is one player, the preview. `app/frame/player.js` tells our page where the
 
 A station of a game map and a page of the documentation tool open like a chapter (`slide`, `sectionList()`). The game map stores each path twice, as neighbours of the stations and as a line; `mapEdits` always writes both. Steps of a branching scenario refer to each other by number, so removing one renumbers the others (`relinked`). End screens other than the default one are kept, but only made in the H5P editor.
 
-Turning an exercise into another type makes a new exercise (`keep` in `POST /api/new` takes the files along). The saved file is not touched. The server names the types that take exactly this version (`turns` in the state).
+Turning an exercise into another type makes a new exercise (`keep` in `POST /api/new` takes the files along). The saved file is not touched. The server names the types that take exactly this version (`turns` in the state). Where the other type stores the content in another way, `h5p/turn.go` converts it (`turn` in `POST /api/new`), and the type is only named if the whole content is taken over. Anything it does not know hides the type. Authors, license and the other metadata go along (`Keep`). An exercise that becomes a part of the new one also gets them as metadata of the part, with only the values that H5P accepts (`h5p.PartMetadata`).
 
 ## Web pages and design
 
@@ -61,7 +71,7 @@ Turning an exercise into another type makes a new exercise (`keep` in `POST /api
 
 `app/scorm.go` puts the same page into a SCORM package, 1.2 or 2004 (3rd Edition). It differs in the manifest and in `window.scorm2004`, and `app/frame/scorm.js` reports to the learning platform: the best score in percent, "completed" when the whole exercise is done or a video has reached its end, and the state, so that learners can go on later. Exercises without points count as completed when they are opened, except those with an end of their own: branching scenarios and personality quizzes. SCORM 1.2 allows 4096 characters for the state, so longer ones are packed. If that is not enough, the last one that fitted stays. Safari and ILIAS send nothing while a page closes, so answers, time and exit are saved at once and not only at the end. SCORM 2004 allows 64000 characters. Both are tested with Moodle 4.5 and with the browser part of ILIAS 11. ILIAS keeps score and status only when the learning module is set to "credit" (its default is "no credit").
 
-`app/design.go` holds the designs and sets the variables of the H5P core for colours, corners and fonts. It also adds the header, the background and the footer around the exercise. The designs are in `design.json` next to the settings, not in the exercise. Main colours that are too light for white text become darker, and the exercise itself always stays on white. Some content types have colours of their own; `app/frame/design.css` overrides them.
+`app/design.go` holds the designs and sets the variables of the H5P core for colours, corners and fonts. It also adds the header, the background and the footer around the exercise. The designs are in `design.json` next to the settings, not in the exercise. All open windows of the program write this file, so `saveDesigns` locks it, reads it again and makes only the one change. Main colours that are too light for white text become darker, and the exercise itself always stays on white. Some content types have colours of their own; `app/frame/design.css` overrides them.
 
 `app/share.go` saves one design as an `.ocdesign` file and reads it again: JSON with a version, logo and fonts included. Such files come from other people, so everything in them is checked. Raise `designVersion` only when older programs would misread the file.
 
@@ -92,7 +102,9 @@ The language of the program and the language of the exercise are independent. Th
 
 ### Folder
 
-`app/folder.go` looks every 30 seconds for new documents in one folder, only while the program is open. It counts documents in a month and stops at the limit. A document is done when its size and time are in the settings. Problems of the account or the connection do not count, it tries again later. Files are never replaced. The folder has its own file `folder.json`, and only one window of the program works on it, so nobody pays twice for a document.
+`app/folder.go` looks every 30 seconds for new documents in one folder, only while the program is open. It counts documents in a month and stops at the limit. A document is done when its size and time are noted in `folder.json`. Problems of the account or the connection do not count, it tries again later. Finished exercises never replace a file. Only one window of the program works through the documents (`WatchFolder`), so nobody pays twice for a document.
+
+The folder has its own file `folder.json`, and every open window may write it. So `changeStored` locks `folder.json.lock`, reads the file again, makes the change and replaces the file whole (on a disk without locks it goes on without the lock). `loadFolder` sets a damaged file aside as `.damaged`. If that fails, or the file cannot be read, nothing is saved and the folder counts as off. If the note about a finished document cannot be saved, the window that works on the folder treats it as off until the file changes, so that it does not make the same document again and again. It keeps this in memory only.
 
 ### Tools for other assistants
 
@@ -114,6 +126,7 @@ Collections are folders and files that are there for every exercise. The setting
 
 ## Files
 
+- All open windows write `settings.json`, so `saveSettings` (`app/texts.go`) works like `saveDesigns`: it locks the file, reads it again, makes only the one change and replaces the file whole. A new setting is changed inside that function, never in memory alone. A window shows what others changed after its next save.
 - `app/recent.go` keeps the paths of the last six files in the settings. The page gets names and ids, never paths. The browser edition has no such list.
 - `app/drafts.go` keeps exercises that were never saved in the folder `drafts` next to the settings, two seconds after the last change. So nobody is asked before another one is opened. Saving removes the draft.
 - `h5p/missing.json` has the texts of content types that come without our languages.
@@ -123,7 +136,9 @@ Collections are folders and files that are there for every exercise. The setting
 
 ## Pictures
 
-`app/pictures.go` searches Wikimedia Commons. The page names a picture by its title, never by an address. Only licenses that H5P can store are shown, and title, author, source and license go into the `copyright` of the file. Saved web pages get the H5P button for it if a license asks to name the author. An assistant writes `{"search": "words"}` instead of a file, `findWishes` puts the first picture that loads in its place. Wikimedia slows down many requests at once, also with an error in an answer with status 200; `get` waits and asks again.
+`app/pictures.go` searches Wikimedia Commons. The page names a picture by its title, never by an address. Only licenses that H5P can store are shown, and title, author, source and license go into the `copyright` of the file. Saved web pages get the H5P button for it if a license asks to name the author. An assistant writes `{"search": "words"}` instead of a file, `findWishes` puts the first picture that loads in its place. An overloaded Wikimedia answers with status 429 or 503, another server error, an error in an answer with status 200, or not at all. Downloads are asked again after 429 and 503 (`get`). A search is not repeated: `search` looks in the titles only instead, first for the words as a phrase, then one by one. Searching and loading one picture takes at most ten seconds. The page is told whether Wikimedia is overloaded or there is no connection (`unreachable`; a browser can only say whether it is offline).
+
+A picture that an assistant asked for and that cannot be had does not stop the others. The provider is told once which one is missing and may answer again; if that answer fails or drops pictures that were there, the first one counts (`ai.ErrIncomplete`). A file whose path starts with `h5p.Missing` marks the place until `Change` takes it out, with the card, slide or part that cannot be without it. A step that brings only missing pictures does not replace pictures that were there. No entry that was there is lost because of a missing picture (`h5p/keeping.go`): the new entry is recognised by its files and texts, also in another order, and gets the old picture. If it cannot be recognised, the old entry stays as it was instead, and if it is unclear which one was meant, all old entries with a picture that would be gone stay. The user is told that something is missing.
 
 ## H5P
 
@@ -143,6 +158,7 @@ Formulas are LaTeX between `\(` and `\)`, as everywhere in H5P. The library `H5P
 `web/main.go` is the same program compiled to WebAssembly. Nothing is sent to a server:
 
 - `worker.js` runs it in a worker, `files.js` gives it files in memory. What it writes to `/files` becomes a download, `/settings` stays in the browser.
+- Every tab is a program of its own with its own copy of `/settings` in memory, and all share IndexedDB. So `lockFile` (`app/lock_js.go`) takes a Web Lock and then reads the file from IndexedDB again, and replacing a file in `/settings` returns only when it is stored. A write is refused if another tab has changed the file since this one read it, which matters in browsers without Web Locks. If the browser cannot store at all, the change stays in the tab. `app/web_test.go` runs two tabs in Node.js.
 - `web.js` answers the requests of the page to `/api` through the worker, and shows the file picker.
 - The preview has its own origin, like in the desktop program. A service worker there (`play/sw.js`) passes its requests through a hidden frame (`bridge.js`) to the editor. That way only the preview is reachable, never `/api`.
 - AI is missing, because the providers do not accept requests from other websites.
@@ -152,7 +168,7 @@ Formulas are LaTeX between `\(` and `\)`, as everywhere in H5P. The library `H5P
 - YouTube does not play in a web page that is opened from the disk. The program says so after saving.
 - "Say the answer" and "Speaking exercise" need speech recognition in the browser, which Chrome has. The AR scavenger hunt needs a camera. The preview in the Mac window has neither.
 - Some older content types use fixed colours. `app/frame/design.css` covers the noticeable ones, a few small details keep their blue.
-- An exercise can only be turned into types that take its content unchanged (`turns` in `ui/paths.js`), and dialog cards into flashcards and back.
+- An exercise can only be turned into types that take its content unchanged (`turns` in `ui/paths.js`), dialog cards into flashcards and back, Fill in the Blanks into Drag the Words and back, and a Single Choice Set into a quiz.
 - A few texts that content types do not translate are in English, and so are messages about rare faults inside a file.
-- Tested on macOS, also with real videos and presentations from a learning platform. On Linux tested with Ubuntu 24.04. The Windows window is only started automatically before each release.
+- Tested on macOS, also with real videos and presentations from a learning platform. On Linux tested with Ubuntu 24.04. Before each release the Go tests run on Windows, and the Windows window is only installed, started and uninstalled automatically. Nobody clicks through opening, changing and saving in it.
 - The ChatGPT sign-in is tested against a copy of the service, not yet with a real account.

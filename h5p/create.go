@@ -91,7 +91,7 @@ func (p *Package) AddLibraries(all Libraries) error {
 	if err := p.apply(manifestName, []Edit{{Path: []any{"preloadedDependencies"}, Value: raw}}); err != nil {
 		return err
 	}
-	p.files = added
+	p.files, p.libs = added, nil
 	return nil
 }
 

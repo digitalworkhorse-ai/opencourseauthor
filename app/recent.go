@@ -32,10 +32,13 @@ func (s *Server) rememberLocked(file string) {
 	if !s.Recent || err != nil {
 		return
 	}
-	last := slices.DeleteFunc(slices.Clone(s.settings.Recent), func(other string) bool { return other == full })
-	last = slices.Insert(last, 0, full)
-	s.settings.Recent = last[:min(len(last), maxRecent)]
-	if err := s.saveSettings(); err != nil {
+	err = s.saveSettings(func(all *settings) error {
+		last := slices.DeleteFunc(slices.Clone(all.Recent), func(other string) bool { return other == full })
+		last = slices.Insert(last, 0, full)
+		all.Recent = last[:min(len(last), maxRecent)]
+		return nil
+	})
+	if err != nil {
 		log.Print("recent: ", err) // the file is open, that is what counts
 	}
 }
@@ -86,8 +89,10 @@ func (s *Server) openRecent(w http.ResponseWriter, r *http.Request) {
 	}
 	if body.Forget {
 		s.mu.Lock()
-		s.settings.Recent = nil
-		err := s.saveSettings()
+		err := s.saveSettings(func(all *settings) error {
+			all.Recent = nil
+			return nil
+		})
 		s.mu.Unlock()
 		if err != nil {
 			fail(w, http.StatusInternalServerError, err)

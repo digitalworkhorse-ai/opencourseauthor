@@ -3,9 +3,13 @@ package app
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
+	"io/fs"
+	"log"
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/digitalworkhorse-ai/opencourseauthor/lang"
@@ -41,27 +45,78 @@ type made struct {
 	Stamp   string `json:"stamp"` // size and time of the document
 	File    string `json:"file,omitempty"`
 	Problem string `json:"problem,omitempty"`
+	Missing string `json:"missing,omitempty"` // why the exercise lacks a picture
 }
 
 func (s *Server) loadSettings() {
+	defer lockToRead(s.SettingsFile)()
 	if raw, err := os.ReadFile(s.SettingsFile); err == nil {
 		json.Unmarshal(raw, &s.settings) // damaged settings are no reason to fail
 	}
 }
 
-// saveSettings needs the write lock.
-func (s *Server) saveSettings() error {
-	if s.SettingsFile == "" {
-		return nil
-	}
-	raw, err := json.MarshalIndent(s.settings, "", "  ")
+var errDamagedSettings = errors.New("settings: damaged")
+
+func readSettings(file string) (settings, error) {
+	var all settings
+	raw, err := os.ReadFile(file)
 	if err != nil {
+		return all, err
+	}
+	if err := json.Unmarshal(raw, &all); err != nil {
+		return settings{}, fmt.Errorf("%w: %v", errDamagedSettings, err)
+	}
+	return all, nil
+}
+
+// saveSettings makes a change to the settings and needs the write lock. Every
+// window of the program writes the same file, so the change is made to what is
+// in the file now. If it cannot be saved, nothing changes.
+func (s *Server) saveSettings(change func(all *settings) error) error {
+	all := s.settings
+	all.Material = slices.Clone(all.Material)
+	file := s.SettingsFile
+	if file != "" {
+		if err := os.MkdirAll(filepath.Dir(file), 0o700); err != nil {
+			return err
+		}
+		unlock, err := lockFile(file + ".lock")
+		if errors.Is(err, errLocked) {
+			return err
+		}
+		if err == nil {
+			defer unlock()
+		} else {
+			log.Print("settings: ", err) // this disk has no locks
+		}
+		stored, err := readSettings(file)
+		switch {
+		case err == nil:
+			all = stored
+		case errors.Is(err, errDamagedSettings):
+			log.Print(err)
+			if err := setAside(file); err != nil {
+				return err
+			}
+		case !errors.Is(err, fs.ErrNotExist):
+			return fmt.Errorf("the settings could not be read: %w", err)
+		}
+	}
+	all.Folder = s.settings.Folder // not in this file
+	if err := change(&all); err != nil {
 		return err
 	}
-	if err := os.MkdirAll(filepath.Dir(s.SettingsFile), 0o700); err != nil {
-		return err
+	if file != "" {
+		raw, err := json.MarshalIndent(all, "", "  ")
+		if err != nil {
+			return err
+		}
+		if err := writeWhole(file, raw, 0o600); err != nil {
+			return err
+		}
 	}
-	return os.WriteFile(s.SettingsFile, raw, 0o600)
+	s.settings = all
+	return nil
 }
 
 // Texts returns the texts in the language of the program.
@@ -96,8 +151,10 @@ func (s *Server) setLanguage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.mu.Lock()
-	s.settings.Language = body.Language
-	err := s.saveSettings()
+	err := s.saveSettings(func(all *settings) error {
+		all.Language = body.Language
+		return nil
+	})
 	s.mu.Unlock()
 	if err != nil {
 		fail(w, http.StatusInternalServerError, err)
@@ -111,7 +168,7 @@ func (s *Server) translate(w http.ResponseWriter, r *http.Request) {
 	change(s, w, r, func(body struct{ Language string }) error {
 		main := s.mainLibrary()
 		if main == nil {
-			return errors.New("the main content type is missing in this file")
+			return said(errNoMainType, lang.Get(s.language)) // the lock is taken
 		}
 		return s.pkg.Translate(body.Language, main, s.libs)
 	})

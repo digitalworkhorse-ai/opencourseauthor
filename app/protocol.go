@@ -52,8 +52,10 @@ func (s *Server) SetProtocol(on bool) error {
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	s.settings.Protocol = on
-	return s.saveSettings()
+	return s.saveSettings(func(all *settings) error {
+		all.Protocol = on
+		return nil
+	})
 }
 
 func (s *Server) openProtocol(on bool) error {

@@ -25,19 +25,39 @@ function openSlide(number) {
 
 // Text with one line for each paragraph, list item or heading, or null if
 // there is other formatting. Bold words stand between two stars on each side.
+// Inside formulas stars are only stars.
 const marker = /^\s*([-•*]|##?|1[.)])\s/;
+const formulaText = /\\\(.*?\\\)|\$\$.*?\$\$/g;
+const maskFormulas = (text) => text.replace(formulaText, (formula) => '.'.repeat(formula.length));
 function inlineText(node) {
   if (node.attributes.length) return null;
   let text = '';
+  const bold = [];
+  const flat = (part) => part.replace(/\s*\n\s*/g, ' ');
   for (const n of node.childNodes) {
-    if (n.nodeType === Node.TEXT_NODE && !n.data.includes('**')) text += n.data;
-    else if (n.nodeName === 'STRONG' && !n.attributes.length && !n.children.length && n.textContent.trim() && !n.textContent.includes('*')) text += `**${n.textContent}**`;
-    else return null;
+    if (n.nodeType === Node.TEXT_NODE) text += n.data;
+    else if (n.nodeName === 'STRONG' && !n.attributes.length && !n.children.length && n.textContent.trim() && !maskFormulas(n.textContent).includes('*')) {
+      text += `**${n.textContent}**`;
+      bold.push(flat(n.textContent));
+    } else return null;
   }
-  return text.replace(/\s*\n\s*/g, ' ').trim();
+  text = flat(text).trim();
+  // Stars in the text must not be read as bold words later.
+  const read = inlineNodes(text).filter((part) => typeof part !== 'string').map((part) => part.textContent);
+  return JSON.stringify(read) === JSON.stringify(bold) ? text : null;
 }
-const inlineNodes = (text) => text.split(/(\*\*[^*]+\*\*)/).filter(Boolean)
-  .map((part) => (/^\*\*[^*]+\*\*$/.test(part) ? el('strong', { textContent: part.slice(2, -2) }) : part));
+function inlineNodes(text) {
+  const nodes = [];
+  let done = 0;
+  for (const found of maskFormulas(text).matchAll(/\*\*(?!\s*\*)[^*]+\*\*/g)) {
+    const end = found.index + found[0].length;
+    if (found.index > done) nodes.push(text.slice(done, found.index));
+    nodes.push(el('strong', { textContent: text.slice(found.index + 2, end - 2) }));
+    done = end;
+  }
+  if (done < text.length) nodes.push(text.slice(done));
+  return nodes;
+}
 
 function slideLines(html) {
   const body = new DOMParser().parseFromString(html || '', 'text/html').body;
@@ -73,7 +93,7 @@ function slideHTML(text) {
     const item = line.match(/^\s*[-•*]\s+(.*)/);
     const number = line.match(/^\s*(\d+)[.)]\s+(.*)/);
     // "3. Oktober" is no list, so numbers have to start at one.
-    const numbered = number && Number(number[1]) === (list?.tagName === 'OL' ? list.children.length + 1 : 1);
+    const numbered = number && (Number(number[1]) === 1 || (list?.tagName === 'OL' && Number(number[1]) === list.children.length + 1));
     if (item || numbered) {
       const tag = item ? 'UL' : 'OL';
       if (list?.tagName !== tag) close();
@@ -280,7 +300,7 @@ function slideEditor(one) {
     const number = pointsOf(state.content).length;
     await changeElements((all) => [...all, { ...newElement(part, slideKindName(kind)), ...freeBox(all) }]);
     if (kind !== 'Text' && kind !== 'Image') openPoint(number);
-    const fields = document.querySelectorAll('.sheet textarea');
+    const fields = document.querySelectorAll(sheetFields);
     (kind === 'Text' || kind === 'Image' ? fields[fields.length - 1] : fields[0])?.focus();
   });
   const step = (name, label, number) => iconButton(button({ className: 'icon', disabled: number < 0 || number >= total }, () => go(number)), name, label);
@@ -289,7 +309,6 @@ function slideEditor(one) {
       button({}, () => go(null), icon('back'), s.back),
       el('div', { className: 'steps' }, step('back', s.previous, slide - 1), el('span', { textContent: s.count.replace('{number}', slide + 1).replace('{total}', total) }), step('next', s.next, slide + 1)))),
     ...headingLine(elements), ...rows,
-    ...(others.some(({ element }) => elementKind(element) === 'AdvancedText' && slideLines(element.action.params?.text) !== null) ? [hint(s.listHint)] : []),
     heading(s.insert),
     takes(el('div', { className: 'line insert' }, el('span'), el('div', { className: 'kinds' },
       ...slideKinds.filter(slideLibrary).map((kind) => button({}, () => insert(kind), slideKindName(kind))))), 'image', async (files) => {

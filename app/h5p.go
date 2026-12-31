@@ -143,7 +143,7 @@ func (s *Server) play(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if err != nil || main == nil {
-		http.Error(w, "the main content type is missing in this file", http.StatusUnprocessableEntity)
+		http.Error(w, said(errNoMainType, lang.Get(s.language)).Error(), http.StatusUnprocessableEntity)
 		return
 	}
 	scripts, styles := s.urls(s.libs.Order(deps))
@@ -182,7 +182,7 @@ func (s *Server) edit(w http.ResponseWriter, r *http.Request) {
 	}
 	main := s.mainLibrary()
 	if main == nil {
-		http.Error(w, "the main content type is missing in this file", http.StatusUnprocessableEntity)
+		http.Error(w, said(errNoMainType, lang.Get(s.language)).Error(), http.StatusUnprocessableEntity)
 		return
 	}
 	s.editing = true
@@ -200,7 +200,7 @@ func (s *Server) edit(w http.ResponseWriter, r *http.Request) {
 		"apiVersion": map[string]int{"majorVersion": 1, "minorVersion": 29},
 		"assets": map[string]any{
 			"css": append(append([]string{}, s.frames.coreStyles...), s.frames.editorStyles...),
-			"js":  append(append(append([]string{}, s.frames.coreScripts...), s.frames.editorScripts...), translation),
+			"js":  append(append(append([]string{}, s.frames.coreScripts...), s.frames.editorScripts...), s.frames.path+"/frame/copyright.js", translation),
 		},
 	}
 	metadata := s.pkg.Metadata()

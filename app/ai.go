@@ -10,7 +10,9 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log"
+	"maps"
 	"net/http"
 	"slices"
 	"strings"
@@ -92,8 +94,10 @@ func (s *Server) aiProvider() string {
 func (s *Server) setAIProvider(provider string) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	s.settings.AI = provider
-	return s.saveSettings()
+	return s.saveSettings(func(all *settings) error {
+		all.AI = provider
+		return nil
+	})
 }
 
 func (s *Server) aiState(w http.ResponseWriter, r *http.Request) {
@@ -249,10 +253,10 @@ func (s *Server) aiChange(w http.ResponseWriter, r *http.Request) {
 	}
 	defer a.mu.Unlock()
 	client, err := a.connected(provider)
-	next, answer := content, ai.Answer{}
+	next, answer, missing := content, ai.Answer{}, ""
 	files := map[string]wished{}
 	if err == nil {
-		next, answer, err = s.write(r.Context(), client, request, main, libs, content, files, own)
+		next, answer, missing, err = s.write(r.Context(), client, request, main, libs, content, files, own)
 	}
 	if err != nil {
 		failAI(w, err)
@@ -277,22 +281,96 @@ func (s *Server) aiChange(w http.ResponseWriter, r *http.Request) {
 	}
 	a.after = pkg.Content()
 	s.keepSoon()
-	reply(w, map[string]any{"note": answer.Note, "sources": own.sources(answer), "changed": !bytes.Equal(a.before, a.after)})
+	reply(w, map[string]any{"note": answer.Note, "sources": own.sources(answer), "missing": missing, "changed": !bytes.Equal(a.before, a.after)})
 }
 
 // write lets the provider change content. files gets the pictures and videos
-// that the new content uses.
-func (s *Server) write(ctx context.Context, client ai.Client, request ai.Request, main *h5p.Library, libs h5p.Libraries, content []byte, files map[string]wished, own used) (next []byte, answer ai.Answer, err error) {
+// that the new content uses. missing is a key of texts.page.pictures if a
+// picture could not be had.
+func (s *Server) write(ctx context.Context, client ai.Client, request ai.Request, main *h5p.Library, libs h5p.Libraries, content []byte, files map[string]wished, own used) (next []byte, answer ai.Answer, missing string, err error) {
 	next = content
+	var first []byte // the first answer in which a picture was missing
+	var lacked lack
 	answer, err = ai.Make(ctx, recordedAI{client, s}, request, func(proposed []ai.Step) error {
-		next, err = s.apply(ctx, main, libs, content, proposed, request.Language, files, own)
-		return err
+		changed, now, err := s.apply(ctx, main, libs, content, proposed, request.Language, files, own)
+		switch {
+		case err != nil:
+			return err
+		case first == nil && len(now.why) > 0:
+			first, next, lacked = changed, changed, now
+			return fmt.Errorf("%w: %s. The other pictures are there, keep them", ai.ErrIncomplete, strings.Join(now.why, "; "))
+		case first != nil && (len(proposed) == 0 || pictures(changed, first, files) < pictures(first, first, files)):
+			return errors.New("pictures that were there are gone")
+		}
+		// Without other words for it, the picture is still missing.
+		if first != nil && len(now.why) == 0 && pictures(changed, changed, files) >= pictures(first, first, files)+len(lacked.why) {
+			lacked = lack{}
+		}
+		lacked.busy = lacked.busy || now.busy
+		if len(lacked.why) == 0 {
+			lacked = now
+		}
+		next = changed
+		return nil
 	})
-	return next, answer, err
+	if err != nil {
+		return content, answer, "", err
+	}
+	return next, answer, lacked.key(), nil
+}
+
+// pictures counts the files that are in content and also in among.
+func pictures(content, among []byte, files map[string]wished) int {
+	count := 0
+	for _, wish := range files {
+		name := []byte(wish.file["path"].(string))
+		if wish.why == nil && bytes.Contains(content, name) && bytes.Contains(among, name) {
+			count++
+		}
+	}
+	return count
+}
+
+// lack tells which pictures could not be had.
+type lack struct {
+	why  []string // for the assistant, one for each picture
+	busy bool     // Wikimedia is overloaded
+}
+
+// key is what the user is told, a key of texts.page.pictures.
+func (l lack) key() string {
+	switch {
+	case l.busy:
+		return "busy"
+	case len(l.why) > 0:
+		return "missing"
+	}
+	return ""
+}
+
+// lacking looks which wishes in the steps have no picture.
+func lacking(steps []h5p.Step, files map[string]wished) (l lack) {
+	for _, words := range slices.Sorted(maps.Keys(files)) {
+		wish := files[words]
+		mark := []byte(`"` + wish.file["path"].(string) + `"`)
+		if wish.why == nil || !slices.ContainsFunc(steps, func(step h5p.Step) bool { return bytes.Contains(step.Value, mark) }) {
+			continue
+		}
+		why := fmt.Sprintf("the picture for %q cannot be loaded, leave it out", words)
+		switch {
+		case errors.Is(wish.why, errBusy):
+			why, l.busy = fmt.Sprintf("no picture for %q, because Wikimedia Commons is busy, leave it out", words), true
+		case wish.why == errNoPicture:
+			why = fmt.Sprintf("no picture was found for %q, use fewer or other words or leave it out", words)
+		}
+		l.why = append(l.why, why)
+	}
+	return l
 }
 
 // apply carries out steps on content and gets the files that they ask for.
-func (s *Server) apply(ctx context.Context, main *h5p.Library, libs h5p.Libraries, content []byte, proposed []ai.Step, language string, files map[string]wished, own used) ([]byte, error) {
+// Pictures that cannot be had are left out.
+func (s *Server) apply(ctx context.Context, main *h5p.Library, libs h5p.Libraries, content []byte, proposed []ai.Step, language string, files map[string]wished, own used) ([]byte, lack, error) {
 	steps := make([]h5p.Step, len(proposed))
 	for i, p := range proposed {
 		value := json.RawMessage(p.Value)
@@ -309,10 +387,14 @@ func (s *Server) apply(ctx context.Context, main *h5p.Library, libs h5p.Librarie
 	if err == nil {
 		content, err = main.Change(content, steps, language, libs, known...)
 	}
+	missing := lacking(steps, files)
+	if len(missing.why) > 0 {
+		s.record("missing", map[string]any{"why": missing.why})
+	}
 	if err != nil {
 		s.record("refused", map[string]any{"why": err.Error()})
 	}
-	return content, err
+	return content, missing, err
 }
 
 func addWishes(pkg *h5p.Package, content []byte, files map[string]wished) error {

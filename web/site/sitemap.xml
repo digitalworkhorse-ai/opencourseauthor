@@ -2,4 +2,12 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>@SITE@/</loc></url>
   <url><loc>@SITE@/en/</loc></url>
+  <url><loc>@SITE@/anleitungen/drag-and-drop</loc></url>
+  <url><loc>@SITE@/en/guides/drag-and-drop</loc></url>
+  <url><loc>@SITE@/anleitungen/interaktives-video</loc></url>
+  <url><loc>@SITE@/en/guides/interactive-video</loc></url>
+  <url><loc>@SITE@/anleitungen/h5p-scorm</loc></url>
+  <url><loc>@SITE@/en/guides/h5p-to-scorm</loc></url>
+  <url><loc>@SITE@/anleitungen/h5p-datei-bearbeiten</loc></url>
+  <url><loc>@SITE@/en/guides/edit-h5p-file</loc></url>
 </urlset>

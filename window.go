@@ -21,7 +21,7 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/updater/providers/endpoint"
 )
 
-func window(server *app.Server) error {
+func window(server *app.Server, start *app.Start) error {
 	var desktop *application.App
 	var quitting atomic.Bool
 
@@ -129,15 +129,21 @@ func window(server *app.Server) error {
 	server.AskTarget = func(name string) (string, error) {
 		return desktop.Dialog.SaveFile().SetFilename(name).AddFilter("H5P", "*.h5p").AttachToWindow(win).PromptForSingleSelection()
 	}
+	cannotOpen := func(err error) {
+		desktop.Dialog.Error().SetTitle(server.Texts().Dialogs["cannotOpen"]).SetMessage(server.Said(err).Error()).Show()
+	}
 	// A double click on an .h5p file.
 	desktop.Event.OnApplicationEvent(events.Common.ApplicationOpenedWithFile, func(e *application.ApplicationEvent) {
 		file := e.Context().Filename()
+		if start.Repeats(file) {
+			return // main has opened it
+		}
 		go func() {
 			if !discard() {
 				return
 			}
 			if err := server.Open(file); err != nil {
-				desktop.Dialog.Error().SetTitle(server.Texts().Dialogs["cannotOpen"]).SetMessage(server.Said(err).Error()).Show()
+				cannotOpen(err)
 				return
 			}
 			win.SetURL(page)
@@ -187,7 +193,15 @@ func window(server *app.Server) error {
 		desktop.Menu.SetApplicationMenu(menu)
 	}
 	setMenu()
-	server.LanguageChanged = func() { application.InvokeAsync(setMenu) }
+	// The page asks for its texts once it runs. Only then is the language of the
+	// user known, and a dialog can be shown.
+	var told sync.Once
+	server.LanguageChanged = func() {
+		application.InvokeAsync(setMenu)
+		if start != nil && start.Err != nil {
+			told.Do(func() { go cannotOpen(start.Err) })
+		}
+	}
 
 	return desktop.Run()
 }

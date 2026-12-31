@@ -356,10 +356,16 @@
       "picture": "Resim",
       "alt": "Resimde ne görülüyor?",
       "replace": "Resmi değiştir",
-      "listHint": "Satır başında: liste için “- ” veya “1. ”, başlık için “# ”. **Yıldızlar** arasındaki metin kalın olur.",
       "insert": "Slayta ekle",
       "take": "Slayttan kaldır",
       "place": "Öğeleri H5P düzenleyicide taşı ve boyutlandır"
+    },
+    "format": {
+      "label": "Biçimlendirme",
+      "heading": "Başlık",
+      "bold": "Kalın",
+      "bullets": "Madde işaretli liste",
+      "numbers": "Numaralı liste"
     },
     "protocolOn": "Günlük açık. Adımlarınızı ve içeriklerinizi kaydeder ve bu bilgisayarda kalır.",
     "protocolOff": "Günlük kapalı.",
@@ -517,6 +523,8 @@
       "loading": "Resim yükleniyor…",
       "none": "Uygun resim bulunamadı. Başka veya daha basit bir kelime deneyin.",
       "offline": "Wikimedia Commons sitesine ulaşılamıyor. İnternet bağlantınızı kontrol edin.",
+      "busy": "Wikimedia şu anda aşırı yüklü, resmi daha sonra veya kendi dosyalarınızdan ekleyebilirsiniz.",
+      "missing": "Her yer için uygun bir resim bulunamadı, resmi kendi dosyalarınızdan ekleyebilirsiniz.",
       "sent": "Wikimedia Commons’tan özgür lisanslı resimler. Arama kelimeleriniz oraya gönderilir. Eser sahibi ve lisans bilgisi alıştırmayla birlikte kaydedilir.",
       "ownMany": "Bilgisayardan resimler seç",
       "use": "Ekle",
@@ -868,7 +876,8 @@
     "fileDamaged": "Bu dosya bozuk veya bir H5P dosyası değil.",
     "fileMissing": "Dosya bulunamadı. Taşınmış veya silinmiş olabilir.",
     "diskFull": "Diskte yeterli yer yok.",
-    "noAccess": "Bu dosya veya klasör için izniniz yok."
+    "noAccess": "Bu dosya veya klasör için izniniz yok.",
+    "noMainType": "Bu dosyada alıştırma türü eksik."
   },
   "ai": {
     "newTask": "Konu nedir? Bir konu yazın veya metin yapıştırın",

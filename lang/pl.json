@@ -356,10 +356,16 @@
       "picture": "Obrazek",
       "alt": "Co przedstawia obrazek?",
       "replace": "Zmień obrazek",
-      "listHint": "Na początku wiersza: „- ” lub „1. ” tworzy listę, a „# ” nagłówek. Tekst między **gwiazdkami** będzie pogrubiony.",
       "insert": "Dodaj do slajdu",
       "take": "Usuń ze slajdu",
       "place": "Zmień układ w edytorze H5P"
+    },
+    "format": {
+      "label": "Formatowanie",
+      "heading": "Nagłówek",
+      "bold": "Pogrubienie",
+      "bullets": "Lista punktowana",
+      "numbers": "Lista numerowana"
     },
     "protocolOn": "Dziennik jest włączony. Zapisuje twoje działania i treści i zostaje na tym komputerze.",
     "protocolOff": "Dziennik jest wyłączony.",
@@ -517,6 +523,8 @@
       "loading": "Wczytywanie obrazka…",
       "none": "Brak pasujących obrazków. Spróbuj użyć innego lub prostszego słowa.",
       "offline": "Nie można połączyć się z Wikimedia Commons. Sprawdź połączenie z internetem.",
+      "busy": "Wikimedia jest teraz przeciążona, obrazek możesz dodać później lub z własnych plików.",
+      "missing": "Nie dla każdego miejsca znalazł się pasujący obrazek, możesz go dodać z własnych plików.",
       "sent": "Wolne obrazki z Wikimedia Commons. Wyszukiwane słowa są tam wysyłane. Autor i licencja zostaną zapisane w ćwiczeniu.",
       "ownMany": "Wybierz własne obrazki",
       "use": "Wstaw",
@@ -868,7 +876,8 @@
     "fileDamaged": "Ten plik jest uszkodzony lub nie jest plikiem H5P.",
     "fileMissing": "Nie znaleziono pliku. Mógł zostać przeniesiony lub usunięty.",
     "diskFull": "Na dysku jest za mało miejsca.",
-    "noAccess": "Brak uprawnień do tego pliku lub folderu."
+    "noAccess": "Brak uprawnień do tego pliku lub folderu.",
+    "noMainType": "W tym pliku brakuje typu ćwiczenia."
   },
   "ai": {
     "newTask": "O czym ma być ćwiczenie? Wpisz temat lub wklej tekst",

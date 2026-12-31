@@ -76,7 +76,11 @@ func (s *Server) export(w http.ResponseWriter, ending string, write func(io.Writ
 	s.mu.RLock()
 	name := ""
 	if s.pkg != nil {
-		name = strings.TrimSuffix(fileName(s.pkg), ".h5p") + ending
+		name = fileName(s.pkg)
+		if old := filepath.Ext(name); strings.EqualFold(old, ".h5p") { // "X.H5P" too
+			name = strings.TrimSuffix(name, old)
+		}
+		name += ending
 	}
 	s.mu.RUnlock()
 	if name == "" {
@@ -93,7 +97,7 @@ func (s *Server) export(w http.ResponseWriter, ending string, write func(io.Writ
 		return
 	}
 	if got := strings.ToLower(filepath.Ext(target)); got != ending && got+"l" != ending {
-		target += ending
+		target = withEnding(target, ending)
 	}
 	if err := s.saveExport(target, write); err != nil {
 		if errors.Is(err, errPageTooLarge) || errors.Is(err, h5p.ErrTooLarge) {
@@ -128,6 +132,9 @@ func (s *Server) saveExport(target string, write func(io.Writer) error) error {
 		err = file.Chmod(0o644)
 	}
 	if err == nil {
+		err = h5p.Sync(file)
+	}
+	if err == nil {
 		err = file.Close()
 	}
 	if err != nil {
@@ -145,7 +152,7 @@ func (s *Server) writePage(w io.Writer, last []byte, beside map[string]string) e
 	main := s.mainLibrary()
 	deps, err := s.pkg.Shown(s.libs)
 	if err != nil || main == nil {
-		return errors.New("the main content type is missing in this file")
+		return errNoMainType
 	}
 	libs := s.libs.Order(deps)
 	language := s.pkg.Language(main, s.libs)

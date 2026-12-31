@@ -8,7 +8,7 @@ Goal: one download, no other software needed, and updates that install themselve
 2. Test on a Mac, then commit and push.
 3. `git tag v<version> && git push origin v<version>`
 
-The workflow `release.yml` tests, builds for Mac, Windows and Ubuntu, installs and starts the program, signs the updates and publishes everything on GitHub. If a step fails, nothing is published. Installed programs find the new version within a day.
+The workflow `release.yml` tests, builds for Mac, Windows and Ubuntu, installs and starts the program, signs the updates and publishes everything on GitHub. On Windows it runs the Go tests before building, then installs, starts and uninstalls the program. Nobody clicks through opening, changing and saving in the Windows window. If a step fails, nothing is published. Installed programs find the new version within a day.
 
 To try the build without publishing, start the workflow "Release" by hand. The packages and pictures of the Windows and Linux windows are attached to the run.
 

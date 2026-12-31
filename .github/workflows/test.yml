@@ -26,6 +26,9 @@ jobs:
         run: sh scripts/fetch-h5p.sh
       - run: go vet ./ai ./app ./h5p ./lang ./material
       - run: go test ./ai ./app ./h5p ./lang ./material
+      # Without -v a skipped test looks like a passed one.
+      - if: matrix.os == 'windows-latest' && !cancelled()
+        run: go test -v -count=1 -run TestCloudFiles ./app
       - if: matrix.os == 'ubuntu-latest'
         run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends libgtk-4-dev libwebkitgtk-6.0-dev
       - shell: bash

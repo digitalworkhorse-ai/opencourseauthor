@@ -45,6 +45,7 @@ Motion explains, it does not decorate. All of it is off with "reduce motion". Wh
 
 - Enter in the question goes to the first answer. Enter in the last answer adds one.
 - What the simple editor cannot keep, it does not touch. It says so next to the field.
+- Longer texts show their headings, bold words and lists while they are written. Four buttons for them show in a row of their own above the field in use, nowhere else. The row is always there, so the buttons never lie on text and nothing moves.
 - The H5P editor keeps its own look, so people recognise it.
 - The most used types come first and have a line drawing in our own colours. All others are text on ruled lines behind "Show all".
 - Two things that belong together (front and back, word and clue) stand side by side like in a vocabulary book.

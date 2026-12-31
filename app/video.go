@@ -165,8 +165,11 @@ func (s *Server) markFresh(w http.ResponseWriter, r *http.Request) {
 func (s *Server) toured(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	s.settings.Toured = true
-	if err := s.saveSettings(); err != nil {
+	err := s.saveSettings(func(all *settings) error {
+		all.Toured = true
+		return nil
+	})
+	if err != nil {
 		fail(w, http.StatusInternalServerError, err)
 		return
 	}
