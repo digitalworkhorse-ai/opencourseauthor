@@ -1,8 +1,13 @@
 # OpenCourseAuthor
 
-A free desktop authoring tool for interactive learning content.
+Create H5P exercises offline with a free desktop editor. Try them as a learner, then save an H5P file, a web page or a SCORM package.
 
 > **Early version.** [Download for Mac, Windows and Ubuntu](https://github.com/digitalworkhorse-ai/opencourseauthor/releases/latest). Please keep a copy of your files.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/space-quiz.png">
+  <img src="docs/images/space-quiz.gif" alt="In OpenCourseAuthor a teacher adds Earth as an answer, checks Mars in the learner preview for 1 out of 1, and saves the quiz as an offline web page." width="1060">
+</picture>
 
 ## What works today
 
