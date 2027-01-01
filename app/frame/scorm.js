@@ -55,7 +55,8 @@
   const names = { 'cmi.core.lesson_mode': 'cmi.mode', 'cmi.core.lesson_status': 'cmi.completion_status' };
   const named = (key) => (modern ? names[key] || key.replace('cmi.core.', 'cmi.') : key);
   const get = (key) => ask('GetValue', named(key));
-  const readOnly = get('cmi.core.lesson_mode') === 'review';
+  const mode = get('cmi.core.lesson_mode');
+  const readOnly = mode === 'browse' || mode === 'review';
   const set = (key, value) => { if (!readOnly) ask('SetValue', named(key), String(value)); };
   const started = Date.now();
   let status = get('cmi.core.lesson_status');
@@ -80,6 +81,7 @@
 
   // Safari sends nothing while a page closes, so time and exit go along each time.
   const commit = () => {
+    if (readOnly) return;
     const seconds = Math.round((Date.now() - started) / 1000);
     const two = (n) => String(Math.floor(n)).padStart(2, '0');
     set('cmi.core.session_time', modern ? `PT${seconds}S` : `${two(seconds / 3600).padStart(4, '0')}:${two(seconds / 60 % 60)}:${two(seconds % 60)}`);
