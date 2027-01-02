@@ -20,16 +20,7 @@ func Split(file string, page Page) []Passage {
 	var list []Passage
 	text := page.Text
 	for len(text) > passage {
-		cut := strings.LastIndexByte(text[:passage], '\n')
-		if cut < passage/2 {
-			cut = strings.LastIndexByte(text[:passage], ' ')
-		}
-		if cut < passage/2 {
-			cut = passage
-			for cut > 0 && text[cut]&0xC0 == 0x80 { // inside a letter
-				cut--
-			}
-		}
+		cut := cutAt(text, passage)
 		list = append(list, Passage{file, page.Number, strings.TrimSpace(text[:cut])})
 		text = strings.TrimSpace(text[cut:])
 	}
@@ -37,6 +28,79 @@ func Split(file string, page Page) []Passage {
 		list = append(list, Passage{file, page.Number, text})
 	}
 	return list
+}
+
+// cutAt returns where a text that is longer than size is best cut: at the end
+// of a line or word in the second half, else between two letters.
+func cutAt(text string, size int) int {
+	cut := strings.LastIndexByte(text[:size], '\n')
+	if cut < size/2 {
+		cut = strings.LastIndexByte(text[:size], ' ')
+	}
+	if cut < size/2 {
+		cut = size
+		for cut > 0 && text[cut]&0xC0 == 0x80 { // inside a letter
+			cut--
+		}
+	}
+	return cut
+}
+
+// excerpt is the least that is taken from a document that does not fit whole.
+const excerpt = 600
+
+// Share returns passages of at most size letters in which every document has a
+// part, document by document. Short documents are taken whole, and the others
+// get equal shares of the rest, from their beginning. partly and left are the
+// positions of the documents that are used only in part and not at all, which
+// happens only when there are too many of them.
+//
+// It does not depend on a task, so the same documents give the same passages.
+func Share(documents [][]Passage, size int) (list []Passage, partly, left []int) {
+	length := make([]int, len(documents))
+	var taking []int
+	least := 0
+	for i, document := range documents {
+		for _, p := range document {
+			length[i] += len(p.Text)
+		}
+		if need := min(length[i], excerpt); least+need <= size {
+			least += need
+			taking = append(taking, i)
+		} else {
+			left = append(left, i)
+		}
+	}
+	// The shortest first, so that what they do not need goes to the others.
+	slices.SortStableFunc(taking, func(a, b int) int { return length[a] - length[b] })
+	budget := make([]int, len(documents))
+	for n, i := range taking {
+		budget[i] = min(length[i], size/(len(taking)-n))
+		size -= budget[i]
+	}
+	for i, document := range documents {
+		rest := budget[i]
+		if rest < length[i] && rest > 0 {
+			partly = append(partly, i)
+		}
+		for _, p := range document {
+			if rest <= 0 {
+				break
+			}
+			last := len(p.Text) > rest
+			if last {
+				p.Text = strings.TrimSpace(p.Text[:cutAt(p.Text, rest)])
+			}
+			if p.Text != "" {
+				list = append(list, p)
+			}
+			if last {
+				break
+			}
+			rest -= len(p.Text)
+		}
+	}
+	return list, partly, left
 }
 
 // words returns the beginnings of all words with four letters or more, so that

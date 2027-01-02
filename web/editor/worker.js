@@ -144,10 +144,14 @@ onmessage = ({ data, ports }) => {
 
 async function start({ play, version }) {
   globalThis.playOrigin = play;
+  const failed = (error) => postMessage({ type: 'failed', message: String(error) });
   let loaded = 0;
-  const load = async (name) => {
+  const get = async (name) => {
     const response = await fetch(`${name}?${version}`);
     if (!response.ok) throw new Error(`${name}: ${response.status}`);
+    return response;
+  };
+  const read = async (response) => {
     const parts = [];
     for (const reader = response.body.getReader(); ;) {
       const { done, value } = await reader.read();
@@ -156,12 +160,29 @@ async function start({ play, version }) {
       loaded += value.length;
       postMessage({ type: 'loaded', loaded });
     }
-    return new Uint8Array(await new Blob(parts).arrayBuffer());
+    return new Blob(parts);
   };
-  const [program, vendor, types] = await Promise.all([load('editor.wasm'), load('h5p.zip'), load('content-types.zip'),
+  const load = async (name) => new Uint8Array(await (await read(await get(name))).arrayBuffer());
+  // The program is compiled while it arrives. A browser can only keep the result
+  // for later starts if it gets the response as it came, so a copy is counted.
+  const compile = async () => {
+    const response = await get('editor.wasm');
+    const counted = read(response.clone());
+    const [module] = await Promise.all([
+      // A server that does not name the file application/wasm.
+      WebAssembly.compileStreaming(response).catch(async () => WebAssembly.compile(await (await counted).arrayBuffer())),
+      counted,
+    ]);
+    return module;
+  };
+  const archives = Promise.all([load('h5p.zip'), load('content-types.zip'),
     refresh('/settings/').catch((error) => console.warn('settings:', error))]);
-  globalThis.vendorArchive = vendor;
-  globalThis.typesArchive = types;
+  // The program starts before the archives are there and asks for them.
+  globalThis.awaitArchives = (done) => archives.then(([vendor, types]) => {
+    globalThis.vendorArchive = vendor;
+    globalThis.typesArchive = types;
+    done();
+  }).catch(failed);
   globalThis.started = (path) => {
     delete globalThis.vendorArchive;
     delete globalThis.typesArchive;
@@ -169,7 +190,11 @@ async function start({ play, version }) {
     for (const [data, port] of early.splice(0)) answer(data, port);
     postMessage({ type: 'started', path });
   };
-  const go = new Go();
-  const { instance } = await WebAssembly.instantiate(program, go.importObject);
-  go.run(instance).then(() => postMessage({ type: 'failed', message: 'the program ended' }));
+  const run = async () => {
+    const module = await compile();
+    const go = new Go();
+    const instance = await WebAssembly.instantiate(module, go.importObject);
+    go.run(instance).then(() => failed('the program ended'), failed);
+  };
+  await Promise.all([run(), archives]);
 }

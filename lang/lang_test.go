@@ -5,6 +5,7 @@ import (
 	"reflect"
 	"regexp"
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -57,6 +58,19 @@ func TestLanguagesAreComplete(t *testing.T) {
 	}
 	for _, language := range All() {
 		compare(language.Code, read("en"), read(language.Code))
+	}
+}
+
+// How many exercises are used and free can be one. The texts have no plural
+// forms, so these numbers stand after a colon, where no word has to agree.
+func TestFolderLimitFitsOneExercise(t *testing.T) {
+	for _, language := range All() {
+		text := Get(language.Code).AI["fromLimit"]
+		for _, number := range []string{": {used}", ": {free}"} {
+			if !strings.Contains(text, number) {
+				t.Errorf("%s: %q lacks %q", language.Code, text, number)
+			}
+		}
 	}
 }
 

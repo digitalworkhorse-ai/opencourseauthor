@@ -62,6 +62,14 @@ type Server struct {
 	// AskMaterial lets the user pick folders or files for a collection. It
 	// returns nothing when cancelled. Without it there are no collections.
 	AskMaterial func(folder bool) ([]string, error)
+	// Version of the program, for the settings. Empty where there is none.
+	Version string
+	// CheckForUpdates looks for a new version and tells the user what it found.
+	// It is nil in programs that do not update themselves.
+	CheckForUpdates func()
+	// ShowProtocols opens the folder of the protocols for the user. Without it
+	// there is no way to show them.
+	ShowProtocols func() error
 	// MayDiscard asks before unsaved changes are lost.
 	MayDiscard func() bool
 	// LanguageChanged is called when the language of the program is known or
@@ -79,9 +87,11 @@ type Server struct {
 	types    h5p.Libraries // come with the program
 	libs     h5p.Libraries // types and what is in the package, which wins
 	editing  bool          // the H5P editor is open and may hold changes
+	typing   bool          // a field of the page holds text that it has not sent yet
 	protocol protocol
 	fresh    []byte // content of a new exercise before the user changed it
 	draft    draft
+	buttons  h5p.Buttons // those that the open exercise was made without
 	mux      *http.ServeMux
 	frames   frames
 
@@ -131,6 +141,12 @@ func New(vendor fs.FS, types []byte) (*Server, error) {
 	s.mux.HandleFunc("GET /api/state", s.state)
 	s.mux.HandleFunc("GET /api/texts", s.texts)
 	s.mux.HandleFunc("POST /api/language", s.setLanguage)
+	s.mux.HandleFunc("GET /api/preferences", s.getPreferences)
+	s.mux.HandleFunc("POST /api/preferences", s.setPreferences)
+	s.mux.HandleFunc("POST /api/preferences/reset", s.resetPreferences)
+	s.mux.HandleFunc("GET /api/settings", s.about)
+	s.mux.HandleFunc("POST /api/updates", s.checkForUpdates)
+	s.mux.HandleFunc("POST /api/protocols", s.showProtocols)
 	s.mux.HandleFunc("POST /api/protocol", s.switchProtocol)
 	s.mux.HandleFunc("POST /api/log", s.pageEvent)
 	s.mux.HandleFunc("GET /api/types", s.listTypes)
@@ -142,6 +158,7 @@ func New(vendor fs.FS, types []byte) (*Server, error) {
 	s.mux.HandleFunc("POST /api/drop", s.dropped)
 	s.mux.HandleFunc("POST /api/drop/open", s.droppedPackage)
 	s.mux.HandleFunc("POST /api/edits", s.edits)
+	s.mux.HandleFunc("POST /api/typing", s.setTyping)
 	s.mux.HandleFunc("POST /api/content", s.content)
 	s.mux.HandleFunc("POST /api/save", s.save)
 	s.mux.HandleFunc("POST /api/part", s.newPart)
@@ -197,7 +214,11 @@ func (s *Server) Open(file string) error {
 	return nil
 }
 
-func (s *Server) use(pkg *h5p.Package) error {
+func (s *Server) use(pkg *h5p.Package) error { return s.useKept(pkg, draft{}) }
+
+// useKept is use for a package that was read from the draft kept, if that has an
+// id.
+func (s *Server) useKept(pkg *h5p.Package, kept draft) error {
 	own, err := pkg.Libraries()
 	if err != nil {
 		pkg.Close()
@@ -211,10 +232,13 @@ func (s *Server) use(pkg *h5p.Package) error {
 		s.keepDraft()
 		s.pkg.Close()
 	}
-	s.draft = draft{}
+	s.dropDraft()
+	s.buttons = h5p.Buttons{}
 	s.unpacked.clear()
-	s.pkg, s.libs, s.editing, s.fresh = pkg, libs, false, nil
-	if pkg.Path() == "" {
+	s.pkg, s.libs, s.editing, s.typing, s.fresh = pkg, libs, false, false, nil
+	if kept.id != "" {
+		s.draft = kept
+	} else if pkg.Path() == "" {
 		s.fresh = pkg.Content()
 	}
 	return nil
@@ -229,16 +253,33 @@ func (s *Server) Close() {
 		s.keepDraft()
 		s.pkg.Close()
 	}
+	s.dropDraft()
 }
 
 // Unsaved reports whether closing now could lose changes.
 func (s *Server) Unsaved() bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if s.pkg == nil || !s.editing && (s.isFresh() || s.keepDraft()) {
+	// Neither the H5P editor nor a field in use is in a draft.
+	held := s.editing || s.typing
+	if s.pkg == nil || !held && (s.isFresh() || s.keepDraft()) {
 		return false
 	}
-	return s.editing || s.pkg.Dirty()
+	// A draft that cannot be written again is lost, changed here or not.
+	return held || s.pkg.Dirty() || s.draft.id != ""
+}
+
+// setTyping remembers for Unsaved what only the page knows.
+func (s *Server) setTyping(w http.ResponseWriter, r *http.Request) {
+	var body struct{ On bool }
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<10)).Decode(&body); err != nil {
+		fail(w, http.StatusBadRequest, err)
+		return
+	}
+	s.mu.Lock()
+	s.typing = body.On
+	s.mu.Unlock()
+	reply(w, struct{}{})
 }
 
 // isFresh reports whether the exercise is new and still empty.
@@ -290,10 +331,25 @@ func reply(w http.ResponseWriter, value any) {
 	}
 }
 
+// cancelled answers with the state as it is and says that somebody cancelled.
+// The page cannot see that from the state: a new empty exercise looks like the
+// one before.
+func (s *Server) cancelled(w http.ResponseWriter) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	state := s.stateNow()
+	state["cancelled"] = true
+	reply(w, state)
+}
+
 func (s *Server) writeState(w http.ResponseWriter) {
+	reply(w, s.stateNow())
+}
+
+// stateNow needs s.mu.
+func (s *Server) stateNow() map[string]any {
 	if s.pkg == nil {
-		reply(w, map[string]any{"open": false, "frames": s.frames.base})
-		return
+		return map[string]any{"open": false, "frames": s.frames.base}
 	}
 	main, language, languages, parts, inner, turns := "", "", []string{}, []string{}, []string{}, []string{}
 	if lib := s.mainLibrary(); lib != nil {
@@ -308,7 +364,7 @@ func (s *Server) writeState(w http.ResponseWriter) {
 			turns = append(slices.Clone(turns), strings.TrimPrefix(name.MachineName, "H5P."))
 		}
 	}
-	reply(w, map[string]any{
+	return map[string]any{
 		"open":    true,
 		"frames":  s.frames.base,
 		"file":    fileName(s.pkg),
@@ -324,7 +380,7 @@ func (s *Server) writeState(w http.ResponseWriter) {
 		"turns": turns, // what it can be turned into
 		// authors, license and so on, for when it becomes a part of another one
 		"partMetadata": h5p.PartMetadata(s.pkg.Metadata()),
-	})
+	}
 }
 
 func fileName(pkg *h5p.Package) string {
@@ -409,6 +465,7 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 		Library, Title, Language string
 		Keep                     bool // files, authors, license and so on go along
 		Turn                     bool // and so does the content, see h5p.Turn
+		Example                  bool // one of ours, which stays as it is
 	}
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16)).Decode(&body); err != nil {
 		fail(w, http.StatusBadRequest, err)
@@ -422,10 +479,16 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 	body.Keep = body.Keep || body.Turn
 	// Nothing is lost if the content goes along.
 	if !body.Keep && s.MayDiscard != nil && !s.MayDiscard() {
-		s.state(w, r)
+		s.cancelled(w)
 		return
 	}
 	pkg, err := h5p.Create(body.Title, path.Base(body.Language), lib, s.types)
+	// What goes along wins over the preferences.
+	var prefs preferences
+	if err == nil && !body.Keep && !body.Example {
+		prefs = s.preferences()
+		err = s.prefer(pkg, lib, prefs)
+	}
 	if err == nil && body.Keep {
 		err = s.takeMedia(pkg)
 	}
@@ -442,6 +505,11 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusUnprocessableEntity, err)
 		return
 	}
+	s.mu.Lock()
+	if s.pkg == pkg {
+		s.buttons = prefs.buttons()
+	}
+	s.mu.Unlock()
 	s.state(w, r)
 }
 
@@ -550,7 +618,11 @@ func (s *Server) open(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	file, err := s.AskFile()
-	if err == nil && file != "" {
+	if err == nil && file == "" {
+		s.cancelled(w)
+		return
+	}
+	if err == nil {
 		err = s.Open(file)
 	}
 	if err != nil {
@@ -679,7 +751,7 @@ func (s *Server) save(w http.ResponseWriter, r *http.Request) {
 				if err := s.removeDraft(s.draft.id); err != nil {
 					log.Print("draft: ", err)
 				}
-				s.draft = draft{}
+				s.dropDraft()
 			}
 		}
 		// Saving opens the file again, so the libraries in it have to be found again.

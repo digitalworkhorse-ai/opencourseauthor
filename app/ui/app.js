@@ -14,11 +14,14 @@ let mode = 'simple';
 let queue = Promise.resolve(); // changes reach the program in order
 let previewTimer;
 let previewReady = false; // what the preview says is about the open content
+let typing = false; // what the program was last told, see showStatus
+let told = Promise.resolve(); // it hears this in order, also while a dialog holds up the queue
 
 // Content is set as text only, never as HTML.
 function el(tag, props = {}, ...children) {
   const node = Object.assign(document.createElement(tag), props);
   node.append(...children);
+  if ('value' in props && 'defaultValue' in node) node.defaultValue = node.value; // see unsent
   return node;
 }
 
@@ -65,6 +68,7 @@ async function call(path, body) {
 function run(task) {
   const next = queue.then(async () => {
     showError();
+    await told; // whether a field still holds text, see showStatus
     await task();
   }).catch((error) => { showError(error.message); });
   queue = next;
@@ -80,10 +84,42 @@ function showExerciseLanguage() {
   select.hidden = state.languages.length < 2;
 }
 
-function showStatus(saved) {
-  $('status').textContent = state.dirty ? t.unsaved : saved ? t.saved : '';
-  $('save').disabled = !state.open || !(state.dirty || mode === 'full');
+// The field of the exercise that node belongs to, or null.
+function exerciseField(node) {
+  if (!state.open || choosing || mode !== 'simple') return null;
+  const field = node?.closest?.('.formatted')?.querySelector('.rich') || node;
+  // .insert and .source: where the next point of a video goes, and a link that
+  // has its own button.
+  return field?.matches?.('#work .sheet :is(textarea, .rich, input:not([type=checkbox], [type=radio], [type=search]))')
+    && !field.closest('.insert, .source') ? field : null;
 }
+
+// A field sends its text when somebody leaves it. Is there text that has not
+// been sent? defaultValue is what a plain field has sent, see richtext.js for
+// the others.
+function unsent() {
+  const field = exerciseField(document.activeElement);
+  return !!field && (field.unsent ? field.unsent() : field.value !== field.defaultValue);
+}
+
+function showStatus(saved) {
+  const now = unsent();
+  const unsaved = state.dirty || now;
+  $('status').textContent = unsaved ? t.unsaved : saved ? t.saved : '';
+  $('save').disabled = !state.open || !(unsaved || mode === 'full');
+  // The program asks before it closes, so it has to know too.
+  if (now === typing) return;
+  typing = now;
+  told = told.then(() => call('/api/typing', { on: now })).catch(() => {});
+}
+
+addEventListener('input', ({ target }) => { if (exerciseField(target)) showStatus(); });
+// Comes after the field's own listener, which has sent the text.
+addEventListener('change', ({ target }) => {
+  if (!exerciseField(target)) return;
+  if (target.defaultValue !== undefined) target.defaultValue = target.value;
+  queue = queue.then(() => showStatus()); // also if there was nothing to send
+});
 
 function refreshPreview() {
   clearTimeout(previewTimer);
@@ -290,6 +326,7 @@ function wordField({ value, name, action, save, enter }) {
     if (!word || /[*\n]/.test(word) || field.value[from - 1] === '*') return;
     field.setRangeText('*' + word + '*', from, to, 'end');
     fitHeight(field);
+    field.defaultValue = field.value; // sent right away
     save(field.value);
   });
   mark.addEventListener('mousedown', (event) => event.preventDefault()); // keeps the selection
@@ -478,51 +515,70 @@ function load(next) {
 $('player').addEventListener('load', () => { previewReady = true; });
 $('simple').addEventListener('click', () => setMode('simple'));
 $('full').addEventListener('click', () => setMode('full'));
-// openFile and save are also called by the menu of the program.
-const openFile = () => run(async () => {
-  const before = JSON.stringify(state);
-  const next = await call('/api/open', {});
-  // Unchanged means cancelled: keep the editor that is open.
-  if (next.open && (JSON.stringify(next) !== before)) load(next);
-});
+// openFile and save are also called by the menu of the program. The menu does
+// not take the cursor out of a field, so what replaces the view does that first.
+const openFile = () => {
+  leaveSettings();
+  document.activeElement?.blur(); // takes over the text
+  return run(async () => {
+    const next = await call('/api/open', {});
+    if (!next.cancelled) load(next); // else keep the editor that is open
+  });
+};
 window.openFile = openFile;
 let types = [];
 let typeLanguages = [];
-const newFile = () => run(async () => {
-  if (mode === 'full' && state.open && !choosing) await collect(false); // the frame goes away
-  ({ types, languages: typeLanguages } = await call('/api/types'));
-  if (choosing !== 'types') cameHome = choosing === 'home';
-  choosing = 'types';
-  render();
-});
+const newFile = () => {
+  leaveSettings();
+  document.activeElement?.blur(); // takes over the text
+  return run(async () => {
+    if (mode === 'full' && state.open && !choosing) await collect(false); // the frame goes away
+    ({ types, languages: typeLanguages } = await call('/api/types'));
+    await loadPreferences();
+    if (choosing !== 'types') cameHome = choosing === 'home';
+    choosing = 'types';
+    render();
+  });
+};
 window.newFile = newFile;
 // Shows the start page. The exercise stays open behind it.
-const goHome = () => run(async () => {
-  if (!state.open && !choosing) return;
-  if (mode === 'full' && state.open && !choosing) await collect(false); // the frame goes away
-  await loadRecent();
-  choosing = state.open && 'home';
-  render();
-});
+const goHome = () => {
+  leaveSettings();
+  document.activeElement?.blur(); // takes over the text
+  return run(async () => {
+    if (!state.open && !choosing) return;
+    if (mode === 'full' && state.open && !choosing) await collect(false); // the frame goes away
+    await loadRecent();
+    choosing = state.open && 'home';
+    render();
+  });
+};
 window.goHome = goHome;
-const createFile = (library, title, language) => run(() => startFile(library, title, language));
+// What the settings say about new exercises, see preferences.go. Another
+// window may change it, so it is read again before it counts.
+let preferred = {};
+const loadPreferences = async () => { preferred = await call('/api/preferences'); };
+const exerciseLanguage = () => [preferred.language, lang, 'en'].find((code) => typeLanguages.includes(code));
+
+// Without a language, it is the one that the user prefers.
+const createFile = (library, title, language) => run(async () => {
+  if (!language) await loadPreferences();
+  await startFile(library, title, language || exerciseLanguage());
+});
 // Makes a new exercise and shows it. Returns false if somebody cancelled.
 async function startFile(library, title, language) {
-  const before = JSON.stringify(state);
   const next = await call('/api/new', { library, title, language });
-  if (!next.open || JSON.stringify(next) === before) return false;
+  if (next.cancelled) return false;
   if (library.startsWith('H5P.InteractiveVideo ')) { // the title is also on the first picture
     Object.assign(next, await call('/api/edits', startVideo(title)));
-    await call('/api/fresh', {});
-    next.fresh = true;
+    Object.assign(next, await call('/api/fresh', {}));
   }
   const start = starts[library.split(' ')[0].replace('H5P.', '')];
   if (start) {
     state = next; // the parts are looked up in it
     resetVideo();
     Object.assign(next, await call('/api/edits', await start(title, language)));
-    await call('/api/fresh', {});
-    next.fresh = true;
+    Object.assign(next, await call('/api/fresh', {}));
   }
   load(next);
   return true;
@@ -536,6 +592,7 @@ $('open').addEventListener('click', openFile);
 $('home').addEventListener('click', goHome);
 function save() {
   if (!state.open || choosing) return;
+  leaveSettings(); // the header there says whether it worked
   document.activeElement?.blur(); // takes over the field in use
   run(async () => {
     if (mode === 'full') await collect(false);
@@ -548,6 +605,7 @@ $('save').addEventListener('click', save);
 addEventListener('keydown', (event) => {
   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 's') {
     event.preventDefault();
+    if (event.repeat) return;
     if (!$('save').disabled || document.activeElement?.closest('textarea, .formatted')) save();
   }
 });
@@ -575,15 +633,18 @@ $('language').addEventListener('change', () => run(async () => {
 }));
 
 // Also called by the menu of the program.
-const setLanguage = (language) => run(async () => {
-  if (mode === 'full' && state.open && !choosing) await collect(false); // the frame goes away
-  await call('/api/language', { language });
-  location.reload();
-});
+const setLanguage = (language) => {
+  document.activeElement?.blur(); // takes over the text
+  return run(async () => {
+    if (mode === 'full' && state.open && !choosing) await collect(false); // the frame goes away
+    await call('/api/language', { language });
+    reloadPage();
+  });
+};
 window.setLanguage = setLanguage;
 
 // The protocol helps to find errors. It is off until somebody turns it on in
-// the menu, and the program keeps it on this computer.
+// the settings or the menu, and the program keeps it on this computer.
 const note = (event) => {
   if (!setup?.protocol) return;
   call('/api/log', { view: [state.open ? state.library : 'start', choosing ? 'new' : mode, slide, inside].join(' '), ...event }).catch(() => {});
@@ -597,6 +658,7 @@ addEventListener('unhandledrejection', (event) => note({ error: String(event.rea
 const setProtocol = (on) => run(async () => {
   setup.protocol = (await call('/api/protocol', { on })).on;
   tell(setup.protocol ? t.protocolOn : t.protocolOff);
+  showSettingsState();
 });
 window.setProtocol = setProtocol;
 
@@ -624,10 +686,12 @@ async function start() {
   iconButton($('again'), 'again', t.again);
   iconButton($('wide'), 'wide', t.wide);
   iconButton($('phone'), 'phone', t.phone);
-  await Promise.all([loadMaterial(), loadRecent()]);
+  setupSettings();
+  await Promise.all([loadMaterial(), loadRecent(), loadAbout(), loadPreferences()]);
   ({ types, languages: typeLanguages } = await call('/api/types'));
   setupAssist();
   load(await call('/api/state'));
+  reopenSettings();
   if (!setup.toured && !state.open) startTour();
 }
 run(start);

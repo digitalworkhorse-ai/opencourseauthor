@@ -10,6 +10,9 @@ import (
 	"net/http"
 	"os"
 	"os/exec"
+	"path/filepath"
+	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -22,7 +25,12 @@ import (
 const editorProbe = `<!doctype html><iframe id="h5p" src="edit" style="width:900px;height:900px"></iframe><script>
 const frame = document.getElementById('h5p');
 const pause = () => new Promise((done) => setTimeout(done, 200));
-const collect = (id) => new Promise((done) => {
+const send = (result) => fetch('probe', { method: 'POST', body: JSON.stringify(result) });
+const problems = [];
+const watch = (target) => target.addEventListener('error', (event) => problems.push(event.message || 'not loaded: ' + (event.target.src || event.target.href)), true);
+let step = 'opening the editor';
+const collect = (id) => new Promise((done, failed) => {
+  setTimeout(() => failed(new Error('no answer')), 10000);
   addEventListener('message', function answer(event) {
     if (event.data.id !== id) return;
     removeEventListener('message', answer);
@@ -32,10 +40,15 @@ const collect = (id) => new Promise((done) => {
 });
 (async () => {
   let form;
+  let watched;
   for (let tries = 0; tries < 150; tries++) {
     await pause();
+    if (watched !== frame.contentWindow && frame.contentDocument?.URL !== 'about:blank') watch(watched = frame.contentWindow);
     form = frame.contentDocument?.querySelector('iframe')?.contentDocument;
     if (form?.querySelector('.field-name-behaviour')) break;
+  }
+  if (!form?.querySelector('.field-name-behaviour')) {
+    throw new Error('not complete after 30 seconds: ' + frame.contentDocument?.readyState + ', ' + (form ? form.body?.innerText.slice(0, 300) : 'no form'));
   }
   await pause();
   const all = (name) => [...form.querySelectorAll('.field-name-image .h5p-editor-dialog .field-name-' + name + ' select')];
@@ -43,15 +56,17 @@ const collect = (id) => new Promise((done) => {
     complete: !!form?.querySelector('.field-name-behaviour'),
     licenses: all('license').map((one) => one.value), versions: all('version').map((one) => one.value),
   };
+  step = 'taking the content';
   result.opened = (await collect(1)).content?.params.params;
   const version = all('version')[1];
   if (version) {
     version.value = 'CC0 1.0';
     version.dispatchEvent(new Event('change', { bubbles: true }));
   }
+  step = 'taking the content after choosing';
   result.changed = (await collect(2)).content?.params.params;
-  fetch('probe', { method: 'POST', body: JSON.stringify(result) });
-})();
+  await send(result);
+})().catch((error) => send({ error: step + ': ' + error.message, problems }));
 </script>`
 
 // Pictures were stored with licenses that the form for copyright only knows as
@@ -95,24 +110,29 @@ func TestEditorWithPublicDomainPictures(t *testing.T) {
 	}
 
 	results := make(chan []byte, 1)
-	s.frames.mux.HandleFunc("GET /probe.html", func(w http.ResponseWriter, r *http.Request) { io.WriteString(w, editorProbe) })
+	var opened atomic.Bool
+	asked := opened.Load
+	s.frames.mux.HandleFunc("GET /probe.html", func(w http.ResponseWriter, r *http.Request) {
+		opened.Store(true)
+		io.WriteString(w, editorProbe)
+	})
 	s.frames.mux.HandleFunc("POST /probe", func(w http.ResponseWriter, r *http.Request) {
 		data, _ := io.ReadAll(r.Body)
 		results <- data
 	})
-	profile, err := os.MkdirTemp("", "chromium")
-	if err != nil {
-		t.Fatal(err)
+	// On a new machine the browser sometimes loses its network at the first
+	// start and never asks for the page. Only then it may start again.
+	var said string
+	for try := 1; !asked(); try++ {
+		if try > 3 {
+			t.Fatalf("the browser never asked for the page, it said:\n%s", said)
+		}
+		said = startProbe(t, browser, s.frames.base+"/probe.html", asked)
 	}
-	defer os.RemoveAll(profile) // the browser may still write while it ends
-	command := exec.Command(browser, "--headless=new", "--no-sandbox", "--disable-gpu", "--no-first-run", "--user-data-dir="+profile, s.frames.base+"/probe.html")
-	if err := command.Start(); err != nil {
-		t.Fatal(err)
-	}
-	defer command.Wait()
-	defer command.Process.Kill()
 
 	var result struct {
+		Error              string
+		Problems           []string
 		Complete           bool
 		Licenses, Versions []string
 		Opened, Changed    struct {
@@ -127,7 +147,10 @@ func TestEditorWithPublicDomainPictures(t *testing.T) {
 			t.Fatal(err, string(data))
 		}
 	case <-time.After(time.Minute):
-		t.Fatal("the browser did not answer")
+		t.Fatal("the page did not answer")
+	}
+	if result.Error != "" {
+		t.Fatalf("%s\nproblems in the page: %q", result.Error, result.Problems)
 	}
 	if !result.Complete {
 		t.Error("fields are missing in the H5P editor")
@@ -158,4 +181,39 @@ func sameJSON(t *testing.T, a []byte, b string) bool {
 	}
 	json.Unmarshal(a, &x)
 	return maps.Equal(x, y)
+}
+
+// startProbe opens the address in a browser that runs until the end of the
+// test. If the browser does not ask for the page, it is stopped after 25
+// seconds, and startProbe returns what it said.
+func startProbe(t *testing.T, browser, address string, asked func() bool) string {
+	t.Helper()
+	profile, err := os.MkdirTemp("", "chromium")
+	if err != nil {
+		t.Fatal(err)
+	}
+	log, err := os.Create(filepath.Join(t.TempDir(), "browser.log"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	command := exec.Command(browser, "--headless=new", "--no-sandbox", "--disable-gpu", "--no-first-run", "--user-data-dir="+profile, address)
+	command.Stdout, command.Stderr = log, log
+	if err := command.Start(); err != nil {
+		t.Fatal(err)
+	}
+	stop := sync.OnceFunc(func() {
+		command.Process.Kill()
+		command.Wait()
+		log.Close()
+		os.RemoveAll(profile) // the browser may still write while it ends
+	})
+	t.Cleanup(stop)
+	for end := time.Now().Add(25 * time.Second); time.Now().Before(end); time.Sleep(50 * time.Millisecond) {
+		if asked() {
+			return ""
+		}
+	}
+	stop()
+	text, _ := os.ReadFile(log.Name())
+	return string(text[max(0, len(text)-4000):])
 }

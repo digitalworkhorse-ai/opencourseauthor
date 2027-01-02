@@ -5,8 +5,11 @@ import (
 	"bytes"
 	"os"
 	"path/filepath"
+	"slices"
+	"strconv"
 	"strings"
 	"testing"
+	"unicode/utf8"
 )
 
 func pack(t *testing.T, files map[string]string) []byte {
@@ -107,5 +110,49 @@ func TestChoose(t *testing.T) {
 	}
 	if got := Numbers([]int{7, 3, 5, 6, 6, 9, 10}); got != "3, 5–7, 9, 10" {
 		t.Error(got)
+	}
+}
+
+// Every document has a part, short ones are whole, and what does not fit at all
+// is named.
+func TestShare(t *testing.T) {
+	document := func(name string, pages int) []Passage {
+		var list []Passage
+		for i := range pages {
+			list = append(list, Split(name, Page{i + 1, strings.Repeat("Löschdecke über die Flamme. ", 80)})...)
+		}
+		return list
+	}
+	documents := [][]Passage{document("long", 100), document("short", 1), document("longer", 200)}
+	list, partly, left := Share(documents, 30000)
+	got := map[string]int{}
+	total := 0
+	for _, p := range list {
+		got[p.File] += len(p.Text)
+		total += len(p.Text)
+		if !utf8.ValidString(p.Text) {
+			t.Fatal("cut inside a letter")
+		}
+	}
+	short := len(documents[1][0].Text)
+	if total > 30000 || got["short"] < short || got["long"] < 13000 || got["longer"] < 13000 || !slices.Equal(partly, []int{0, 2}) || len(left) != 0 {
+		t.Error(total, got, partly, left)
+	}
+	if len(Choose(list, "Flamme", "", 30000)) != len(list) {
+		t.Error("they would be chosen again")
+	}
+
+	// More documents than can have a part.
+	many := make([][]Passage, 60)
+	for i := range many {
+		many[i] = document(strconv.Itoa(i), 2)
+	}
+	list, partly, left = Share(many, 30000)
+	names := map[string]bool{}
+	for _, p := range list {
+		names[p.File] = true
+	}
+	if len(left) == 0 || len(names)+len(left) != 60 || len(partly) != len(names) || names[strconv.Itoa(left[0])] {
+		t.Error(len(names), len(partly), len(left))
 	}
 }

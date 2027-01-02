@@ -6,7 +6,7 @@
 | --- | --- |
 | `h5p/` | Reads and writes `.h5p` files. Knows nothing about windows or HTTP. |
 | `app/` | One `http.Handler`: our page, the opened package, and the answers the H5P editor expects. |
-| `app/ui/` | Our own page: plain HTML, CSS and JavaScript, no build step. `app.js` holds the simple editors, `richtext.js` their formatted text field, `video.js` the one for videos, `slides.js` the one for presentations, `forms.js` those for lists (cards, statements, words, events) and the picture dialog, `images.js` those for pictures, places in a picture, charts, sums and recordings, `drop.js` takes files that are dragged into the window, `pages.js` those for quiz, learning page and book, `start.js` the start page and examples, `tour.js` the introduction, `paths.js` those for game map, branching scenario, documentation tool and collage, and turning an exercise into another type, `design.js` the corporate design and saved web pages, `ai.js` the drafts, `material.js` the material of the user. |
+| `app/ui/` | Our own page: plain HTML, CSS and JavaScript, no build step. `app.js` holds the simple editors, `richtext.js` their formatted text field, `video.js` the one for videos, `slides.js` the one for presentations, `forms.js` those for lists (cards, statements, words, events) and the picture dialog, `images.js` those for pictures, places in a picture, charts, sums and recordings, `drop.js` takes files that are dragged into the window, `pages.js` those for quiz, learning page and book, `start.js` the start page and examples, `tour.js` the introduction, `paths.js` those for game map, branching scenario, documentation tool and collage, and turning an exercise into another type, `design.js` the corporate design and saved web pages, `settings.js` the settings page and the shortcuts, `ai.js` the drafts, `material.js` the material of the user, `chosen.js` a folder to get exercises from. |
 | `app/example/` | The video of the example. `scripts/example-video.swift` draws it. |
 | `app/frame/` | What we add to the frame with the H5P editor. |
 | `lang/` | All texts of the program, one file for each language. |
@@ -22,12 +22,26 @@ Content types bring their own JavaScript. So the preview and the H5P editor run 
 ## How editing works
 
 1. The Go side holds the only valid state, the raw bytes of `content.json` and `h5p.json`.
-2. A **simple editor** sends single changes: a path and a new value (`POST /api/edits`). Only these bytes are replaced.
+2. A **simple editor** sends single changes: a path and a new value (`POST /api/edits`). Only these bytes are replaced. A text field sends when somebody leaves it. Until then the page enables Save by itself and tells the program (`POST /api/typing`), so that closing asks first.
 3. The **H5P editor** gets the current content and returns the whole content when the user switches back or saves (`POST /api/content`).
 4. **Save** copies all other files of the package unchanged, checks the new file completely, and only then replaces the old one.
 
 To add a simple editor, write a function like `dialogCards` in `forms.js` from the pieces there (`entries`, `rawField`, `options`) and add it to `formEditors`. For a list of pictures use `pictureList` in `images.js`, for places in a picture `board`. If a type stops with an error while its pictures are missing, add it to `ready`, then the preview waits. Types that hold other exercises are named in `holders` in `video.js`.
 Show few fields. Everything else stays reachable in the H5P editor.
+
+## Settings and shortcuts
+
+The gear opens the settings over the start page or the exercise. Nothing behind them is rebuilt, so text in fields and the H5P editor stay. Everything that the menu offers is also in the window, because Windows has no menu bar. `GET /api/settings` says what this program can do; what it cannot is not shown.
+
+The page handles Ctrl+N, Ctrl+O and Ctrl+, itself. Where the menu has the shortcut, the key does not reach the page: on the Mac the page leaves them to the menu, on Linux GTK takes them first, and on Windows Wails takes those of the menu although it is not shown. The menu calls `shortcut()`, which does nothing while a dialog is open.
+
+### Preferences for new exercises
+
+Language, author, license and the buttons "Retry" and "Show solution" are set in the settings, never while somebody writes (`app/preferences.go`). The defaults write nothing. They count where an exercise is made: `POST /api/new` (not with `keep`, where what goes along wins, and not for our examples), the folder and the tools for other assistants. No other file is touched. The language is chosen by the page; where the assistant writes, the language of its text wins.
+
+`h5p/buttons.go` switches the buttons off by the semantics of each type: the switches of the exercise, of each part and of the end screen. It adds no field that a type does not know. It does not set the choices with which a quiz, a presentation or a video overrules all its parts, so the checkbox of a single part keeps working. While an exercise that was made this way is open, parts that are added get the same. What the start of a new exercise or the assistant fills in is gone through once more (`/api/fresh`). A part that is added after the file was saved and opened again has H5P's defaults. Essay has no switch for "Show solution", so it keeps that button.
+
+A value of the wrong type in these settings counts as the default and does not make the file count as damaged.
 
 ## Rules
 
@@ -85,7 +99,7 @@ The language of the program and the language of the exercise are independent. Th
 
 ## AI
 
-- Off until the user connects an account. Nothing is sent before "Go", and then the task, the texts of the open exercise and the description of its fields. Pictures, sound and videos are not sent, only their file names. Passages from documents are sent from collections that the user has added and not excluded, see Material.
+- Off until the user connects an account. Nothing is sent before "Go", and then the task, the texts of the open exercise and the description of its fields. Pictures, sound and videos are not sent, only their file names. Passages from documents are sent from collections that the user has added and not excluded, see Material, or from the documents of a chosen folder, see below.
 - Keys and sign-ins are in the password store of the computer. The page never gets them back.
 - On the start page the provider first chooses the content type (`writable` in `app/ai.go`), then fills it.
 - Claude: with an API key, or through the Claude Code that the user installed and signed in to. We start that program unchanged, without tools and in an empty folder, and never see its sign-in. A setup token must not be entered here. Anthropic [does not allow](https://code.claude.com/docs/en/legal-and-compliance) other programs to sign in with a Claude plan.
@@ -93,12 +107,20 @@ The language of the program and the language of the exercise are independent. Th
 - One way for all content types, and for new and existing exercises: `h5p/outline.go` describes the fields from the semantics of the content type, the provider answers with steps (set, insert, remove), and `h5p/change.go` carries them out.
 - Nothing in an answer is trusted. Every value must fit the semantics: known fields, allowed choices and numbers, only the named HTML tags without attributes, no new files or addresses except links. If one step is wrong, none is carried out, and the provider gets the reason and another try, three in total.
 - The user can switch between the exercise before and after the change until something else is changed.
+- The provider sees neither `subContentId` nor `metadata` of a part. `h5p/origin.go` gives both back to a rewritten part after all steps: by equal content, or in its place if it is clear which part it was. Otherwise the part counts as new.
 
 - Places on slides and videos are not in the semantics. `h5p/layout.go` gives a place to every new part, like the simple editor. `unwritable` in `h5p/outline.go` lists the types that need places on a picture and are therefore not made by AI, `advices` says what a form does not tell.
 
 - A new exercise takes three requests: `ai.Choose` picks the type and writes a plan for the user, `ai.Make` fills the exercise, and `ai.Make` with `Check` looks for mistakes with the same kind of steps. If the check fails, the exercise stays.
 - `ai/cost.go` has the prices. Look at them when a model changes. The estimate is only shown to people who pay by usage.
 - The assistant cannot see pictures. So `DragQuestion` and `ImageHotspotQuestion` are not in `writable`, and the points of `ImageHotspots` get places in rows.
+
+### A chosen folder
+
+"Choose folder" next to the field on the start page (`ui/chosen.js`, `app/chosen.go`) gets exercises from a folder with teaching material, without adding it to My material. The system dialog names the folder. The page gets ids and names. `material.Scan` lists documents and the files that cannot be used, and only documents are used. Nothing is sent before the user clicks to create.
+
+- **One exercise** takes the same way as a description: `choose`, the plan, `change` and the check. All three name the folder and the selected documents, and their passages are the whole material. `material.Choose` would rank them by the words of the task, so with no description the first documents would fill the limit. `material.Share` gives every document a part instead: short ones whole, the others equal shares from their beginning. It does not depend on the task, so all three requests get the same numbered passages. The dialog names what is used only in part or not at all before anything is sent.
+- **One for each document** is a job of the folder machine below, not a second way. `only` in `folder.json` names the documents, taken from the top level of the folder like always. Each is made once, then the machine switches itself off. Turning it on by hand afterwards, or choosing another folder there, removes `only`.
 
 ### Folder
 
@@ -116,7 +138,7 @@ Off until the user turns it on under Help. `app/protocol.go` then writes request
 
 ## Material
 
-Collections are folders and files that are there for every exercise. The settings keep their names and paths, nothing is copied, and the files are only read.
+Collections are folders and files that are there for every exercise. The settings keep their names and paths, nothing is copied, and the files are only read. A folder that is only chosen for one job is not a collection, see AI.
 
 - Paths come from the file dialog only. The page names a collection or file by an id, and only files in a collection have one.
 - `material/` reads PDF, Word, PowerPoint, OpenDocument and text files. PDFs go through PDFium, which runs as WebAssembly inside the program and starts with the first PDF. Scans have no text, and the user is told so. The text is remembered until the file changes.
@@ -128,7 +150,7 @@ Collections are folders and files that are there for every exercise. The setting
 
 - All open windows write `settings.json`, so `saveSettings` (`app/texts.go`) works like `saveDesigns`: it locks the file, reads it again, makes only the one change and replaces the file whole. A new setting is changed inside that function, never in memory alone. A window shows what others changed after its next save.
 - `app/recent.go` keeps the paths of the last six files in the settings. The page gets names and ids, never paths. The browser edition has no such list.
-- `app/drafts.go` keeps exercises that were never saved in the folder `drafts` next to the settings, two seconds after the last change. So nobody is asked before another one is opened. Saving removes the draft.
+- `app/drafts.go` keeps exercises that were never saved in the folder `drafts` next to the settings, two seconds after the last change. So nobody is asked before another one is opened. Saving removes the draft. While a window has a draft open, it holds a lock on the file `active` in its folder (`tryLockFile`), so other windows neither list, open nor remove it. The lock ends with the window, also after a crash.
 - `h5p/missing.json` has the texts of content types that come without our languages.
 - Files that are dragged into the window reach the page as content without a path. So a `.h5p` file opens as a copy, and saving asks for a place. An editor says with `takes` which part of the page takes which kind of file.
 - H5P leaves out a group that has only one field and stores the field in its place, for example `media` in `H5P.GuessTheAnswer`.

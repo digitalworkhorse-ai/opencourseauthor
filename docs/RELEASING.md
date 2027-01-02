@@ -8,6 +8,8 @@ Goal: one download, no other software needed, and updates that install themselve
 2. Test on a Mac, then commit and push.
 3. `git tag v<version> && git push origin v<version>`
 
+**Release branch.** When the default branch already holds work for a later version, the pending version is prepared on `release/<major.minor>`, starting from the last commit that belongs to it. Required fixes go to that branch and also into the default branch. The publisher takes the release from the release branch, including the editor and preview in the browser, and sets the tag there.
+
 The workflow `release.yml` tests, builds for Mac, Windows and Ubuntu, installs and starts the program, signs the updates and publishes everything on GitHub. On Windows it runs the Go tests before building, then installs, starts and uninstalls the program. Nobody clicks through opening, changing and saving in the Windows window. If a step fails, nothing is published. Installed programs find the new version within a day.
 
 To try the build without publishing, start the workflow "Release" by hand. The packages and pictures of the Windows and Linux windows are attached to the run.
@@ -49,7 +51,15 @@ To try it without publishing, build two versions with `UPDATE_URL=http://127.0.0
 | `editor` | editor.opencourseauthor.com | The program, compiled for the browser |
 | `play` | play.opencourseauthor.com | Preview. Exercises run scripts, so it must not share an address with the editor |
 
-To publish: `npx wrangler deploy -c web/site.jsonc`, the same for `editor` and `play`. The download buttons always lead to the latest release on GitHub.
+**Website.** CI deploys it from the default branch, as set up in `.gitlab-ci.yml`. This happens when a push changes `web/site`, `web/site.jsonc`, `scripts/build-web.sh` or `scripts/web-pages.go`, and only after the tests have passed. A pipeline started by hand on the default branch deploys too, for example for the first upload. CI needs the variables `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`; never commit their values. Without them, and in merge requests, CI only does a dry run and uploads nothing. On GitHub, `.gitlab-ci.yml` does nothing.
+
+The website must only describe features of the released version. So texts for a new version reach the default branch only together with that release.
+
+`sh scripts/build-web.sh site` builds only the website, without the H5P files and wasm.
+
+**Editor and preview.** They are part of publishing a version and are uploaded by hand, after `sh scripts/build-web.sh`: `npx wrangler deploy -c web/editor.jsonc`, the same for `play`.
+
+The download buttons always lead to the latest release on GitHub.
 
 To try it, set `SITE`, `EDITOR` and `PLAY` to three ports of 127.0.0.1 and serve the folders there.
 

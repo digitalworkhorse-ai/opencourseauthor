@@ -40,11 +40,15 @@ async function showFolder() {
     show();
   };
   for (const control of [kind, format, limit, task]) control.addEventListener('change', () => change());
+  const intro = el('p', { className: 'note' });
 
   const show = () => {
     place.replaceChildren(...(f.path ? [el('span', { textContent: f.path, title: f.path })] : []),
       button({ className: f.path ? 'all' : 'primary', textContent: f.path ? a.folderOther : a.folderPick }, () => change({ pick: true })));
     form.hidden = !f.path;
+    // A job for chosen documents, see chosen.js.
+    intro.textContent = !f.only ? a.folderText.replace('{folder}', f.output)
+      : (f.on || f.waiting || f.missing ? a.folderOnly.replace('{count}', f.only) : a.folderOnlyDone.replace('{start}', () => a.folderStart));
     const line = (text, className = 'note') => el('p', { className, textContent: text });
     const full = f.count >= f.limit;
     progress.replaceChildren(...(!f.path ? [] : f.missing ? [line(a.folderMissing, 'warn')] : [
@@ -58,7 +62,7 @@ async function showFolder() {
           : el('span', { className: 'made', textContent: one.file, title: one.file }),
         ...(one.missing ? [el('em', { textContent: t.pictures[one.missing] })] : []),
         button({ className: 'all', textContent: a.folderAgain }, () => change({ again: one.name })))))] : [])]));
-    buttons.replaceChildren(...(f.path ? [button({ className: f.on ? '' : 'primary', textContent: f.on ? a.folderStop : a.folderStart }, () => change({ on: !f.on }))] : []),
+    buttons.replaceChildren(...(f.path ? [button({ className: f.on ? '' : 'primary', textContent: f.on ? a.folderStop : a.folderStart }, () => change({ on: !f.on, start: !f.on }))] : []),
       button({ textContent: t.material.done }, () => dialog.close()));
   };
   show();
@@ -71,7 +75,7 @@ async function showFolder() {
     show();
   }, 2000);
   dialog.addEventListener('close', () => { clearInterval(timer); dialog.remove(); });
-  dialog.append(el('h2', { textContent: a.folder }), el('p', { className: 'note', textContent: a.folderText.replace('{folder}', f.output) }),
+  dialog.append(el('h2', { textContent: a.folder }), intro,
     place, form, progress, problem, el('p', { className: 'note', textContent: a.folderSent.replace('{provider}', () => aiAccount.name) }), buttons);
   document.body.append(dialog);
   dialog.showModal();

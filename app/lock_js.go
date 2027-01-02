@@ -25,3 +25,7 @@ func lockFile(name string) (func(), error) {
 	}
 	return func() { unlock.Invoke() }, nil
 }
+
+// tryLockFile locks nothing. Only drafts need it, and the browser keeps none,
+// see Server.Recent.
+func tryLockFile(string) (func(), error) { return func() {}, nil }

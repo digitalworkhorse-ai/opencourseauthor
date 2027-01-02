@@ -24,6 +24,13 @@ func bytesOf(value js.Value) []byte {
 }
 
 func main() {
+	// The archives may still be on their way, see editor/worker.js.
+	arrived := make(chan struct{})
+	ready := js.FuncOf(func(js.Value, []js.Value) any { close(arrived); return nil })
+	js.Global().Call("awaitArchives", ready)
+	<-arrived
+	ready.Release()
+
 	vendor := bytesOf(js.Global().Get("vendorArchive"))
 	core, err := zip.NewReader(bytes.NewReader(vendor), int64(len(vendor)))
 	if err != nil {

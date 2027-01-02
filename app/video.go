@@ -34,6 +34,9 @@ func (s *Server) newPart(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	params, err := lib.Defaults(s.pkg.Language(main, s.libs))
+	if err == nil {
+		params, err = s.buttons.Off(params, lib, s.libs)
+	}
 	if err != nil {
 		fail(w, http.StatusUnprocessableEntity, err)
 		return
@@ -156,9 +159,16 @@ func (s *Server) markFresh(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.pkg != nil && s.pkg.Path() == "" {
+		// What the page has filled in may have brought buttons with it.
+		if main := s.mainLibrary(); main != nil {
+			if err := switchOff(s.pkg, s.buttons, main, s.libs); err != nil {
+				fail(w, http.StatusUnprocessableEntity, err)
+				return
+			}
+		}
 		s.fresh = s.pkg.Content()
 	}
-	reply(w, map[string]any{})
+	s.writeState(w)
 }
 
 // toured remembers that the introduction was shown.

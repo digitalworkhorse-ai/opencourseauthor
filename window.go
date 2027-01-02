@@ -151,17 +151,43 @@ func window(server *app.Server, start *app.Start) error {
 	})
 
 	checkForUpdates := setUpUpdates(desktop, server, discard, &quitting)
+	if checkForUpdates != nil {
+		server.CheckForUpdates = func() { go checkForUpdates() }
+	}
+	server.ShowProtocols = func() error {
+		folder := server.ProtocolFolder()
+		if err := os.MkdirAll(folder, 0o700); err != nil {
+			return err
+		}
+		return desktop.Env.OpenFileManager(folder, false)
+	}
+	// Windows shows no menu bar, the settings in the window have everything.
+	// The menu is still set there, because Wails takes its shortcuts from it.
 	setMenu := func() {
 		text := server.Texts().Menu
 		menu := desktop.Menu.New()
-		menu.AddRole(application.AppMenu)
-		file := menu.AddSubmenu(text["file"])
 		run := func(script string) func(*application.Context) {
 			return func(*application.Context) { win.ExecJS(script) }
 		}
-		file.Add(text["new"]).SetAccelerator("CmdOrCtrl+N").OnClick(run("newFile()"))
+		if runtime.GOOS == "darwin" {
+			// Like application.AppMenu, with the settings in their usual place.
+			own := menu.AddSubmenu("OpenCourseAuthor")
+			own.AddRole(application.About)
+			own.AddSeparator()
+			own.Add(text["settings"]).SetAccelerator("CmdOrCtrl+,").OnClick(run("shortcut(',')"))
+			own.AddSeparator()
+			own.AddRole(application.ServicesMenu)
+			own.AddSeparator()
+			own.AddRole(application.Hide)
+			own.AddRole(application.HideOthers)
+			own.AddRole(application.UnHide)
+			own.AddSeparator()
+			own.AddRole(application.Quit)
+		}
+		file := menu.AddSubmenu(text["file"])
+		file.Add(text["new"]).SetAccelerator("CmdOrCtrl+N").OnClick(run("shortcut('n')"))
 		file.Add(text["home"]).OnClick(run("goHome()"))
-		file.Add(text["open"]).SetAccelerator("CmdOrCtrl+O").OnClick(run("openFile()"))
+		file.Add(text["open"]).SetAccelerator("CmdOrCtrl+O").OnClick(run("shortcut('o')"))
 		file.Add(text["save"]).SetAccelerator("CmdOrCtrl+S").OnClick(run("save()"))
 		file.Add(text["material"]).OnClick(run("showMaterial()"))
 		file.Add(text["page"]).OnClick(run("savePage()"))
@@ -183,9 +209,7 @@ func window(server *app.Server, start *app.Start) error {
 			on := server.ProtocolOn()
 			help.AddCheckbox(text["protocol"], on).OnClick(run(fmt.Sprintf("setProtocol(%t)", !on)))
 			help.Add(text["protocols"]).OnClick(func(*application.Context) {
-				if err := os.MkdirAll(folder, 0o700); err != nil {
-					log.Print(err)
-				} else if err := desktop.Env.OpenFileManager(folder, false); err != nil {
+				if err := server.ShowProtocols(); err != nil {
 					log.Print(err)
 				}
 			})

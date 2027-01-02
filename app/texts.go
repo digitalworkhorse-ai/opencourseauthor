@@ -17,10 +17,11 @@ import (
 
 // settings are kept between starts.
 type settings struct {
-	Language string `json:"language,omitempty"` // empty: as on the computer
-	AI       string `json:"ai,omitempty"`       // connected provider
-	Toured   bool   `json:"toured,omitempty"`   // the introduction was shown
-	Protocol bool   `json:"protocol,omitempty"` // write down what happens
+	Language    string `json:"language,omitempty"` // empty: as on the computer
+	AI          string `json:"ai,omitempty"`       // connected provider
+	Toured      bool   `json:"toured,omitempty"`   // the introduction was shown
+	Protocol    bool   `json:"protocol,omitempty"` // write down what happens
+	preferences        // for new exercises, see preferences.go
 
 	Material []collection `json:"material,omitempty"`
 	Recent   []string     `json:"recent,omitempty"` // paths of the last files, the newest first
@@ -38,6 +39,9 @@ type folder struct {
 	Month  string          `json:"month"`
 	Count  int             `json:"count"` // documents in Month
 	Done   map[string]made `json:"done"`  // by the name of the document
+	// Only names the documents of a job that happens once: nothing else is
+	// made, and the folder is switched off when they are done.
+	Only []string `json:"only,omitempty"`
 }
 
 // made is what became of a document.

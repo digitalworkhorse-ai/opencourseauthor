@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to add H5P to Moodle: upload a file, with example | OpenCourseAuthor</title>
+<meta name="description" content="Upload an H5P file to your Moodle course, as a graded activity or inside a text. With an example exercise and help when Moodle does not show it.">
+<link rel="canonical" href="@SITE@/en/guides/add-h5p-to-moodle">
+<link rel="alternate" hreflang="de" href="@SITE@/anleitungen/h5p-in-moodle-einbinden">
+<link rel="alternate" hreflang="en" href="@SITE@/en/guides/add-h5p-to-moodle">
+<link rel="alternate" hreflang="x-default" href="@SITE@/en/guides/add-h5p-to-moodle">
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/style.css?@VERSION@">
+<meta property="og:title" content="How to add H5P to Moodle: upload a file, with example">
+<meta property="og:description" content="Upload an H5P file to your Moodle course, as a graded activity or inside a text. With an example exercise and help when Moodle does not show it.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="@SITE@/en/guides/add-h5p-to-moodle">
+<meta property="og:image" content="@SITE@/images/share.jpg">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav>
+<a class="name" href="/en/">OpenCourseAuthor</a>
+<a href="/en/#download">Download</a>
+<a href="/en/#questions">Questions</a>
+<a class="github" href="https://github.com/digitalworkhorse-ai/opencourseauthor"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg>GitHub</a>
+<a href="/anleitungen/h5p-in-moodle-einbinden" lang="de" hreflang="de">Deutsch</a>
+</nav></header>
+<main id="main" class="text">
+<h1>How to add H5P to Moodle</h1>
+<p>Moodle comes with the H5P activity. You make the exercise on your computer or in the browser, save it as an .h5p file and upload it to your course. The button names below are from Moodle 5.1. Other versions or themes may differ.</p>
+<div class="go"><a class="button main" href="@EDITOR@/">Try it in your browser</a><a class="button" href="/en/#download">Download</a></div>
+<h2>As a graded activity</h2>
+<ol>
+<li>Make your exercise in OpenCourseAuthor and click <b>Save</b>.</li>
+<li>Open your course in Moodle and turn on <b>Edit mode</b>.</li>
+<li>In the section you want, click <b>Add an activity or resource</b> and choose <b>H5P</b>.</li>
+<li>Enter a name and drag your file into the <b>Package file</b> field.</li>
+<li>Click <b>Save and display</b> and solve the exercise once yourself.</li>
+</ol>
+<p>In this activity, Moodle marks question attempts automatically and records the grade in the gradebook.</p>
+<h2>Inside a text</h2>
+<p>The Moodle text editor has a button <b>Insert H5P content</b>. It uploads the file right into a text, for example on a page. If you need a grade, use the activity.</p>
+<figure><img src="/images/guide-moodle-en.webp" width="1280" height="800" alt="A fill in the blanks exercise about photosynthesis: the sentence with marked answers on the left, the exercise with four gaps on the right"></figure>
+<h2>When Moodle does not show the file</h2>
+<p>Moodle only shows exercise types that are installed on the platform. If a type is missing or too old, a message asks you to contact your administrator. By default, teachers may not install new types, the platform administration does. They can upload types from H5P.org or enable the scheduled task that downloads them.</p>
+<p>Sources: Moodle 5.1, <a href="https://github.com/moodle/moodle/blob/MOODLE_501_STABLE/public/mod/h5pactivity/lang/en/h5pactivity.php">help texts of the H5P activity</a>, <a href="https://github.com/moodle/moodle/blob/MOODLE_501_STABLE/public/lang/en/h5p.php">H5P messages</a>, <a href="https://github.com/moodle/moodle/blob/MOODLE_501_STABLE/public/lib/db/access.php">role permissions</a> and <a href="https://github.com/moodle/moodle/blob/MOODLE_501_STABLE/public/lib/editor/tiny/plugins/h5p/lang/en/tiny_h5p.php">H5P in the text editor</a> (source code).</p>
+<h2>Ready-made example</h2>
+<p>A fill in the blanks exercise about photosynthesis with four gaps. It uses the type Fill in the Blanks (H5P.Blanks 1.14). Your platform needs this version or a newer one.</p>
+<div class="go">
+<a class="button" href="/examples/h5p-moodle-photosynthesis.h5p" download>Example as an H5P file (0.9 MB)</a>
+</div>
+<p class="small soft">Exercise content: Digital Workhorse, licence <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. You may use, change and share it if you credit Digital Workhorse. The H5P libraries in the file have open licences of their own.</p>
+<h2>More guides</h2>
+<ul>
+<li><a href="/en/guides/create-h5p-quiz">Create an H5P quiz</a></li>
+<li><a href="/en/guides/h5p-without-moodle">Use H5P without Moodle</a></li>
+<li><a href="/en/guides/drag-and-drop">Create a drag and drop task</a></li>
+<li><a href="/en/guides/interactive-video">Create an interactive video</a></li>
+<li><a href="/en/guides/h5p-to-scorm">Save H5P as a SCORM package</a></li>
+<li><a href="/en/guides/edit-h5p-file">Open and edit an H5P file</a></li>
+</ul>
+</main>
+<footer>
+<p>OpenCourseAuthor is a project of <a href="https://digitalworkhorse.de">Digital Workhorse UG (haftungsbeschränkt)</a>. H5P is a trademark of H5P Group.</p>
+<nav><a href="/impressum">Legal notice</a> <a href="/en/privacy">Privacy</a> <a href="https://github.com/digitalworkhorse-ai/opencourseauthor">Source code on GitHub</a></nav>
+</footer>
+</body>
+</html>

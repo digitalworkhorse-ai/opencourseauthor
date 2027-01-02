@@ -34,6 +34,16 @@ type browser struct {
 
 func (b *browser) send(method string, params map[string]any) json.RawMessage {
 	b.t.Helper()
+	result, failed := b.call(method, params)
+	if failed != nil {
+		b.t.Fatalf("%s: %s", method, failed)
+	}
+	return result
+}
+
+// call is send that returns the error the browser answers with.
+func (b *browser) call(method string, params map[string]any) (result, failed json.RawMessage) {
+	b.t.Helper()
 	b.id++
 	message := map[string]any{"id": b.id, "method": method, "params": params}
 	if b.session != "" {
@@ -58,10 +68,7 @@ func (b *browser) send(method string, params map[string]any) json.RawMessage {
 			if answer.ID != b.id {
 				continue
 			}
-			if answer.Error != nil {
-				b.t.Fatalf("%s: %s", method, answer.Error)
-			}
-			return answer.Result
+			return answer.Result, answer.Error
 		case <-deadline:
 			b.t.Fatal(method, ": no answer")
 		}
@@ -71,11 +78,21 @@ func (b *browser) send(method string, params map[string]any) json.RawMessage {
 // eval runs a script on the page and returns its value as text.
 func (b *browser) eval(script string) string {
 	b.t.Helper()
+	return b.value(script, b.send("Runtime.evaluate", evaluation(script)))
+}
+
+func evaluation(script string) map[string]any {
+	return map[string]any{"expression": script, "awaitPromise": true, "returnByValue": true}
+}
+
+// value is what Runtime.evaluate answered, as text.
+func (b *browser) value(script string, answer json.RawMessage) string {
+	b.t.Helper()
 	var result struct {
 		Result           struct{ Value any }
 		ExceptionDetails json.RawMessage
 	}
-	json.Unmarshal(b.send("Runtime.evaluate", map[string]any{"expression": script, "awaitPromise": true, "returnByValue": true}), &result)
+	json.Unmarshal(answer, &result)
 	if result.ExceptionDetails != nil {
 		b.t.Fatalf("%s: %s", script, result.ExceptionDetails)
 	}
@@ -86,10 +103,16 @@ func (b *browser) eval(script string) string {
 	return string(raw)
 }
 
+// wait runs the script until it is true. It may run while the page is loaded
+// again; an answer that got lost that way is asked for once more.
 func (b *browser) wait(script string) {
 	b.t.Helper()
 	for range 200 {
-		if b.eval(script) == "true" {
+		answer, failed := b.call("Runtime.evaluate", evaluation(script))
+		if failed != nil && !navigated(failed) {
+			b.t.Fatalf("Runtime.evaluate: %s", failed)
+		}
+		if failed == nil && b.value(script, answer) == "true" {
 			return
 		}
 		time.Sleep(50 * time.Millisecond)
@@ -97,9 +120,14 @@ func (b *browser) wait(script string) {
 	b.t.Fatal("never true: ", script)
 }
 
-var keyCodes = map[string]int{"Enter": 13, "Backspace": 8, "Delete": 46, "Tab": 9, "ArrowLeft": 37, "ArrowUp": 38, "ArrowRight": 39, "ArrowDown": 40, "Home": 36, "End": 35}
+func navigated(failed json.RawMessage) bool {
+	var e struct{ Message string }
+	return json.Unmarshal(failed, &e) == nil && e.Message == "Inspected target navigated or closed"
+}
 
-// press presses one key. modifiers: 2 Control, 8 Shift.
+var keyCodes = map[string]int{"Enter": 13, "Backspace": 8, "Delete": 46, "Tab": 9, "ArrowLeft": 37, "ArrowUp": 38, "ArrowRight": 39, "ArrowDown": 40, "Home": 36, "End": 35, "Escape": 27}
+
+// press presses one key. modifiers: 1 Alt, 2 Control, 8 Shift.
 func (b *browser) press(key string, modifiers int) {
 	b.t.Helper()
 	code := keyCodes[key]
@@ -110,8 +138,11 @@ func (b *browser) press(key string, modifiers int) {
 	// movement commands for the virtual Home and End keys.
 	var edit string
 	if runtime.GOOS == "darwin" {
-		if modifiers&2 != 0 {
-			modifiers = modifiers&^2 | 4 // Control to Command, preserving Shift.
+		// Embedded H5P content forwards Control-comma to the host. The
+		// Mac window handles Command-comma separately in the app menu.
+		child := key == "," && b.eval(`document.activeElement?.tagName === "IFRAME"`) == "true"
+		if modifiers&3 == control && !child {
+			modifiers = modifiers&^control | 4 // Keep Shift and leave AltGr intact.
 			edit = map[string]string{"a": "selectAll", "End": "moveToEndOfDocument", "Home": "moveToBeginningOfDocument"}[key]
 		} else if modifiers == 0 {
 			edit = map[string]string{"End": "moveToEndOfLine", "Home": "moveToBeginningOfLine"}[key]
@@ -144,7 +175,7 @@ func (b *browser) write(text string) {
 func (b *browser) click(selector string) {
 	b.t.Helper()
 	var at []float64
-	json.Unmarshal([]byte(b.eval(`(() => { const r = document.querySelector(`+quoted(selector)+`).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`)), &at)
+	json.Unmarshal([]byte(b.eval(`(() => { const n = document.querySelector(`+quoted(selector)+`); n.scrollIntoView({ block: 'nearest', inline: 'nearest' }); const r = n.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`)), &at)
 	for _, kind := range []string{"mousePressed", "mouseReleased"} {
 		b.send("Input.dispatchMouseEvent", map[string]any{"type": kind, "x": at[0], "y": at[1], "button": "left", "clickCount": 1})
 	}
@@ -321,7 +352,7 @@ func openExercise(t *testing.T, machine string, values map[string]any) *page {
 	b.session = target.SessionID
 	// The first script may run while the page is still coming.
 	b.wait(`document.readyState === 'complete' && typeof state === 'object'`)
-	b.wait(`!!` + richJS + ` || !!document.querySelector('.sheet .point')`)
+	b.wait(`!!document.querySelector('.sheet :is(.rich, .point, textarea, input)')`)
 	return p
 }
 
