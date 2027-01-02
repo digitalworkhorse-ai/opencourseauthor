@@ -530,9 +530,13 @@ func TestVideo(t *testing.T) {
 	if add(`{}`) != "" {
 		t.Error("cancelling added a video")
 	}
+	clip, err := os.ReadFile("example/water.mp4")
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, name := range []string{"a.MP4", "a.txt"} {
 		picked = filepath.Join(folder, name)
-		os.WriteFile(picked, []byte("video"), 0o600)
+		os.WriteFile(picked, clip, 0o600)
 		if got := add(`{}`); (got != "") != (name == "a.MP4") {
 			t.Errorf("%s: %q", name, got)
 		}
