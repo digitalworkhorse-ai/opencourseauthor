@@ -188,6 +188,7 @@ const tell = (text) => { $('notice').textContent = text; $('notice').hidden = !t
 // Also called by the menu of the program.
 const exportAs = (address, saving, done) => {
   if (!state.open || choosing) return;
+  leaveSettings();
   document.activeElement?.blur(); // takes over the field in use
   run(async () => {
     if (mode === 'full') await collect(false);

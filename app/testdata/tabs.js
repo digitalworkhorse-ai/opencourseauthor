@@ -89,11 +89,11 @@ function browser({ locks = true, wait = 5000 } = {}) {
         return request;
       },
     };
+    context.WebAssembly = WebAssembly; // compileStreaming needs the Response of this realm
     context.fetch = async (address) => {
       const name = address.split('?')[0];
-      const data = read(name === 'editor.wasm' ? program : empty);
-      let sent = false;
-      return { ok: true, body: { getReader: () => ({ read: async () => sent ? { done: true } : (sent = true, { done: false, value: copy(data) }) }) } };
+      const wasm = name === 'editor.wasm';
+      return new Response(read(wasm ? program : empty), { headers: { 'Content-Type': wasm ? 'application/wasm' : 'application/zip' } });
     };
     context.importScripts = (...names) => {
       for (const name of names) vm.runInContext(read(name === 'wasm_exec.js' ? glue : path.join(folder, name)).toString(), context, { filename: name });

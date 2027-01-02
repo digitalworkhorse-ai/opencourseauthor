@@ -10,4 +10,10 @@
   <url><loc>@SITE@/en/guides/h5p-to-scorm</loc></url>
   <url><loc>@SITE@/anleitungen/h5p-datei-bearbeiten</loc></url>
   <url><loc>@SITE@/en/guides/edit-h5p-file</loc></url>
+  <url><loc>@SITE@/anleitungen/h5p-quiz-erstellen</loc></url>
+  <url><loc>@SITE@/en/guides/create-h5p-quiz</loc></url>
+  <url><loc>@SITE@/anleitungen/h5p-in-moodle-einbinden</loc></url>
+  <url><loc>@SITE@/en/guides/add-h5p-to-moodle</loc></url>
+  <url><loc>@SITE@/anleitungen/h5p-ohne-moodle</loc></url>
+  <url><loc>@SITE@/en/guides/h5p-without-moodle</loc></url>
 </urlset>

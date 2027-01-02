@@ -64,7 +64,7 @@ function writeFormula(field) {
     field.focus();
     field.setRangeText(tex ? `\\(${tex}\\)` : '', place.start, place.end, 'end');
     fitHeight(field);
-    field.dispatchEvent(new Event('change'));
+    field.dispatchEvent(new Event('change', { bubbles: true }));
   });
   const show = () => {
     fitHeight(input);

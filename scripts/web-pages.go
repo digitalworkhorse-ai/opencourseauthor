@@ -1,7 +1,8 @@
 //go:build ignore
 
 // Fills in the addresses for scripts/build-web.sh and makes the page of the
-// editor from the one of the desktop program.
+// editor from the one of the desktop program. With a folder as argument, it only
+// fills in the addresses in that folder.
 package main
 
 import (
@@ -15,6 +16,17 @@ import (
 )
 
 func main() {
+	folder := "dist/web"
+	if len(os.Args) > 1 {
+		folder = os.Args[1]
+	} else {
+		editorPage()
+	}
+	fillIn(folder)
+}
+
+// editorPage writes dist/web/editor/index.html.
+func editorPage() {
 	env := os.Getenv
 	raw, err := os.ReadFile("app/ui/index.html")
 	check(err)
@@ -40,9 +52,13 @@ func main() {
 <link rel="stylesheet" href="/web.css">`)
 	page = regexp.MustCompile(`(src|href)="/([\w-]+\.(js|css))"`).ReplaceAllString(page, `$1="/$2?`+env("VERSION")+`"`)
 	check(os.WriteFile("dist/web/editor/index.html", []byte(page), 0o644))
+}
 
+// fillIn replaces the placeholders in the text files below folder.
+func fillIn(folder string) {
+	env := os.Getenv
 	names := strings.NewReplacer("@SITE@", env("SITE"), "@EDITOR@", env("EDITOR"), "@PLAY@", env("PLAY"), "@VERSION@", env("VERSION"))
-	check(filepath.WalkDir("dist/web", func(file string, entry fs.DirEntry, err error) error {
+	check(filepath.WalkDir(folder, func(file string, entry fs.DirEntry, err error) error {
 		if err != nil || entry.IsDir() || !strings.Contains(".html.js.css.txt.xml._headers", filepath.Ext(file)) && entry.Name() != "_headers" {
 			return err
 		}

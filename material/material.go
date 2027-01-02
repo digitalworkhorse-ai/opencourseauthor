@@ -45,6 +45,7 @@ func Endings() []string {
 const (
 	maxFiles    = 3000
 	maxVisits   = 50000
+	maxOthers   = 200
 	maxDocument = 100 << 20
 	maxText     = 4 << 20 // of one document
 )
@@ -60,25 +61,70 @@ type File struct {
 // Find lists the files at a path, which is a file or a folder with everything
 // below it. Hidden files and links are left out.
 func Find(path string) ([]File, error) {
+	list, _, _, err := walk(path, false)
+	return list, err
+}
+
+// Folder is what Scan found in a folder.
+type Folder struct {
+	Path   string   // of the folder itself, not of a link to it
+	Files  []File   // that can be used
+	Others []string // paths of files that cannot be used
+	Cut    bool     // the folder is too large to list everything
+}
+
+// Scan is Find for a folder that somebody wants to look at. It also names the
+// files that cannot be used.
+func Scan(path string) (Folder, error) {
+	// A link that somebody chose is followed, links inside the folder are not.
+	if info, err := os.Lstat(path); err == nil && info.Mode()&fs.ModeSymlink != 0 {
+		if path, err = filepath.EvalSymlinks(path); err != nil {
+			return Folder{}, err
+		}
+	}
+	// A folder that may not be read is not empty.
+	if _, err := os.ReadDir(path); err != nil {
+		return Folder{}, err
+	}
+	files, others, cut, err := walk(path, true)
+	return Folder{filepath.Clean(path), files, others, cut}, err
+}
+
+// Some programs save a document as a folder. It is one file for the user.
+var bundles = map[string]bool{".pages": true, ".key": true, ".numbers": true, ".rtfd": true}
+
+// System files that Windows hides without a dot.
+var system = map[string]bool{"desktop.ini": true, "thumbs.db": true}
+
+func walk(path string, scan bool) (list []File, others []string, cut bool, err error) {
 	info, err := os.Stat(path)
 	if err != nil {
-		return nil, err
+		return nil, nil, false, err
 	}
-	var list []File
 	add := func(path string, info fs.FileInfo) {
 		name := filepath.Base(path)
 		kind := kinds[strings.ToLower(filepath.Ext(name))]
-		if kind != "" && h5p.IsRegular(path, info.Mode()) && !strings.HasPrefix(name, "~$") { // Word leaves these while it is open
+		if !h5p.IsRegular(path, info.Mode()) || strings.HasPrefix(name, "~$") { // Word leaves these while it is open
+			return
+		}
+		if kind != "" {
 			list = append(list, File{path, kind, info.Size(), info.ModTime()})
+		} else if scan && !system[strings.ToLower(name)] {
+			if len(others) < maxOthers {
+				others = append(others, path)
+			} else {
+				cut = true
+			}
 		}
 	}
 	if !info.IsDir() {
 		add(path, info)
-		return list, nil
+		return list, others, cut, nil
 	}
 	visits := 0
 	filepath.WalkDir(path, func(here string, entry fs.DirEntry, err error) error {
 		if visits++; visits > maxVisits || len(list) >= maxFiles {
+			cut = true
 			return filepath.SkipAll
 		}
 		if err != nil {
@@ -90,6 +136,10 @@ func Find(path string) ([]File, error) {
 			}
 			return nil
 		}
+		if scan && entry.IsDir() && here != path && bundles[strings.ToLower(filepath.Ext(here))] {
+			others = append(others, here)
+			return filepath.SkipDir
+		}
 		if !entry.IsDir() {
 			if info, err := entry.Info(); err == nil {
 				add(here, info)
@@ -97,7 +147,7 @@ func Find(path string) ([]File, error) {
 		}
 		return nil
 	})
-	return list, nil
+	return list, others, cut, nil
 }
 
 // Page is a part of a document. Number is the page or slide, 0 if the document

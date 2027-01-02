@@ -1,4 +1,10 @@
-# Checks every merge request. Releases are built on GitHub, see docs/RELEASING.md.
+# Checks every merge request and deploys the website from the default branch.
+# Releases are built on GitHub, see docs/RELEASING.md.
+stages:
+  - test
+  - build
+  - deploy
+
 test:
   image: golang:1.26
   # The H5P files are large and rarely change.
@@ -23,3 +29,64 @@ test:
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+# The website. A merge request only gets a dry run, which uploads nothing. The
+# default branch is deployed if CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID
+# are set, and gets a dry run otherwise. A pipeline started by hand on the
+# default branch counts as a change.
+build-website:
+  stage: build
+  image: golang:1.26
+  script:
+    - sh scripts/build-web.sh site
+  artifacts:
+    paths:
+      - dist/web/site
+    expire_in: 1 week
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes: &merge-request-files
+        - web/site/**/*
+        - web/site.jsonc
+        - scripts/build-web.sh
+        - scripts/web-pages.go
+        - .gitlab-ci.yml
+    - if: $CI_PIPELINE_SOURCE == "web" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      changes: &website-files
+        - web/site/**/*
+        - web/site.jsonc
+        - scripts/build-web.sh
+        - scripts/web-pages.go
+
+.wrangler:
+  stage: deploy
+  image: node:22-alpine
+  variables:
+    WRANGLER_SEND_METRICS: "false"
+
+check-website:
+  extends: .wrangler
+  script:
+    - npx --yes wrangler@4 deploy --dry-run -c web/site.jsonc
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes: *merge-request-files
+    - if: $CLOUDFLARE_API_TOKEN && $CLOUDFLARE_ACCOUNT_ID
+      when: never
+    - if: $CI_PIPELINE_SOURCE == "web" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      changes: *website-files
+
+deploy-website:
+  extends: .wrangler
+  script:
+    - npx --yes wrangler@4 deploy -c web/site.jsonc
+  environment:
+    name: website
+    url: https://opencourseauthor.com
+  resource_group: website
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "web" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CLOUDFLARE_API_TOKEN && $CLOUDFLARE_ACCOUNT_ID
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CLOUDFLARE_API_TOKEN && $CLOUDFLARE_ACCOUNT_ID
+      changes: *website-files

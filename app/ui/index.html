@@ -33,10 +33,13 @@
     <symbol id="i-numbers" viewBox="0 0 20 20"><path d="M9 5h8M9 10h8M9 15h8M3 4l1.500-1v4.500M3 12.700c.5-1.200 2.700-1 2.500.3-.1.900-1.500 2-2.500 3.500h2.800"/></symbol>
     <symbol id="i-formula" viewBox="0 0 20 20"><path d="M2 11h2l2.500 5L10 4h8M11.500 9l5 6M16.500 9l-5 6"/></symbol>
     <symbol id="i-wide" viewBox="0 0 20 20"><path d="M2.5 4h15v9.5h-15zM7 17h6"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 20 20"><path d="M8.3 4.4L8.8 2.5L11.2 2.5L11.7 4.4L12.8 4.8L14.5 3.9L16.1 5.5L15.2 7.2L15.6 8.3L17.5 8.8L17.5 11.2L15.6 11.7L15.2 12.8L16.1 14.5L14.5 16.1L12.8 15.2L11.7 15.6L11.2 17.5L8.8 17.5L8.3 15.6L7.2 15.2L5.5 16.1L3.9 14.5L4.8 12.8L4.4 11.7L2.5 11.2L2.5 8.8L4.4 8.3L4.8 7.2L3.9 5.5L5.5 3.9L7.2 4.8z"/><circle cx="10" cy="10" r="2.4"/></symbol>
     <symbol id="i-phone" viewBox="0 0 20 20"><path d="M6 2.5h8v15H6zM9 15h2"/></symbol>
   </defs>
 </svg>
 <header>
+  <button id="back"></button>
+  <h1 id="settingstitle"></h1>
   <button id="home" class="icon"></button>
   <button id="new"></button>
   <button id="open"></button>
@@ -51,6 +54,7 @@
     <button id="save" disabled></button>
     <button id="more" class="icon" popovertarget="savemenu"></button>
   </div>
+  <button id="gear" class="icon" aria-pressed="false"></button>
 </header>
 <div id="savemenu" popover></div>
 <p id="error" role="alert" hidden></p>
@@ -73,6 +77,7 @@
     <p id="waiting" hidden></p>
     <iframe id="player" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-presentation" allow="fullscreen; autoplay"></iframe>
   </section>
+  <section id="settings" hidden></section>
 </main>
 <!-- Lets the menu of the program call the page. Wails serves it. -->
 <script type="module" src="/wails/runtime.js"></script>
@@ -80,6 +85,7 @@
 <script src="/ai.js"></script>
 <script src="/folder.js"></script>
 <script src="/material.js"></script>
+<script src="/chosen.js"></script>
 <script src="/video.js"></script>
 <script src="/richtext.js"></script>
 <script src="/slides.js"></script>
@@ -91,6 +97,7 @@
 <script src="/tour.js"></script>
 <script src="/design.js"></script>
 <script src="/drop.js"></script>
+<script src="/settings.js"></script>
 <script src="/app.js"></script>
 <script src="/formula.js"></script>
 </body>

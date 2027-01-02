@@ -31,6 +31,16 @@ var webPages = map[string]string{
 	"chatgpt":    "https://chatgpt.com/#settings/Usage",
 }
 
+// feedbackPage is the section of the website where people say what they miss.
+// It exists in German and in English. web/editor/web.js has the same addresses
+// for the browser.
+func feedbackPage(language string) string {
+	if language == "de" {
+		return "https://opencourseauthor.com/#mitreden"
+	}
+	return "https://opencourseauthor.com/en/#feedback"
+}
+
 var providerNames = map[string]string{ai.Claude: "Claude", ai.ClaudeCode: "Claude Code", ai.OpenAI: "OpenAI", ai.ChatGPT: "ChatGPT"}
 
 // assistant is the connection to an AI provider. Keys and sign-ins never
@@ -43,6 +53,7 @@ type assistant struct {
 	client func(provider, secret string) (ai.Client, error)
 	// The content before and after the last change, so that the user can compare.
 	before, after []byte
+	chosen        chosen // the folder that the user chose last, see chosen.go
 }
 
 // UseAI turns on drafts. secrets keeps the keys, open opens the browser.
@@ -54,6 +65,8 @@ func (s *Server) UseAI(secrets ai.Store, open func(address string)) {
 		"GET /api/ai": s.aiState, "POST /api/ai/connect": s.aiConnect, "POST /api/ai/disconnect": s.aiDisconnect,
 		"POST /api/ai/choose": s.aiChoose, "POST /api/ai/change": s.aiChange, "POST /api/ai/show": s.aiShow, "POST /api/ai/browse": s.aiBrowse,
 		"POST /api/ai/bundle": s.exportBundle, "GET /api/ai/folder": s.folderState, "POST /api/ai/folder": s.changeFolder,
+		"POST /api/ai/chosen": s.chooseFolder, "POST /api/ai/chosen/read": s.readFolder,
+		"POST /api/ai/chosen/check": s.checkChosen, "POST /api/ai/chosen/start": s.startChosen,
 	} {
 		s.mux.HandleFunc(pattern, handler)
 	}
@@ -214,17 +227,22 @@ func (s *Server) aiChange(w http.ResponseWriter, r *http.Request) {
 		Plan       []string // what the user agreed to
 		Check      bool     // look for mistakes instead
 		Keep       bool     // compare with the content before the last change
+		selection           // documents of a chosen folder instead of My material
 	}
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(&body); err != nil || strings.TrimSpace(body.Task) == "" && !body.Check {
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(&body); err != nil || strings.TrimSpace(body.Task) == "" && !body.Check && body.Folder == "" {
 		fail(w, http.StatusBadRequest, errors.New("no task"))
 		return
 	}
-	body.Task = withPlan(body.Task, body.Plan)
+	own, task, err := s.requestMaterial(r.Context(), body.selection, body.Task)
+	if err != nil {
+		failChosen(w, err)
+		return
+	}
+	body.Task = withPlan(task, body.Plan)
 	s.mu.RLock()
 	provider, pkg, main, libs := s.settings.AI, s.pkg, (*h5p.Library)(nil), s.libs
 	var request ai.Request
 	var content []byte
-	var err error
 	if pkg != nil {
 		main = s.mainLibrary()
 	}
@@ -243,7 +261,6 @@ func (s *Server) aiChange(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	own := s.readMaterial(r.Context())
 	request.Material = own.text(body.Task, request.Content)
 
 	a := &s.assistant
@@ -267,6 +284,14 @@ func (s *Server) aiChange(w http.ResponseWriter, r *http.Request) {
 	if s.pkg != pkg || !bytes.Equal(pkg.Content(), content) {
 		fail(w, http.StatusConflict, errChanged)
 		return
+	}
+	// A new exercise, and the check that follows: what the assistant has added
+	// gets the preferences too.
+	if request.New || body.Check && body.Keep {
+		if next, err = s.buttons.Off(next, main, libs); err != nil {
+			fail(w, http.StatusUnprocessableEntity, err)
+			return
+		}
 	}
 	if err := addWishes(pkg, next, files); err != nil {
 		fail(w, http.StatusUnprocessableEntity, err)
@@ -496,12 +521,20 @@ var writable = []ai.Kind{
 
 // aiChoose picks the content type for a new exercise.
 func (s *Server) aiChoose(w http.ResponseWriter, r *http.Request) {
-	var body struct{ Task string }
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(&body); err != nil || strings.TrimSpace(body.Task) == "" {
+	var body struct {
+		Task string
+		selection
+	}
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(&body); err != nil || strings.TrimSpace(body.Task) == "" && body.Folder == "" {
 		fail(w, http.StatusBadRequest, errors.New("no task"))
 		return
 	}
-	own := s.readMaterial(r.Context())
+	own, task, err := s.requestMaterial(r.Context(), body.selection, body.Task)
+	if err != nil {
+		failChosen(w, err)
+		return
+	}
+	body.Task = task
 	libraries, kinds := s.kinds(own)
 	text := own.text(body.Task, "")
 	s.mu.RLock()
@@ -583,6 +616,11 @@ func (s *Server) aiBrowse(w http.ResponseWriter, r *http.Request) {
 	var body struct{ Page string }
 	json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<10)).Decode(&body)
 	address := webPages[body.Page]
+	if body.Page == "feedback" {
+		s.mu.RLock()
+		address = feedbackPage(s.language)
+		s.mu.RUnlock()
+	}
 	if address == "" {
 		fail(w, http.StatusNotFound, errors.New("unknown page"))
 		return

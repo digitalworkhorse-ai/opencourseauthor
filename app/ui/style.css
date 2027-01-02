@@ -33,7 +33,7 @@ header { display: flex; align-items: center; gap: 12px; min-height: 56px; paddin
 .titlebar header { padding-left: 92px; }
 header button { --wails-draggable: no-drag; border-color: var(--cover-line); }
 header :focus-visible { outline-color: #fff; }
-#file { font-size: 16px; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#file, #settingstitle { font-size: 16px; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #status { flex: 1; color: #cfe3dc; white-space: nowrap; }
 .switcher { display: flex; }
 .switcher button { border-radius: 0; }
@@ -47,12 +47,35 @@ header .switcher [aria-pressed=true], header .switcher [aria-pressed=true]:hover
 
 #saving .icon { color: #0a5a48; background: #fff; border-color: #fff; border-left-color: #a9c8bf; }
 #saving .icon:hover { background: #dcebe6; }
-#savemenu { inset: 52px 16px auto auto; width: 330px; padding: 6px; border: 1px solid var(--rule); border-radius: 5px; background: var(--sheet); color: var(--ink); }
+#savemenu { inset: 52px 60px auto auto; width: 330px; padding: 6px; border: 1px solid var(--rule); border-radius: 5px; background: var(--sheet); color: var(--ink); }
 #savemenu button { flex-direction: column; align-items: flex-start; gap: 0; width: 100%; padding: 9px 12px; border: 0; text-align: left; white-space: normal; }
 #savemenu span { color: var(--soft); }
 #notice { padding: 10px 16px; background: light-dark(#dcebe6, #24403a); }
 #error { padding: 10px 16px; background: light-dark(#b3243a, #9c2236); color: #fff; }
 main { flex: 1; display: flex; min-height: 0; }
+
+/* Settings, over the start page or the exercise. Those stay as they are. */
+#settingstitle { flex: 1; }
+#gear[aria-pressed=true], #gear[aria-pressed=true]:hover { background: #fff; border-color: #fff; color: #0a5a48; }
+body:not(.settings) :is(#back, #settingstitle) { display: none; }
+.settings header :is(#home, #new, #open, #file, #status, #modes, #saving) { display: none; }
+.settings main > :not(#settings) { visibility: hidden; }
+.settings :is(.ring, .bubble, #formula) { display: none; }
+main { position: relative; }
+#settings { position: absolute; inset: 0; z-index: 4; overflow: auto; background: linear-gradient(var(--margin), var(--margin)) var(--margin-width) 0 / 1px 100% no-repeat local var(--sheet); }
+#settings h2 { margin-top: 0; padding-bottom: 6px; border-bottom: 1px solid var(--rule); }
+#settings .group + .group { margin-top: 30px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 20px; min-height: 48px; padding: 7px 0; border-bottom: 1px solid var(--rule); }
+.row > span:first-child { flex: 1 1 200px; }
+#settings a { color: var(--soft); }
+#settings a:hover { color: var(--ink); }
+.row.setting { max-width: none; }
+.row.setting > input { flex: none; }
+.row small { display: block; }
+.row > input[type=text] { width: 380px; max-width: 100%; height: 32px; padding: 0 8px; border: 1px solid light-dark(#a9b8b2, #45544e); border-radius: 5px; background: var(--sheet); color: inherit; font: inherit; }
+.row > span:has(+ #preferredlicense) { flex-basis: 80px; }
+.row > select#preferredlicense { width: 460px; max-width: 100%; } /* the longest name */
+#settings .sheet { max-width: 760px; }
 
 /* Sheet */
 #desk { position: relative; flex: 1 1 54%; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
@@ -161,6 +184,7 @@ select { height: 32px; max-width: 220px; padding: 0 8px; border: 1px solid light
 #assist.begin > svg { display: block; position: absolute; top: 25px; left: calc(var(--margin-width) / 2 - 14px); }
 .weblinks label { display: flex; align-items: center; gap: 8px; color: var(--soft); }
 .foot { margin-top: auto; padding-top: 24px; }
+.weblinks .all { margin: 0; }
 .weblinks { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; font-size: 13px; }
 .quiet { height: 28px; margin-left: -4px; padding: 0; border-color: transparent; background: none; color: var(--soft); font-size: 13px; field-sizing: content; }
 .quiet:hover { color: var(--ink); }
@@ -359,6 +383,19 @@ dialog.planned .note { margin-top: 10px; }
 .collection .setting { max-width: none; }
 .collection .links { display: flex; gap: 18px; margin: 6px 0 10px; }
 .material > .note { margin-top: 12px; }
+
+/* A folder to make exercises from, see chosen.js */
+dialog.chosen { width: min(640px, calc(100vw - 48px)); }
+dialog.chosen h3 { margin-top: 16px; }
+dialog.chosen ul { max-height: clamp(96px, 100vh - 630px, 220px); margin: 6px 0; padding: 0; overflow: auto; list-style: none; border-top: 1px solid var(--rule); }
+dialog.chosen li { padding: 3px 0; border-bottom: 1px solid var(--rule); overflow-wrap: anywhere; }
+dialog.chosen li label, dialog.chosen fieldset label { display: flex; align-items: center; gap: 10px; min-height: 34px; }
+dialog.chosen li input, dialog.chosen fieldset input { flex: none; width: 16px; height: 16px; margin: 0 2px; }
+dialog.chosen li em { margin-left: 10px; color: var(--soft); font-style: normal; }
+dialog.chosen fieldset { margin: 16px 0 0; padding: 0; border: 0; }
+dialog.chosen legend { padding: 0; font-size: 16px; font-weight: 600; }
+dialog.chosen .facts { overflow-wrap: anywhere; }
+dialog.chosen .facts:not(:empty) { margin-bottom: 12px; }
 .entries { display: flex; flex-direction: column; }
 .entry { justify-content: flex-start; min-width: 0; border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; text-align: left; }
 
@@ -431,6 +468,9 @@ dialog.planned .note { margin-top: 10px; }
   #new span, #open span { display: none; }
   .option { grid-template-columns: 1fr; gap: 0; padding-top: 9px; }
   #new, #open { width: 34px; padding: 0; justify-content: center; }
+  /* Room for the name of the file next to the longest words. */
+  header { gap: 8px; }
+  header .switcher button:not(.icon) { padding: 0 8px; }
 }
 @media (max-width: 820px) {
   :root { --margin-width: 64px; }

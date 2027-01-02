@@ -25,6 +25,7 @@ const welcomeScene = () => drawing(400, 170, [
 
 function startTour() {
   if (tour) return;
+  leaveSettings();
   const words = t.tour;
   const dialog = el('dialog', { className: 'welcome' });
   let go = false;
@@ -44,9 +45,9 @@ window.startTour = startTour;
 const runTour = () => run(async () => {
   if (mode === 'full' && state.open && !choosing) await collect(false);
   ({ types, languages: typeLanguages } = await call('/api/types'));
-  const before = JSON.stringify(state);
-  const next = await call('/api/new', { library: typeLibrary('MultiChoice'), title: t.tour.exercise, language: lang });
-  if (!next.open || JSON.stringify(next) === before) return;
+  await loadPreferences();
+  const next = await call('/api/new', { library: typeLibrary('MultiChoice'), title: t.tour.exercise, language: exerciseLanguage() });
+  if (next.cancelled) return;
   load(next);
   const ring = el('div', { className: 'ring' });
   const bubble = el('div', { className: 'bubble', role: 'status' });

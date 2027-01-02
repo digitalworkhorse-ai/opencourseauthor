@@ -203,7 +203,12 @@ func (f folder) waiting() (list []material.File, stamps []string, err error) {
 		if err != nil || material.Kind(name) != material.Document {
 			continue
 		}
-		if mark := stamp(info); f.Done[name].Stamp != mark {
+		done, noted := f.Done[name]
+		// A job makes each of its documents once, also if one changes later.
+		if f.Only != nil && (noted || !slices.Contains(f.Only, name)) {
+			continue
+		}
+		if mark := stamp(info); done.Stamp != mark {
 			list = append(list, material.File{Path: filepath.Join(f.Path, name), Kind: material.Document, Size: info.Size(), Modified: info.ModTime()})
 			stamps = append(stamps, mark)
 		}
@@ -216,12 +221,19 @@ func (s *Server) workFolder(ctx context.Context) {
 	m := &s.machine
 	for ctx.Err() == nil {
 		f := s.folder()
-		if !f.On || f.Path == "" || f.Count >= f.Limit {
+		if !f.On || f.Path == "" {
 			return
 		}
 		files, stamps, err := f.waiting()
 		if err != nil {
 			return // the drive may be away, the page says so
+		}
+		if f.Only != nil && len(files) == 0 {
+			s.endJob()
+			return
+		}
+		if f.Count >= f.Limit {
+			return
 		}
 		i := slices.IndexFunc(files, func(file material.File) bool { return time.Since(file.Modified) > 3*time.Second }) // not while it is still copied
 		if i < 0 {
@@ -282,6 +294,24 @@ func (s *Server) workFolder(ctx context.Context) {
 	}
 }
 
+// endJob switches the folder off when all chosen documents are done.
+func (s *Server) endJob() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	// Another window may have changed the folder, so look at what is stored.
+	err := s.changeStored(func(f *folder) {
+		if f.Only == nil || !f.On {
+			return
+		}
+		if files, _, err := f.waiting(); err == nil && len(files) == 0 {
+			f.On = false
+		}
+	})
+	if err != nil {
+		log.Print("folder: ", err) // it has nothing to do anyway
+	}
+}
+
 // fromDocument makes and saves an exercise from one document. asked says
 // whether the provider had any work.
 func (s *Server) fromDocument(ctx context.Context, f folder, file material.File) (name, missing string, asked bool, err error) {
@@ -337,11 +367,12 @@ func withPlan(task string, points []string) string {
 // make writes and checks a new exercise without showing it. missing is as in
 // write.
 func (s *Server) make(ctx context.Context, client ai.Client, lib *h5p.Library, choice ai.Choice, task string, own used) (made *h5p.Package, missing string, err error) {
-	language := "en"
-	if slices.Contains(lib.Languages(), choice.Language) {
-		language = choice.Language
-	}
+	prefs := s.preferences()
+	language := prefs.language(lib, choice.Language)
 	pkg, err := h5p.Create(choice.Title, language, lib, s.types)
+	if err == nil {
+		err = s.prefer(pkg, lib, prefs)
+	}
 	if err != nil {
 		return nil, "", err
 	}
@@ -375,6 +406,11 @@ func (s *Server) make(ctx context.Context, client ai.Client, lib *h5p.Library, c
 		if missing != "busy" && lacking != "" {
 			missing = lacking
 		}
+	}
+	// Also in what the assistant has added.
+	if err := switchOff(pkg, prefs.buttons(), lib, s.types); err != nil {
+		pkg.Close()
+		return nil, "", err
 	}
 	return pkg, missing, nil
 }
@@ -444,8 +480,11 @@ func (s *Server) folderState(w http.ResponseWriter, r *http.Request) {
 	m.mu.Unlock()
 	reply(w, map[string]any{"path": short(f.Path), "output": folderOutput, "missing": f.Path != "" && err != nil, "on": f.On, "kind": f.Kind, "kinds": names, "task": f.Task,
 		"format": f.Format, "limit": limit, "count": f.Count, "waiting": len(files), "done": list, "now": now, "problem": why,
-		"cost": ai.Cost(provider, 2*(maxMaterial+20000), 3)})
+		"only": len(f.Only), "cost": documentCost(provider)})
 }
+
+// documentCost estimates the exercise from one document of the folder.
+func documentCost(provider string) float64 { return ai.Cost(provider, 2*(maxMaterial+20000), 3) }
 
 // changeFolder keeps what the user chose. Only the dialog of the system names
 // a folder.
@@ -453,6 +492,7 @@ func (s *Server) changeFolder(w http.ResponseWriter, r *http.Request) {
 	var body struct {
 		Pick, On           bool
 		Again              string // name of a document to try once more
+		Start              bool   // the user turns it on, not only a setting
 		Kind, Task, Format string
 		Limit              int
 	}
@@ -479,13 +519,22 @@ func (s *Server) changeFolder(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()
 	err := s.changeStored(func(f *folder) {
 		if picked != "" && picked != f.Path {
-			f.Path, f.Done, body.On = picked, nil, false // look at it first
+			f.Path, f.Done, f.Only, body.On = picked, nil, nil, false // look at it first
 		}
 		if folderEndings[body.Format] != "" {
 			f.Format = body.Format
 		}
 		f.On, f.Kind, f.Task, f.Limit = body.On && f.Path != "", body.Kind, strings.TrimSpace(body.Task), min(max(body.Limit, 1), 1000)
 		delete(f.Done, body.Again)
+		if f.Only != nil && body.Again != "" && !slices.Contains(f.Only, body.Again) {
+			f.Only = append(slices.Clone(f.Only), body.Again)
+		}
+		// Turned on after the job is done, it watches the whole folder again.
+		if f.Only != nil && body.Start {
+			if files, _, err := f.waiting(); err == nil && len(files) == 0 {
+				f.Only = nil
+			}
+		}
 		on = f.On
 	})
 	s.mu.Unlock()
