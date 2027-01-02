@@ -58,7 +58,11 @@ func TestAudioRecorderDownloadWaitsForItsOwnFile(t *testing.T) {
 						label:'Get WAV', icon:'download', classes:'button-download',
 						onClick:()=>button.dataset.pressed='yes'
 					});
-					view.querySelector('.button-row').replaceChildren(button);
+					const retry = H5P.Components.Button({
+						label:'Start over', icon:'retry', styleType:'secondary',
+						onClick:()=>retry.dataset.pressed='yes'
+					});
+					view.querySelector('.button-row').replaceChildren(button, retry);
 					return button;
 				};
 				const deliver = view => {
@@ -74,6 +78,10 @@ func TestAudioRecorderDownloadWaitsForItsOwnFile(t *testing.T) {
 				const other = original.cloneNode(true);
 				document.body.append(other);
 				const first = take(original), second = take(other);
+				const retry = first.nextElementSibling, readyRetry = second.nextElementSibling;
+				// Even a click before the mutation observer runs must not
+				// start a new take on the worker that owes us the first.
+				retry.querySelector('.h5p-theme-label').click();
 				first.focus();
 				deliver(other);
 				true`)
@@ -88,10 +96,20 @@ func TestAudioRecorderDownloadWaitsForItsOwnFile(t *testing.T) {
 			if b.eval(`!first.dataset.pressed`) != "true" {
 				t.Fatal("an early keyboard download reached the recorder")
 			}
+			b.eval(`retry.click(); retry.focus(); readyRetry.click()`)
+			b.press("Enter", 0)
+			if b.eval(`!retry.dataset.pressed && retry.disabled && !readyRetry.disabled &&
+				retry.getAttribute('aria-description')===first.textContent &&
+				readyRetry.dataset.pressed==='yes' && document.activeElement===first`) != "true" {
+				t.Fatal("only the pending take should prevent Retry")
+			}
 			b.eval(`const audio=deliver(original); true`)
 			b.wait(`!first.hasAttribute('aria-busy') && first.textContent==='Get WAV' && first.getAttribute('aria-label')==='Get WAV'`)
 			b.press("Enter", 0)
-			b.wait(`first.dataset.pressed==='yes'`)
+			b.wait(`first.dataset.pressed==='yes' && !retry.disabled && !retry.hasAttribute('aria-description')`)
+			b.eval(`retry.focus()`)
+			b.press("Enter", 0)
+			b.wait(`retry.dataset.pressed==='yes'`)
 			b.eval(`audio.remove(); const again=take(original); true`)
 			b.eval(`again.click()`)
 			if b.eval(`!again.dataset.pressed && again.getAttribute('aria-disabled')==='true'`) != "true" {
@@ -104,6 +122,13 @@ func TestAudioRecorderDownloadWaitsForItsOwnFile(t *testing.T) {
 			b.eval(`last.querySelector('source').src = URL.createObjectURL(new Blob([], {type:'audio/wav'})); true`)
 			b.eval(`again.click()`)
 			b.wait(`again.dataset.pressed==='yes'`)
+			// Recording, pause and encoder errors have Retry but no Download.
+			b.eval(`last.remove(); true`)
+			b.wait(`again.nextElementSibling.disabled`)
+			b.eval(`const recover = again.nextElementSibling; again.remove(); true`)
+			b.wait(`!recover.disabled`)
+			b.eval(`recover.click()`)
+			b.wait(`recover.dataset.pressed==='yes'`)
 		})
 	}
 }

@@ -5,6 +5,7 @@
   const viewSelector = '.h5p-audio-recorder-view';
   const waiting = H5PIntegration.libraryConfig['H5P.AudioRecorder'].preparing;
   const labels = new WeakMap();
+  const retries = new WeakMap();
   const ready = view => {
     const player = view.querySelector('.h5p-audio-recorder-player audio');
     return player?.getAttribute('src')?.trim() || player?.querySelector('source')?.getAttribute('src')?.trim();
@@ -12,9 +13,25 @@
 
   function update(view) {
     const button = view.querySelector('.button-row .button-download');
+    const pending = button && !ready(view);
+    // Retry reuses the worker. Starting another take now would deliver
+    // the discarded WAV to both takes. Retry alone never waits (e.g. on error).
+    const retry = view.querySelector('.button-row .h5p-theme-retry');
+    if (retry && pending && !retry.disabled) {
+      retries.set(retry, retry.getAttribute('aria-description'));
+      retry.setAttribute('aria-description', waiting);
+      retry.disabled = true;
+    } else if (retry && !pending && retries.has(retry)) {
+      const description = retries.get(retry);
+      retries.delete(retry);
+      if (description === null) retry.removeAttribute('aria-description');
+      else retry.setAttribute('aria-description', description);
+      retry.disabled = false;
+    }
+
     if (!button) return;
     const label = button.querySelector('.h5p-theme-label');
-    if (!ready(view)) {
+    if (pending) {
       if (labels.has(button)) return;
       labels.set(button, { text: label?.textContent, name: button.getAttribute('aria-label') });
       // Keep the focus H5P placed here so keyboard users can try again.
@@ -36,8 +53,9 @@
   // A column can contain several recorders. Only the player inside the
   // same view belongs to this take. Check it at activation time as well.
   document.addEventListener('click', event => {
-    const view = event.target.closest?.('.button-row .button-download')?.closest(viewSelector);
-    if (!view || ready(view)) return;
+    const action = event.target.closest?.('.button-row .button-download, .button-row .h5p-theme-retry');
+    const view = action?.closest(viewSelector);
+    if (!view || !view.querySelector('.button-row .button-download') || ready(view)) return;
     event.preventDefault();
     event.stopImmediatePropagation();
     update(view);
