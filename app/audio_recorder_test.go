@@ -13,13 +13,15 @@ import (
 
 func openAudioRecorder(t *testing.T, mode string) *browser {
 	t.Helper()
+	// The open H5P file must close before Windows can remove the directory.
+	dir := t.TempDir()
 	s, err := New(h5passets.Files, h5passets.ContentTypes)
 	if err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { s.Close() })
 	do(t, s, "/api/new", `{"library":"H5P.AudioRecorder 1.0","title":"Speak","language":"en"}`)
-	input := filepath.Join(t.TempDir(), "recorder.h5p")
+	input := filepath.Join(dir, "recorder.h5p")
 	if err := s.pkg.Save(input); err != nil {
 		t.Fatal(err)
 	}
@@ -36,7 +38,7 @@ func openAudioRecorder(t *testing.T, mode string) *browser {
 		if err := s.writePage(&page, nil, nil); err != nil {
 			t.Fatal(err)
 		}
-		file := filepath.Join(t.TempDir(), "record.html")
+		file := filepath.Join(dir, "record.html")
 		if err := os.WriteFile(file, page.Bytes(), 0600); err != nil {
 			t.Fatal(err)
 		}
