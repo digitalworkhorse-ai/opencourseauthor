@@ -134,7 +134,24 @@ func (b *browser) press(key string, modifiers int) {
 	if code == 0 {
 		code = int(strings.ToUpper(key)[0])
 	}
+	// Chrome on macOS expects Command for editing shortcuts and explicit
+	// movement commands for the virtual Home and End keys.
+	var edit string
+	if runtime.GOOS == "darwin" {
+		// Embedded H5P content forwards Control-comma to the host. The
+		// Mac window handles Command-comma separately in the app menu.
+		child := key == "," && b.eval(`document.activeElement?.tagName === "IFRAME"`) == "true"
+		if modifiers&3 == control && !child {
+			modifiers = modifiers&^control | 4 // Keep Shift and leave AltGr intact.
+			edit = map[string]string{"a": "selectAll", "End": "moveToEndOfDocument", "Home": "moveToBeginningOfDocument"}[key]
+		} else if modifiers == 0 {
+			edit = map[string]string{"End": "moveToEndOfLine", "Home": "moveToBeginningOfLine"}[key]
+		}
+	}
 	down := map[string]any{"type": "rawKeyDown", "key": key, "windowsVirtualKeyCode": code, "modifiers": modifiers}
+	if edit != "" {
+		down["commands"] = []string{edit}
+	}
 	if key == "Enter" {
 		down["type"], down["text"] = "keyDown", "\r"
 	}
@@ -195,7 +212,7 @@ func startBrowser(t *testing.T) *browser {
 	if err != nil {
 		t.Fatal(err)
 	}
-	args := []string{"--headless", "--remote-debugging-pipe", "--user-data-dir=" + profile, "--no-first-run", "--disable-gpu", "--window-size=1200,900", "--lang=en",
+	args := []string{"--headless", "--remote-debugging-pipe", "--user-data-dir=" + profile, "--no-first-run", "--disable-gpu", "--window-size=1200,900", "--lang=en", "--accept-lang=en-US,en",
 		"--no-sandbox"} // it only loads our own page, and containers often have none
 	command := exec.Command(program, args...)
 	command.ExtraFiles = []*os.File{commands, answers} // 3 and 4
