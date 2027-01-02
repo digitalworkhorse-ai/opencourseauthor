@@ -45,7 +45,7 @@ func reopened(t *testing.T, path string) *Server {
 // changeWithMedia changes a text and adds a recording, and returns its name.
 func changeWithMedia(t *testing.T, s *Server) string {
 	t.Helper()
-	added, err := s.addMedia("audio", ".mp3", []byte("sound"))
+	added, err := s.addMedia("audio", ".mp3", mediaFixture(t, "silence.mp3"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -64,7 +64,7 @@ func saveWorks(t *testing.T, s *Server, path, media string) {
 	}
 	again := reopened(t, path)
 	defer again.Close()
-	if !strings.Contains(string(again.pkg.Content()), "Frage über Öl") || entry(t, path, "content/"+media) != "sound" ||
+	if !strings.Contains(string(again.pkg.Content()), "Frage über Öl") || entry(t, path, "content/"+media) != string(mediaFixture(t, "silence.mp3")) ||
 		entry(t, path, "content/images/a.png") != "picture" {
 		t.Error("the change or a file is missing after opening again")
 	}
@@ -90,7 +90,7 @@ func saveRefused(t *testing.T, s *Server, path, media string, before []byte) {
 		t.Error("the change is lost")
 	}
 	for target, want := range map[string]string{
-		"/h5p/content/1/" + media:               "sound",
+		"/h5p/content/1/" + media:               string(mediaFixture(t, "silence.mp3")),
 		"/h5p/content/1/images/a.png":           "picture",
 		"/h5p/libraries/H5P.Quiz-1.2.7/quiz.js": "let quiz;",
 	} {

@@ -76,7 +76,7 @@ func TestDropped(t *testing.T) {
 	if code := send("/api/drop?name=a.png", "no picture").Code; code != http.StatusUnprocessableEntity {
 		t.Error(code)
 	}
-	if answer := send("/api/drop?name=Song.MP3", "x"); !strings.Contains(answer.Body.String(), `"path":"audios/`) {
+	if answer := send("/api/drop?name=Song.MP3", string(mediaFixture(t, "silence.mp3"))); !strings.Contains(answer.Body.String(), `"path":"audios/`) {
 		t.Error(answer.Body)
 	}
 	if code := send("/api/drop/open?name=a.h5p", "broken").Code; code != http.StatusUnprocessableEntity || s.pkg.Path() == "" {
@@ -102,8 +102,8 @@ func TestPickMedia(t *testing.T) {
 	s, _ := opened(t)
 	folder := t.TempDir()
 	one, two := filepath.Join(folder, "1.mp3"), filepath.Join(folder, "2.wav")
-	os.WriteFile(one, []byte("x"), 0o600)
-	os.WriteFile(two, []byte("x"), 0o600)
+	os.WriteFile(one, mediaFixture(t, "silence.mp3"), 0o600)
+	os.WriteFile(two, mediaWAV(), 0o600)
 	files := []string{one, two}
 	s.AskMedia = func(kind string, many bool) ([]string, error) { return files, nil }
 	var out struct{ Files []struct{ Path string } }

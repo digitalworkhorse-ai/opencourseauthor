@@ -83,8 +83,14 @@ func (s *Server) addMedia(kind, ending string, data []byte) (map[string]any, err
 
 // describeMedia gives a file its name and returns what H5P stores about it.
 func describeMedia(kind, ending string, data []byte) (map[string]any, error) {
+	if err := checkMedia(kind, ending, data); err != nil {
+		return nil, err
+	}
 	name := kind + "s/" + kind + "-" + strings.ToLower(rand.Text()[:12]) + ending
 	result := map[string]any{"path": name, "mime": mime.TypeByExtension(ending)}
+	if kind == "video" && ending == ".ogg" {
+		result["mime"] = "video/ogg"
+	}
 	if kind == "image" {
 		size, _, err := image.DecodeConfig(bytes.NewReader(data))
 		if err != nil {
