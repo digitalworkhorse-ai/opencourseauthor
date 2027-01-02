@@ -256,6 +256,13 @@ func (s *Server) writePage(w io.Writer, last []byte, beside map[string]string) e
 			}
 		}
 	}
+	if hasAudioRecorder(libs) {
+		adapter, err := frameFiles.ReadFile("frame/audio-recorder.js")
+		if err != nil {
+			return err
+		}
+		writeScript(&scripts, adapter)
+	}
 	for name := range used {
 		if raw, err := vendor(name); err == nil {
 			if err := add(name, raw); err != nil {
@@ -267,7 +274,7 @@ func (s *Server) writePage(w io.Writer, last []byte, beside map[string]string) e
 	// Most free licenses ask to name the author. H5P then has a button for it.
 	credits := bytes.Contains(s.pkg.Content(), []byte(`"license":"CC BY`))
 	integration, err := json.Marshal(map[string]any{
-		"url": pageBase + "h5p", "urlLibraries": pageBase + "libraries", "libraryDirectories": folders, "libraryConfig": mathConfig(language),
+		"url": pageBase + "h5p", "urlLibraries": pageBase + "libraries", "libraryDirectories": folders, "libraryConfig": renderingConfig(language, libs),
 		"postUserStatistics": false, "saveFreq": false, "loadedJs": []string{}, "loadedCss": []string{},
 		"l10n": map[string]any{"H5P": labels(semantics.L10n, texts)},
 		"core": map[string]any{"scripts": []string{}, "styles": []string{}},

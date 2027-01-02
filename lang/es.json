@@ -264,6 +264,7 @@
       }
     },
     "savePage": "Guardar como página web",
+    "recorderPreparing": "Preparando audio…",
     "savingPage": "Creando la página web…",
     "savedPage": "{file} se ha guardado. Ábrelo con doble clic, incluso sin internet.",
     "pageYouTube": "El vídeo de YouTube solo se reproduce si la página está en un servidor web.",
