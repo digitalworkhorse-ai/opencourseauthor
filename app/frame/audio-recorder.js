@@ -2,6 +2,29 @@
 // Audio Recorder 1.0 focuses Download as soon as the learner presses Done.
 // The worker supplies the WAV later. An empty link reloads the exercise.
 (function () {
+  // Audio Recorder 1.0 uses stop() for both Pause and Done. Only Done
+  // requests a WAV. At that point the worker has the samples it needs.
+  // Don't keep the input live until its reply, which might never arrive.
+  const Recorder = H5P.AudioRecorder;
+  if (typeof Recorder === 'function') {
+    H5P.AudioRecorder = class extends Recorder {
+      constructor(...args) {
+        super(...args);
+        const capture = this.recorder;
+        const encode = capture?.getWavURL;
+        if (typeof encode !== 'function') return;
+        capture.getWavURL = function (...args) {
+          const stream = this.stream;
+          try {
+            return encode.apply(this, args);
+          } finally {
+            for (const track of stream?.getAudioTracks?.() ?? []) track.stop();
+          }
+        };
+      }
+    };
+  }
+
   const viewSelector = '.h5p-audio-recorder-view';
   const waiting = H5PIntegration.libraryConfig['H5P.AudioRecorder'].preparing;
   const labels = new WeakMap();
