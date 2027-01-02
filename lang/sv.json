@@ -1,6 +1,8 @@
 {
   "name": "Svenska",
   "page": {
+    "undo": "Ångra",
+    "redo": "Gör om",
     "formula": {
       "title": "Formel",
       "insert": "Infoga",

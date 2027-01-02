@@ -153,6 +153,12 @@ func (s *Server) inner(main *h5p.Library) []string {
 	return names
 }
 
+func (s *Server) markStart() {
+	s.history = h5p.History{}
+	start := s.pkg.Revision()
+	s.fresh = &start
+}
+
 // markFresh is called when the page has filled in an example. Nothing in it
 // is from the user yet, so nobody has to be asked before it goes away.
 func (s *Server) markFresh(w http.ResponseWriter, r *http.Request) {
@@ -166,7 +172,7 @@ func (s *Server) markFresh(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 		}
-		s.fresh = s.pkg.Content()
+		s.markStart()
 	}
 	s.writeState(w)
 }

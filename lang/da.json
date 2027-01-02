@@ -1,6 +1,8 @@
 {
   "name": "Dansk",
   "page": {
+    "undo": "Fortryd",
+    "redo": "Annuller fortryd",
     "formula": {
       "title": "Formel",
       "insert": "Indsæt",

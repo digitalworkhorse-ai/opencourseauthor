@@ -104,6 +104,9 @@ function unsent() {
 
 function showStatus(saved) {
   const now = unsent();
+  $('changes').hidden = !state.open || choosing || mode !== 'simple';
+  $('undo').disabled = !state.canUndo && !now;
+  $('redo').disabled = !state.canRedo || now;
   const unsaved = state.dirty || now;
   $('status').textContent = unsaved ? t.unsaved : saved ? t.saved : '';
   $('save').disabled = !state.open || !(unsaved || mode === 'full');
@@ -601,6 +604,31 @@ function save() {
     showStatus(!state.dirty);
   });
 }
+// The text fields and the H5P frame have their own undo. After leaving
+// them, the complete change is one step in the exercise.
+function moveHistory(redo) {
+  if (inSettings()) return;
+  document.activeElement?.blur();
+  run(async () => {
+    if (!state.open || mode !== 'simple' || choosing || inSettings() || !(redo ? state.canRedo : state.canUndo)) return;
+    state = await call('/api/history', { redo });
+    compare = undefined;
+    resetVideo();
+    render();
+    refreshPreview();
+  });
+}
+$('undo').addEventListener('click', () => moveHistory(false));
+$('redo').addEventListener('click', () => moveHistory(true));
+addEventListener('keydown', (event) => {
+  if (event.defaultPrevented || event.isComposing || event.altKey || !(event.metaKey || event.ctrlKey) ||
+      !state.open || choosing || inSettings() || mode !== 'simple' || document.querySelector('dialog[open]') ||
+      event.target.closest?.('input, textarea, select, [contenteditable]')) return;
+  const key = event.key.toLowerCase();
+  if (key !== 'z' && key !== 'y') return;
+  event.preventDefault();
+  moveHistory(key === 'y' || event.shiftKey);
+});
 $('save').addEventListener('click', save);
 addEventListener('keydown', (event) => {
   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 's') {
@@ -680,6 +708,8 @@ async function start() {
   $('language').title = t.exerciseLanguage;
   $('language').setAttribute('aria-label', t.exerciseLanguage);
   $('design').textContent = t.design.title;
+  iconButton($('undo'), 'undo', t.undo);
+  iconButton($('redo'), 'redo', t.redo);
   iconButton($('more'), 'more', t.saveMore);
   $('savemenu').append(...[[save, t.saveFile, t.saveFileAbout], [savePage, t.savePage, t.savePageAbout], [saveScorm, t.saveScorm, t.saveScormAbout], [saveScorm2004, t.saveScorm2004, t.saveScorm2004About]].map(([task, label, about]) => button({}, () => { $('savemenu').hidePopover(); task(); },
     el('strong', { textContent: label }), el('span', { textContent: about }))));

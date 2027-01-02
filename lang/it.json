@@ -1,6 +1,8 @@
 {
   "name": "Italiano",
   "page": {
+    "undo": "Annulla modifica",
+    "redo": "Ripeti",
     "formula": {
       "title": "Formula",
       "insert": "Inserisci",

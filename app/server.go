@@ -89,7 +89,8 @@ type Server struct {
 	editing  bool          // the H5P editor is open and may hold changes
 	typing   bool          // a field of the page holds text that it has not sent yet
 	protocol protocol
-	fresh    []byte // content of a new exercise before the user changed it
+	history  h5p.History
+	fresh    *h5p.Revision // content of a new exercise before the user changed it
 	draft    draft
 	buttons  h5p.Buttons // those that the open exercise was made without
 	mux      *http.ServeMux
@@ -157,6 +158,7 @@ func New(vendor fs.FS, types []byte) (*Server, error) {
 	s.mux.HandleFunc("POST /api/recent", s.openRecent)
 	s.mux.HandleFunc("POST /api/drop", s.dropped)
 	s.mux.HandleFunc("POST /api/drop/open", s.droppedPackage)
+	s.mux.HandleFunc("POST /api/history", s.moveHistory)
 	s.mux.HandleFunc("POST /api/edits", s.edits)
 	s.mux.HandleFunc("POST /api/typing", s.setTyping)
 	s.mux.HandleFunc("POST /api/content", s.content)
@@ -233,13 +235,14 @@ func (s *Server) useKept(pkg *h5p.Package, kept draft) error {
 		s.pkg.Close()
 	}
 	s.dropDraft()
+	s.history = h5p.History{}
 	s.buttons = h5p.Buttons{}
 	s.unpacked.clear()
 	s.pkg, s.libs, s.editing, s.typing, s.fresh = pkg, libs, false, false, nil
 	if kept.id != "" {
 		s.draft = kept
 	} else if pkg.Path() == "" {
-		s.fresh = pkg.Content()
+		s.markStart()
 	}
 	return nil
 }
@@ -284,7 +287,7 @@ func (s *Server) setTyping(w http.ResponseWriter, r *http.Request) {
 
 // isFresh reports whether the exercise is new and still empty.
 func (s *Server) isFresh() bool {
-	return s.fresh != nil && s.pkg.Path() == "" && bytes.Equal(s.fresh, s.pkg.Content())
+	return s.fresh != nil && s.pkg.Path() == "" && s.fresh.Equal(s.pkg.Revision())
 }
 
 var errNoPackage = errors.New("no file is open")
@@ -371,8 +374,9 @@ func (s *Server) stateNow() map[string]any {
 		"title":   s.pkg.Manifest.Title,
 		"library": main,
 		"content": json.RawMessage(s.pkg.Content()),
-		"dirty":   s.pkg.Dirty() || s.draft.id != "",
-		"fresh":   s.isFresh(),
+		"canUndo": s.history.CanUndo(), "canRedo": s.history.CanRedo(),
+		"dirty": s.pkg.Dirty() || s.draft.id != "",
+		"fresh": s.isFresh(),
 		// of the buttons and messages in the exercise
 		"language": language, "languages": languages,
 		"parts": parts, // what can be put into the exercise
@@ -645,10 +649,27 @@ func change[T any](s *Server, w http.ResponseWriter, r *http.Request, f func(T) 
 		fail(w, http.StatusConflict, errNoPackage)
 		return
 	}
-	if err := f(body); err != nil {
+	if err := s.history.Record(s.pkg, func() error { return f(body) }); err != nil {
 		fail(w, http.StatusUnprocessableEntity, err)
 		return
 	}
+	s.keepSoon()
+	s.writeState(w)
+}
+
+func (s *Server) moveHistory(w http.ResponseWriter, r *http.Request) {
+	var body struct{ Redo bool }
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1024)).Decode(&body); err != nil {
+		fail(w, http.StatusBadRequest, err)
+		return
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.pkg == nil || s.editing {
+		fail(w, http.StatusConflict, errors.New("finish editing before moving through history"))
+		return
+	}
+	s.history.Move(s.pkg, body.Redo)
 	s.keepSoon()
 	s.writeState(w)
 }

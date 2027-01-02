@@ -297,7 +297,7 @@ func (s *Server) aiChange(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusUnprocessableEntity, err)
 		return
 	}
-	if err := s.takeOver(next); err != nil {
+	if err := s.history.Record(pkg, func() error { return s.takeOver(next) }); err != nil {
 		fail(w, http.StatusUnprocessableEntity, err)
 		return
 	}

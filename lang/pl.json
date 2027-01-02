@@ -1,6 +1,8 @@
 {
   "name": "Polski",
   "page": {
+    "undo": "Cofnij",
+    "redo": "Ponów",
     "formula": {
       "title": "Wzór",
       "insert": "Wstaw",

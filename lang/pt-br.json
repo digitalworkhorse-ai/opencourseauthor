@@ -1,6 +1,8 @@
 {
   "name": "Português (Brasil)",
   "page": {
+    "undo": "Desfazer",
+    "redo": "Refazer",
     "formula": {
       "title": "Fórmula",
       "insert": "Inserir",

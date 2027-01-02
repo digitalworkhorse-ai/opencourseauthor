@@ -1,6 +1,8 @@
 {
   "name": "English",
   "page": {
+    "undo": "Undo",
+    "redo": "Redo",
     "formula": {
       "title": "Formula",
       "insert": "Insert",
