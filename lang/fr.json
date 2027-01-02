@@ -264,6 +264,7 @@
       }
     },
     "savePage": "Enregistrer comme page web",
+    "recorderPreparing": "Préparation de l’audio…",
     "savingPage": "Création de la page web…",
     "savedPage": "{file} est enregistré. Un double-clic l’ouvre, même sans internet.",
     "pageYouTube": "La vidéo YouTube ne fonctionne que si la page est sur un serveur web.",

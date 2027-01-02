@@ -127,6 +127,18 @@ func mathConfig(language string) map[string]any {
 		"config": map[string]any{"options": map[string]any{"sre": map[string]any{"locale": mathLanguage(language)}}}}}}}
 }
 
+func hasAudioRecorder(libs []*h5p.Library) bool {
+	return slices.ContainsFunc(libs, func(lib *h5p.Library) bool { return lib.String() == "H5P.AudioRecorder 1.0" })
+}
+
+func renderingConfig(language string, libs []*h5p.Library) map[string]any {
+	config := mathConfig(language)
+	if hasAudioRecorder(libs) {
+		config["H5P.AudioRecorder"] = map[string]any{"preparing": lang.Get(lang.Pick(language)).Page["recorderPreparing"]}
+	}
+	return config
+}
+
 func (s *Server) play(w http.ResponseWriter, r *http.Request) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
@@ -146,11 +158,15 @@ func (s *Server) play(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, said(errNoMainType, lang.Get(s.language)).Error(), http.StatusUnprocessableEntity)
 		return
 	}
-	scripts, styles := s.urls(s.libs.Order(deps))
+	libs := s.libs.Order(deps)
+	scripts, styles := s.urls(libs)
+	if hasAudioRecorder(libs) {
+		scripts = append(scripts, s.frames.path+"/frame/audio-recorder.js")
+	}
 	integration := s.integration()
 	integration["core"] = map[string]any{"scripts": s.frames.coreScripts, "styles": s.frames.coreStyles}
 	integration["loadedJs"], integration["loadedCss"] = scripts, styles
-	integration["libraryConfig"] = mathConfig(s.pkg.Language(s.mainLibrary(), s.libs))
+	integration["libraryConfig"] = renderingConfig(s.pkg.Language(s.mainLibrary(), s.libs), libs)
 	integration["contents"] = map[string]any{"cid-1": map[string]any{
 		"library":         main.String(),
 		"jsonContent":     string(content),

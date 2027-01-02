@@ -264,6 +264,7 @@
       }
     },
     "savePage": "Save as web page",
+    "recorderPreparing": "Preparing audio…",
     "savingPage": "Creating the web page …",
     "savedPage": "{file} is saved. Double-click to open it, even without internet.",
     "pageYouTube": "The YouTube video only plays when the page is on a web server.",
