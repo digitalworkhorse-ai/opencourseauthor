@@ -20,6 +20,7 @@ const takerOf = (node, kind) => {
 
 async function dropFiles(files, target) {
   const d = t.drop;
+  leaveSettings(); // what is added shows behind it
   const known = files.filter((file) => dropKind(file.name));
   const dialog = document.querySelector('dialog[open]');
   if (!known.length) throw new Error(d.unknown);
@@ -27,9 +28,8 @@ async function dropFiles(files, target) {
   if (exercise) {
     if (dialog) return;
     if (mode === 'full' && state.open && !choosing) await collect(false);
-    const before = JSON.stringify(state);
     const next = await sendFile('/api/drop/open', exercise);
-    if (next.open && JSON.stringify(next) !== before) load(next);
+    if (!next.cancelled) load(next);
     return;
   }
   if (!state.open || choosing) throw new Error(d.openFirst);

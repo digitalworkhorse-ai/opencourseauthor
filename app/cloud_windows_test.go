@@ -71,3 +71,36 @@ func TestCloudFiles(t *testing.T) {
 		t.Errorf("the exercise is not listed: %v %v", names, err)
 	}
 }
+
+// A folder of cloud storage, such as the OneDrive folder itself, carries such a
+// tag too and is read like any other.
+func TestCloudFolder(t *testing.T) {
+	root := filepath.Join(t.TempDir(), "OneDrive")
+	if err := os.Mkdir(root, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	name, err := syscall.UTF16PtrFromString(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir, err := syscall.CreateFile(name, syscall.GENERIC_WRITE, 0, nil, syscall.OPEN_EXISTING, syscall.FILE_FLAG_OPEN_REPARSE_POINT|syscall.FILE_FLAG_BACKUP_SEMANTICS, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	data := make([]byte, 8+4)
+	binary.LittleEndian.PutUint32(data, 0x9000001A)
+	binary.LittleEndian.PutUint16(data[4:], 4)
+	var returned uint32
+	err = syscall.DeviceIoControl(dir, 0x000900A4, &data[0], uint32(len(data)), nil, 0, &returned, nil)
+	syscall.CloseHandle(dir)
+	if err != nil {
+		t.Skip("Windows does not create a reparse point with a cloud tag: ", err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "a.txt"), []byte("Close the doors."), 0o644); err != nil {
+		t.Skip("nothing can be written without a cloud provider: ", err)
+	}
+	found, err := material.Scan(root)
+	if err != nil || len(found.Files) != 1 {
+		t.Error("the document is not found: ", found, err)
+	}
+}

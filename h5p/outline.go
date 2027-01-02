@@ -186,7 +186,7 @@ func (l *Library) Brief(content []byte, all Libraries) (json.RawMessage, error) 
 func briefObject(fields []field, value any, all Libraries) any {
 	object, ok := value.(map[string]any)
 	if !ok {
-		return value
+		return bare(value)
 	}
 	short := map[string]any{}
 	for _, f := range fields {
@@ -225,7 +225,35 @@ func brief(f field, value any, all Libraries) any {
 			if lib := all[name]; lib != nil {
 				return map[string]any{"library": name, "params": briefObject(lib.translations().fields, v["params"], all)}
 			}
+			// Without the form, nothing tells what in it is personal.
+			if _, ok := v["library"]; ok {
+				return map[string]any{"library": name}
+			}
 		}
+	}
+	return bare(value)
+}
+
+// bare is for values that do not fit their field. Parts in them keep only the
+// name of their library.
+func bare(value any) any {
+	switch v := value.(type) {
+	case []any:
+		items := make([]any, len(v))
+		for i, item := range v {
+			items[i] = bare(item)
+		}
+		return items
+	case map[string]any:
+		if _, ok := v["library"]; ok {
+			name, _ := v["library"].(string)
+			return map[string]any{"library": name}
+		}
+		short := map[string]any{}
+		for key, item := range v {
+			short[key] = bare(item)
+		}
+		return short
 	}
 	return value
 }

@@ -13,6 +13,19 @@ import (
 
 // The editor in two tabs of a browser, see testdata/tabs.js.
 func TestTabsKeepEachOthersChanges(t *testing.T) {
+	runWeb(t, "testdata/tabs.js")
+}
+
+// Loading the editor in a browser, and what is shown if that fails, see
+// testdata/start.js.
+func TestWebStart(t *testing.T) {
+	runWeb(t, "testdata/start.js")
+}
+
+// runWeb builds the program for the browser and runs a script in Node.js, which
+// gets the folder of web/editor, wasm_exec.js, the program and an empty archive.
+func runWeb(t *testing.T, script string) {
+	t.Helper()
 	node, err := exec.LookPath("node")
 	if err != nil {
 		t.Skip("needs Node.js")
@@ -39,7 +52,7 @@ func TestTabsKeepEachOthersChanges(t *testing.T) {
 		t.Fatal(err)
 	}
 	glue := filepath.Join(strings.TrimSpace(string(root)), "lib", "wasm", "wasm_exec.js")
-	if out, err := exec.Command(node, "testdata/tabs.js", "../web/editor", glue, program, empty).CombinedOutput(); err != nil {
+	if out, err := exec.Command(node, script, "../web/editor", glue, program, empty).CombinedOutput(); err != nil {
 		t.Fatalf("%v\n%s", err, out)
 	}
 }

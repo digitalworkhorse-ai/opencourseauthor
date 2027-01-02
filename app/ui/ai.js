@@ -100,6 +100,7 @@ async function showAI() {
   const show = (next) => {
     aiAccount = next;
     showAssist();
+    showSettingsState();
     if (next.provider) account(next);
     else connect();
   };
@@ -141,11 +142,14 @@ function showWriting(step) {
 }
 
 // Plans an exercise for the task and makes an empty one. Returns the plan.
-async function createFor(task) {
+// source names the documents of a chosen folder, see chosen.js.
+async function createFor(task, source) {
   ({ types, languages: typeLanguages } = await call('/api/types'));
-  const plan = await callAI('choose', { task });
+  const plan = await callAI('choose', { task, ...source });
   const agreed = await showPlanned(plan);
-  if (!agreed || !await startFile(agreed.library, agreed.title, typeLanguages.includes(plan.language) ? plan.language : lang)) return undefined;
+  if (!agreed) return undefined;
+  await loadPreferences(); // for a language that the content types do not have
+  if (!await startFile(agreed.library, agreed.title, typeLanguages.includes(plan.language) ? plan.language : exerciseLanguage())) return undefined;
   return agreed.points;
 }
 
@@ -163,10 +167,10 @@ async function showResult(result, more) {
 
 // Lets the AI look for wrong and ambiguous answers. first is what it said
 // about a new exercise, which stays as it is if the check does not work.
-async function checkAnswers(task, first) {
+async function checkAnswers(task, first, source) {
   showWriting(texts.ai.checking);
   try {
-    const result = await callAI('change', { task, check: true, keep: Boolean(first) });
+    const result = await callAI('change', { task, check: true, keep: Boolean(first), ...source });
     const missing = [first?.missing, result.missing].includes('busy') ? 'busy' : first?.missing || result.missing;
     await showResult(first ? { ...result, missing, sources: result.sources?.length ? result.sources : first.sources } : result, first?.note);
   } catch (error) {
@@ -174,6 +178,10 @@ async function checkAnswers(task, first) {
     if (error.name !== 'AbortError') compare.note += ' ' + texts.ai.notChecked;
   }
 }
+
+// Makes a new exercise from the documents of a chosen folder, with the same
+// steps as the field below. Says whether there is one.
+let makeFromFolder; // set by setupAssist
 
 function setupAssist() {
   const a = texts.ai;
@@ -188,6 +196,57 @@ function setupAssist() {
   task.addEventListener('keydown', (event) => {
     if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) { event.preventDefault(); form.requestSubmit(); }
   });
+  // from: documents of a chosen folder and the description, instead of the field.
+  const work = async (check, from) => {
+    // Nothing else can change the exercise until the answer is there.
+    go.disabled = task.readOnly = $('work').inert = true;
+    go.hidden = !(stop.hidden = false);
+    note.replaceChildren();
+    const begin = Boolean(from) || choosing || !state.open;
+    const source = from && { folder: from.folder, files: from.files };
+    let made = false;
+    let plan;
+    try {
+      if (from || materialInUse().length) {
+        showWriting(t.material.reading);
+        if (!from) await call('/api/material/read', {}); // takes a moment the first time
+      }
+      if (check) {
+        if (mode === 'full') await collect(false);
+        await checkAnswers('');
+        return true;
+      }
+      const wish = from ? from.task : task.value;
+      if (begin) {
+        showWriting(a.choosing);
+        if (!(plan = await createFor(wish, source))) return false;
+      } else if (mode === 'full') await collect(false);
+      const fresh = state.fresh;
+      showWriting(fresh ? a.making : a.changing);
+      const open = inside !== null ? pointPath().slice(0, -1) : slide !== null ? sectionPath() : [];
+      const result = await callAI('change', { task: wish, plan, open: open.join('/'), ...source });
+      made = true;
+      await showResult(result);
+      if (result.changed) {
+        task.value = '';
+        fit();
+      }
+      if (fresh && result.changed) await checkAnswers(wish, result, source);
+    } catch (error) {
+      if (error.name !== 'AbortError') throw error;
+    } finally {
+      if (begin && !made && state.open && !choosing) { // not into an empty exercise
+        choosing = 'home';
+        render();
+      }
+      showWriting();
+      go.disabled = task.readOnly = $('work').inert = false;
+      go.hidden = !(stop.hidden = true);
+      showAssist();
+    }
+    return made;
+  };
+  makeFromFolder = (from) => work(false, from);
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     if (go.disabled) return;
@@ -196,52 +255,7 @@ function setupAssist() {
     if (!check && !task.value.trim()) { task.focus(); return; }
     run(async () => {
       if (!aiAccount?.provider) { await showAI(); return; }
-      // Nothing else can change the exercise until the answer is there.
-      go.disabled = task.readOnly = $('work').inert = true;
-      go.hidden = !(stop.hidden = false);
-      note.replaceChildren();
-      const begin = choosing || !state.open;
-      let made = false;
-      let plan;
-      try {
-        if (materialInUse().length) {
-          showWriting(t.material.reading);
-          await call('/api/material/read', {}); // takes a moment the first time
-        }
-        if (check) {
-          if (mode === 'full') await collect(false);
-          await checkAnswers('');
-          made = true;
-          return;
-        }
-        if (choosing || !state.open) {
-          showWriting(a.choosing);
-          if (!(plan = await createFor(task.value))) return;
-        } else if (mode === 'full') await collect(false);
-        const fresh = state.fresh;
-        showWriting(fresh ? a.making : a.changing);
-        const open = inside !== null ? pointPath().slice(0, -1) : slide !== null ? sectionPath() : [];
-        const wish = task.value;
-        const result = await callAI('change', { task: wish, plan, open: open.join('/') });
-        made = true;
-        await showResult(result);
-        if (result.changed) {
-          task.value = '';
-          fit();
-        }
-        if (fresh && result.changed) await checkAnswers(wish, result);
-      } catch (error) {
-        if (error.name !== 'AbortError') throw error;
-      } finally {
-        if (begin && !made && state.open && !choosing) { // not into an empty exercise
-          choosing = 'home';
-          render();
-        }
-        showWriting();
-        go.disabled = task.readOnly = $('work').inert = false;
-        go.hidden = !(stop.hidden = true);
-        showAssist();
-      }
+      await work(check);
     });
   });
   if (!window.webFooter) call('/api/ai').then((next) => { aiAccount = next; showAssist(); }, () => {});
@@ -290,5 +304,6 @@ function showAssist() {
   note.replaceChildren(el('span', { textContent: aiAccount.provider ? sent.replace('{provider}', () => aiAccount.name) : begin ? a.optionalNew : a.optional }),
     ...(aiAccount.provider && !begin && !state.fresh ? [button({ type: 'button', className: 'all', textContent: a.check }, () => { form.dataset.check = 'yes'; form.requestSubmit(); })] : []),
     ...(material.possible && !begin ? [materialButton({ className: 'all' })] : []),
+    ...(material.possible && begin && !window.webFooter ? [chooseFolderButton()] : []),
     button({ type: 'button', className: 'all', textContent: aiAccount.provider ? a.account : a.connect }, () => run(showAI)));
 }

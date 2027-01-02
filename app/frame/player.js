@@ -50,4 +50,11 @@
     player.play();
     player.seek(event.data.time, { force: true });
   });
+
+  // Ctrl+, opens the settings of the program, also while the cursor is here.
+  addEventListener('keydown', (event) => {
+    if (!event.ctrlKey || event.altKey || event.shiftKey || event.key !== ',') return;
+    event.preventDefault();
+    window.parent.postMessage({ type: 'settings' }, '*');
+  });
 })();

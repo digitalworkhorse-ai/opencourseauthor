@@ -23,7 +23,8 @@ A free desktop authoring tool for interactive learning content.
 - Save safely: everything you did not change stays as it was
 - The program speaks 13 languages: Czech, Danish, Dutch, English, French, German, Italian, Polish, Portuguese (Brazil), Spanish, Swedish, Turkish and Ukrainian. The exercise has a language of its own, which you can change later
 - If you want: AI writes an exercise from a topic or a text, or changes it when you ask, with your own ChatGPT, Claude or OpenAI account
-- It shows a plan first, checks the answers, and can turn a whole folder of documents into exercises
+- It shows a plan first and checks the answers
+- Choose a folder with teaching material next to the AI field and get one exercise from all of it, or one from each document
 - The Claude app can make and change exercises with OpenCourseAuthor
 - Updates that install themselves (tested on macOS, active from the first release)
 
@@ -43,7 +44,7 @@ H5P content runs in many learning platforms, but creating it can be hard work. T
 ### Principles
 
 - The `.h5p` file stays the original. Our editor only changes what it understands and keeps everything else as it is.
-- Your files stay on your computer. No account needed. Only if you connect an AI account, what you enter there, the texts of the open exercise and matching passages from the material that you added go to that provider.
+- Your files stay on your computer. No account needed. Only if you connect an AI account, what you enter there, the texts of the open exercise and matching passages from the material that you added go to that provider. If you choose a folder to make exercises from it, the text of the documents you select (of long ones possibly only parts) and their file names go there too, once you click to create. So do the documents of a folder that you set up to make exercises on its own.
 - One download and nothing else to install.
 
 ### Known limits

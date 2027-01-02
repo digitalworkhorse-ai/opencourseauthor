@@ -14,6 +14,7 @@ func draftsIn(t *testing.T, s *Server) string {
 	t.Helper()
 	folder := t.TempDir()
 	s.Recent, s.SettingsFile = true, filepath.Join(folder, "settings.json")
+	t.Cleanup(s.Close)
 	return filepath.Join(folder, "drafts")
 }
 

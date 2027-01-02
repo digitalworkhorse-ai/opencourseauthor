@@ -24,7 +24,7 @@ var (
 )
 
 func main() {
-	protocol := flag.Bool("protocol", false, "write down what happens, see Help in the menu")
+	protocol := flag.Bool("protocol", false, "write down what happens, see Help in the settings")
 	mcp := flag.Bool("mcp", false, "answer an assistant on the standard input, see app/mcp.go")
 	serve := flag.String("serve", "", "for development: serve on this local port instead of opening a window")
 	flag.Parse()
@@ -34,7 +34,13 @@ func main() {
 		log.Fatal(err)
 	}
 	defer server.Close()
+	server.Version = version
+	config, noConfig := os.UserConfigDir()
+	settings := filepath.Join(config, "OpenCourseAuthor", "settings.json")
 	if *mcp {
+		if noConfig == nil {
+			server.SettingsFile = settings // only read, for new exercises
+		}
 		home, err := os.UserHomeDir()
 		if err == nil {
 			err = server.ServeTools(context.Background(), os.Stdin, os.Stdout, filepath.Join(home, "Documents", "OpenCourseAuthor"))
@@ -44,9 +50,9 @@ func main() {
 		}
 		return
 	}
-	if folder, err := os.UserConfigDir(); err == nil {
+	if noConfig == nil {
 		server.Recent = true
-		server.UseSettings(filepath.Join(folder, "OpenCourseAuthor", "settings.json"))
+		server.UseSettings(settings)
 	}
 	if *protocol {
 		if err := server.SetProtocol(true); err != nil {

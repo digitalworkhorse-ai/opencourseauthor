@@ -117,11 +117,13 @@ func (s *Server) openRecent(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusNotFound, errors.New("unknown file"))
 		return
 	}
-	if s.MayDiscard == nil || s.MayDiscard() {
-		if err := s.Open(file); err != nil {
-			fail(w, http.StatusUnprocessableEntity, s.Said(err))
-			return
-		}
+	if s.MayDiscard != nil && !s.MayDiscard() {
+		s.cancelled(w)
+		return
+	}
+	if err := s.Open(file); err != nil {
+		fail(w, http.StatusUnprocessableEntity, s.Said(err))
+		return
 	}
 	s.state(w, r)
 }
@@ -132,14 +134,21 @@ func (s *Server) useDraft(w http.ResponseWriter, r *http.Request, file string, r
 	case remove:
 		id := filepath.Base(filepath.Dir(file))
 		s.mu.Lock()
-		if s.draft.id == id { // it is open
+		open := s.draft.id == id
+		if open {
 			s.pkg.Close()
-			s.pkg, s.fresh, s.draft, s.editing = nil, nil, draft{}, false
+			s.pkg, s.fresh, s.editing = nil, nil, false
 			s.unpacked.clear()
 		}
 		err = s.removeDraft(id)
+		if open {
+			s.dropDraft()
+		}
 		s.mu.Unlock()
-	case s.MayDiscard == nil || s.MayDiscard():
+	case s.MayDiscard != nil && !s.MayDiscard():
+		s.cancelled(w)
+		return
+	default:
 		err = s.openDraft(file)
 	}
 	if err != nil {
@@ -185,7 +194,12 @@ func (s *Server) droppedPackage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	pkg, err := h5p.Read(path.Base(r.URL.Query().Get("name")), data)
-	if err == nil && (s.MayDiscard == nil || s.MayDiscard()) {
+	if err == nil && s.MayDiscard != nil && !s.MayDiscard() {
+		pkg.Close()
+		s.cancelled(w)
+		return
+	}
+	if err == nil {
 		if err = s.use(pkg); err == nil {
 			s.mu.Lock()
 			s.fresh = nil // it is not empty

@@ -43,7 +43,7 @@ const loadRecent = async () => { recent = (await call('/api/recent')).files; };
 const openRecent = (id) => run(async () => {
   const before = JSON.stringify(state);
   const next = await call('/api/recent', { id });
-  if (!next.open) return;
+  if (next.cancelled) return;
   if (JSON.stringify(next) !== before) load(next);
   else { choosing = false; render(); } // it was open already
 });
@@ -74,12 +74,11 @@ const typeGroup = (label, buttons) => el('div', { className: 'line group' }, el(
 
 // The field for the AI is above. New exercises come second, then everything else.
 function startPage() {
-  const language = typeLanguages.includes(lang) ? lang : 'en';
   const all = button({ className: 'all', textContent: allTypesText() }, () => { allTypes = true; newFile(); });
   const fresh = el('div', { className: 'line group new' }, icon('new'), el('div', {}, el('div', { className: 'top' }, el('h2', { textContent: t.startNew }), all),
     el('div', { className: 'types' }, ...firstTypes.filter(typeLibrary).map((name) => {
       const [label, about] = texts.types[name];
-      return button({ className: 'type', title: about }, () => createFile(typeLibrary(name), label, language), drawing(80, 60, pictures[name]()), el('strong', { textContent: label }));
+      return button({ className: 'type', title: about }, () => createFile(typeLibrary(name), label), drawing(80, 60, pictures[name]()), el('strong', { textContent: label }));
     }))));
   const page = el('div', { className: 'sheet chooser first' }, fresh);
   if (recent.length) {
@@ -112,19 +111,27 @@ function startPage() {
     ...(material.possible ? [way('material', t.material.title, t.material.text, () => showMaterial())] : []), examples,
     way('tour', t.tour.show, '', () => startTour())));
   page.append(ways);
-  // Quiet, because people need it once at most. It is also in the menu.
-  const choice = el('select', { className: 'quiet', title: t.appLanguage }, el('option', { value: '', textContent: t.system }),
-    ...setup.languages.map(({ code, name }) => el('option', { value: code, textContent: name, selected: code === (setup.chosen || lang) })));
-  choice.addEventListener('change', () => setLanguage(choice.value));
-  choice.setAttribute('aria-label', t.appLanguage);
-  const web = window.webFooter?.(lang); // only in the browser
+  // Quiet, because people need it once at most. It is also in the settings.
+  const choice = programLanguage({ className: 'quiet' });
+  const web = window.webFooter?.(lang, t.feedback); // only in the browser
   if (web) page.append(el('div', { className: 'line' }, el('span'), el('p', { className: 'note offline', textContent: t.offline + ' ' + web.note })));
-  page.append(el('div', { className: 'line foot' }, el('span'), el('div', { className: 'weblinks' }, el('label', {}, icon('world'), choice), ...(web?.links || []))));
+  // In the browser a plain link, because there is no program that could open it.
+  const feedback = web ? [] : [button({ className: 'all', textContent: t.feedback }, () => browse('feedback'))];
+  page.append(el('div', { className: 'line foot' }, el('span'), el('div', { className: 'weblinks' }, el('label', {}, icon('world'), choice), ...feedback, ...(web?.links || []))));
   return page;
 }
 
+function programLanguage(props) {
+  const choice = el('select', { title: t.appLanguage, ...props }, el('option', { value: '', textContent: t.system }),
+    ...setup.languages.map(({ code, name }) => el('option', { value: code, textContent: name, selected: code === (setup.chosen || lang) })));
+  choice.addEventListener('change', () => setLanguage(choice.value));
+  choice.setAttribute('aria-label', t.appLanguage);
+  return choice;
+}
+
 function chooser() {
-  const language = languageSelect(typeLanguages, typeLanguages.includes(lang) ? lang : 'en');
+  const language = languageSelect(typeLanguages, exerciseLanguage());
+  language.id = 'newlanguage';
   const title = plainField({ value: '', name: t.newTitle, save: () => {}, enter: () => document.querySelector('.type')?.focus() });
   const type = (name) => {
     const [label, about] = texts.types[name];
@@ -172,9 +179,8 @@ const fromDraft = {
 const openExample = (name) => run(async () => {
   ({ types, languages: typeLanguages } = await call('/api/types'));
   const example = t.examples[name];
-  const before = JSON.stringify(state);
-  const next = await call('/api/new', { library: typeLibrary(name), title: example.title, language: lang });
-  if (!next.open || JSON.stringify(next) === before) return; // cancelled
+  const next = await call('/api/new', { library: typeLibrary(name), title: example.title, language: lang, example: true });
+  if (next.cancelled) return;
   state = next;
   resetVideo();
   let edits;

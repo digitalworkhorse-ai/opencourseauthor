@@ -245,16 +245,19 @@ func (t *tools) create(ctx context.Context, a toolArguments) (any, error) {
 	if len(a.Steps) == 0 || strings.TrimSpace(a.Title) == "" {
 		return nil, errors.New("title or steps are missing")
 	}
-	language := "en"
-	if slices.Contains(lib.Languages(), a.Language) {
-		language = a.Language
-	}
-	pkg, err := h5p.Create(a.Title, language, lib, t.s.types)
+	prefs := t.s.preferences()
+	pkg, err := h5p.Create(a.Title, prefs.language(lib, a.Language), lib, t.s.types)
 	if err != nil {
 		return nil, err
 	}
 	defer pkg.Close()
+	if err := t.s.prefer(pkg, lib, prefs); err != nil {
+		return nil, err
+	}
 	missing, err := t.apply(ctx, pkg, lib, t.s.types, a)
+	if err == nil { // also in what the steps have added
+		err = switchOff(pkg, prefs.buttons(), lib, t.s.types)
+	}
 	if err != nil {
 		return nil, err
 	}

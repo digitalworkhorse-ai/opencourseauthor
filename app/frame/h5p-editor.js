@@ -49,4 +49,14 @@
     try { answer.content = await collect(); } catch (error) { answer.error = error.message; }
     window.parent.postMessage(answer, '*');
   });
+
+  // Ctrl+, opens the settings of the program, also while the cursor is here or
+  // in the frame with the form.
+  const settingsKey = (event) => {
+    if (!event.ctrlKey || event.altKey || event.shiftKey || event.key !== ',') return;
+    event.preventDefault();
+    window.parent.postMessage({ type: 'settings' }, '*');
+  };
+  addEventListener('keydown', settingsKey);
+  document.addEventListener('load', (event) => event.target.contentWindow?.addEventListener('keydown', settingsKey), true);
 })();

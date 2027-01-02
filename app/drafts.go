@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"crypto/rand"
 	"errors"
+	"io/fs"
 	"log"
 	"os"
 	"path/filepath"
@@ -17,13 +18,58 @@ import (
 // A new exercise that nobody saved yet is kept as a draft next to the settings,
 // each in a folder of its own. The start page lists drafts with the last files.
 // Saving the exercise removes its draft.
+//
+// A draft belongs to one window for as long as that has it open. Others neither
+// list, open nor remove it.
 type draft struct {
 	id      string // name of its folder, empty: none yet
+	file    string // name of the file in it
 	content []byte // as it was kept
+	lease   func() // gives the draft up to other windows
 	timer   *time.Timer
 }
 
 const draftDelay = 2 * time.Second
+
+// draftLock is the file in the folder of a draft that its window locks.
+const draftLock = "active"
+
+var errDraftOpen = errors.New("this exercise is open in another window")
+
+// lockDraft takes the draft in folder for this window and returns how to give it
+// up. On a disk without locks it goes on without.
+func lockDraft(folder string) (func(), error) {
+	unlock, err := tryLockFile(filepath.Join(folder, draftLock))
+	if errors.Is(err, errLocked) {
+		return nil, errDraftOpen
+	}
+	if err != nil {
+		if !errors.Is(err, fs.ErrNotExist) {
+			log.Print("draft: ", err)
+		}
+		return func() {}, nil
+	}
+	return unlock, nil
+}
+
+// dropDraft gives up the draft of this window, which stays on the disk. It needs
+// the write lock.
+func (s *Server) dropDraft() {
+	if s.draft.timer != nil {
+		s.draft.timer.Stop()
+	}
+	if s.draft.lease != nil {
+		s.draft.lease()
+	}
+	s.draft = draft{}
+}
+
+// checkpointExists reports whether the draft is still on the disk. Somebody may
+// have removed it.
+func checkpointExists(folder, name string) bool {
+	info, err := os.Lstat(filepath.Join(folder, name))
+	return err == nil && info.Mode().IsRegular() && info.Size() > 0
+}
 
 func (s *Server) draftFolder() string {
 	if !s.Recent || s.SettingsFile == "" {
@@ -44,7 +90,7 @@ func (s *Server) keepDraft() bool {
 	}
 	name := fileName(s.pkg)
 	content := append([]byte(name+"\n"), s.pkg.Content()...)
-	if s.draft.id != "" && bytes.Equal(content, s.draft.content) {
+	if s.draft.id != "" && bytes.Equal(content, s.draft.content) && checkpointExists(filepath.Join(folder, s.draft.id), s.draft.file) {
 		return true
 	}
 	id := s.draft.id
@@ -54,13 +100,26 @@ func (s *Server) keepDraft() bool {
 	own := filepath.Join(folder, id)
 	err := os.MkdirAll(own, 0o700)
 	if err == nil {
+		// Without its file, the folder was removed and the lock with it.
+		if _, gone := os.Lstat(filepath.Join(own, draftLock)); s.draft.lease == nil || gone != nil {
+			if s.draft.lease != nil {
+				s.draft.lease()
+			}
+			s.draft.lease, err = lockDraft(own)
+		}
+	}
+	if err == nil {
 		err = s.pkg.Copy(filepath.Join(own, name))
 	}
 	if err != nil {
 		log.Print("draft: ", err)
+		if s.draft.id == "" && s.draft.lease != nil {
+			discardDraft(own, s.draft.lease) // nothing is in it
+			s.draft.lease = nil
+		}
 		return false
 	}
-	s.draft.id, s.draft.content = id, content
+	s.draft.id, s.draft.file, s.draft.content = id, name, content
 	removeOtherDrafts(own, name) // the title was another one
 	return true
 }
@@ -106,17 +165,27 @@ func draftFiles(folder string) []string {
 	return files
 }
 
-// drafts returns the files of all drafts, the newest first.
+// drafts returns the files of the drafts that this window can open, the newest
+// first. It must be called without the lock.
 func (s *Server) drafts() []string {
 	folder := s.draftFolder()
 	if folder == "" {
 		return nil
 	}
+	s.mu.RLock()
+	held := s.draft.id
+	s.mu.RUnlock()
 	entries, _ := os.ReadDir(folder)
 	changed := map[string]time.Time{}
 	var files []string
 	for _, entry := range entries {
-		for _, file := range draftFiles(filepath.Join(folder, entry.Name())) {
+		own := filepath.Join(folder, entry.Name())
+		members := draftFiles(own)
+		// A folder without a file may just be made by another window.
+		if len(members) == 0 || entry.Name() != held && !availableDraft(own) {
+			continue
+		}
+		for _, file := range members {
 			if info, err := os.Stat(file); err == nil {
 				changed[file] = info.ModTime()
 				files = append(files, file)
@@ -127,6 +196,16 @@ func (s *Server) drafts() []string {
 	return files
 }
 
+// availableDraft reports whether no other window has the draft. It keeps no lock.
+func availableDraft(folder string) bool {
+	unlock, err := lockDraft(folder)
+	if err != nil {
+		return false
+	}
+	unlock()
+	return true
+}
+
 func (s *Server) openDraft(file string) error {
 	id := filepath.Base(filepath.Dir(file))
 	s.mu.RLock()
@@ -135,6 +214,16 @@ func (s *Server) openDraft(file string) error {
 	if open {
 		return nil // go on with it
 	}
+	// The list may be old. Take the draft before reading it.
+	lease, err := lockDraft(filepath.Dir(file))
+	if err != nil {
+		return err
+	}
+	defer func() {
+		if lease != nil {
+			lease()
+		}
+	}()
 	raw, err := os.ReadFile(file)
 	if err != nil {
 		return err
@@ -143,13 +232,11 @@ func (s *Server) openDraft(file string) error {
 	if err != nil {
 		return err
 	}
-	if err := s.use(pkg); err != nil {
+	kept := draft{id: id, file: filepath.Base(file), content: append([]byte(fileName(pkg)+"\n"), pkg.Content()...), lease: lease}
+	if err := s.useKept(pkg, kept); err != nil {
 		return err
 	}
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	s.fresh = nil
-	s.draft.id, s.draft.content = id, append([]byte(fileName(pkg)+"\n"), pkg.Content()...)
+	lease = nil // the server has it now
 	return nil
 }
 
@@ -159,5 +246,37 @@ func (s *Server) removeDraft(id string) error {
 	if folder == "" || id == "" || filepath.Base(id) != id || strings.HasPrefix(id, ".") {
 		return errors.New("unknown draft")
 	}
-	return os.RemoveAll(filepath.Join(folder, id))
+	own := filepath.Join(folder, id)
+	var unlock func()
+	if id == s.draft.id && s.draft.lease != nil {
+		unlock, s.draft.lease = s.draft.lease, nil
+	} else {
+		var err error
+		if unlock, err = lockDraft(own); err != nil {
+			return err
+		}
+	}
+	return discardDraft(own, unlock)
+}
+
+// discardDraft removes the folder of a locked draft and unlocks it. Windows
+// cannot remove the open lock file, so that goes last: the draft is gone by then,
+// and a window that takes the lock now finds nothing to read.
+func discardDraft(folder string, unlock func()) error {
+	entries, err := os.ReadDir(folder)
+	if errors.Is(err, fs.ErrNotExist) {
+		err = nil
+	}
+	for _, entry := range entries {
+		if entry.Name() != draftLock {
+			err = errors.Join(err, os.RemoveAll(filepath.Join(folder, entry.Name())))
+		}
+	}
+	unlock()
+	if err == nil {
+		// Where this fails, an empty folder stays, which is not listed.
+		os.Remove(filepath.Join(folder, draftLock))
+		os.Remove(folder)
+	}
+	return err
 }

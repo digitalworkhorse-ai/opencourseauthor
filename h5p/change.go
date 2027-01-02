@@ -21,14 +21,15 @@ type Step struct {
 }
 
 // Change returns the content after all steps. Every value must fit the form of
-// the content type. What no step names keeps its exact bytes. files are new
-// pictures that the steps may use.
+// the content type. What no step names keeps its exact bytes, and a rewritten
+// part its subContentId and metadata if it is clear which one it was. files are
+// new pictures that the steps may use.
 func (l *Library) Change(content []byte, steps []Step, language string, all Libraries, files ...map[string]any) ([]byte, error) {
 	before, err := decode(content)
 	if err != nil {
 		return nil, err
 	}
-	c := changer{doc: content, language: language, all: all, media: map[string]any{}}
+	c := changer{doc: content, language: language, all: all, media: map[string]any{}, unknown: unknownParts(content, all), made: map[string]origin{}}
 	c.findMedia(before)
 	for _, file := range files {
 		c.findMedia(file)
@@ -61,7 +62,7 @@ func (l *Library) Change(content []byte, steps []Step, language string, all Libr
 		}
 	}
 	done, _, _ := missing.cut(c.doc, l.MachineName, "")
-	return done, nil
+	return c.keepOrigins(content, done)
 }
 
 type changer struct {
@@ -69,6 +70,12 @@ type changer struct {
 	language string
 	all      Libraries
 	media    map[string]any // files in the content by path
+
+	unknown []unknownPart          // parts of the content whose library is not there
+	free    []unknownPart          // those that the current value may bring back
+	brought map[string]unknownPart // by the text that stands for them in the value
+
+	made map[string]origin // new parts by their subContentId
 }
 
 func (c *changer) findMedia(value any) {
@@ -172,10 +179,11 @@ func (c *changer) apply(main *Library, step Step) error {
 	if err != nil {
 		return errors.New("the value is not valid JSON")
 	}
-	if value, err = c.fit(here, value); err != nil {
+	raw, err := c.fitted(here, value, path)
+	if err != nil {
 		return err
 	}
-	return c.set(path, value)
+	return c.write(path, raw)
 }
 
 func (c *changer) child(here place, name string, path []any) (place, error) {
@@ -225,10 +233,7 @@ func (c *changer) splice(list *field, entry place, path []any, n int, step Step)
 		if err != nil {
 			return errors.New("the value is not valid JSON")
 		}
-		if value, err = c.fit(entry, value); err != nil {
-			return err
-		}
-		raw, err := encode(value)
+		raw, err := c.fitted(entry, value, nil)
 		if err != nil {
 			return err
 		}
@@ -434,6 +439,9 @@ func (c *changer) known(f *field, value any) (any, error) {
 func (c *changer) fitPart(f *field, value any) (any, error) {
 	given, _ := value.(map[string]any)
 	name, _ := given["library"].(string)
+	if token, ok := c.bring(name, given); ok {
+		return token, nil
+	}
 	var lib *Library
 	for _, choice := range f.choices() {
 		if choice == name || strings.HasPrefix(choice, name+" ") && name != "" {
@@ -451,8 +459,10 @@ func (c *changer) fitPart(f *field, value any) (any, error) {
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", lib.MachineName, err)
 	}
+	id := newID()
+	c.made[id] = origin{}
 	return map[string]any{
-		"library": lib.String(), "params": fitted, "subContentId": newID(),
+		"library": lib.String(), "params": fitted, "subContentId": id,
 		"metadata": map[string]any{"contentType": lib.Title, "license": "U", "title": lib.Title, "authors": []any{}, "changes": []any{}},
 	}, nil
 }

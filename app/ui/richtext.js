@@ -628,6 +628,7 @@ function richField({ value, name, save }) {
     save(text);
   };
   field.addEventListener('change', commit); // the formula button
+  field.unsent = () => composing || richLines(blocks) !== saved;
 
   const buttons = formatButtons.map(([label, what], i) => {
     const node = button({ type: 'button', className: 'icon', tabIndex: i ? -1 : 0 }, () => {
